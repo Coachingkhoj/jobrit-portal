@@ -12,7 +12,7 @@
     <meta id="og-type" property="og:type" content="website">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     
@@ -325,7 +325,7 @@
             <div class="max-w-6xl mx-auto space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="space-y-1">
-                        <h2 id="hero-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                        <h2 id="dashboard-hero-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                             <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Universal Job Portal & ATS
                         </h2>
                         <p id="hero-subtitle" class="text-xs text-slate-500 font-medium">Manage candidate pipelines and explore verified local, national, and global opportunities.</p>
@@ -870,7 +870,51 @@
     <script>
         const SUPABASE_URL = 'https://fnktheeuobmbnrwuvbbk.supabase.co'; 
         const SUPABASE_ANON_KEY = 'sb_publishable_-1QJIB7cq4tsg80a13Cgbw_q1MAOqy8';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let supabaseClient = null;
+        try {
+            if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (e) {
+            console.warn('Supabase init warning:', e);
+        }
+
+        function ensureSupabaseClient() {
+            if (supabaseClient) return Promise.resolve(supabaseClient);
+            if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                try {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    return Promise.resolve(supabaseClient);
+                } catch (e) {}
+            }
+            const fallbackUrls = [
+                'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+            ];
+            return new Promise((resolve) => {
+                let idx = 0;
+                function tryNext() {
+                    if (idx >= fallbackUrls.length) {
+                        resolve(null);
+                        return;
+                    }
+                    const s = document.createElement('script');
+                    s.src = fallbackUrls[idx++];
+                    s.async = true;
+                    s.onload = () => {
+                        if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                            try {
+                                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                            } catch (err) {}
+                        }
+                        resolve(supabaseClient);
+                    };
+                    s.onerror = tryNext;
+                    document.head.appendChild(s);
+                }
+                tryNext();
+            });
+        }
 
         let currentRole = '';
         let currentFolder = 'Open';
@@ -889,7 +933,7 @@
 
         function executeHeroSearch() {
             const countryVal = document.getElementById('hero-country').value;
-            const titleVal = document.getElementById('hero-title').value.trim();
+            const titleVal = document.getElementById('dashboard-hero-title').value.trim();
             const locationVal = document.getElementById('hero-location').value.trim();
             const industryVal = document.getElementById('hero-industry').value;
             
@@ -986,21 +1030,76 @@
         }
 
         function updateSEOMetaTags(title, company, location, category, description) {
-            document.title = `${title} at ${company} (${location}) | Jobrit Pro`;
+            const pageTitle = `${title} at ${company} (${location}) | Jobrit Pro`;
+            document.title = pageTitle;
+            const plainDesc = (description || '').replace(/<!--SALARY_META:(.*?)-->/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+                || `Apply for ${title} at ${company} (${location}) on Jobrit Pro.`;
+            const metaTitle = document.getElementById('meta-title');
+            const metaDesc = document.getElementById('meta-description');
+            const ogTitle = document.getElementById('og-title');
+            const ogDesc = document.getElementById('og-description');
+            if (metaTitle) metaTitle.setAttribute('content', pageTitle);
+            if (metaDesc) metaDesc.setAttribute('content', plainDesc);
+            if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+            if (ogDesc) ogDesc.setAttribute('content', plainDesc);
         }
 
         function resetSEOMetaTags() {
-            document.title = "Jobrit Pro | Universal Cloud ATS & Job Board Platform";
+            const defaultTitle = "Jobrit Pro | Universal Cloud ATS & Job Board Platform";
+            const defaultDesc = "Publish unlimited local, national, and international positions across IT, Healthcare, Logistics, Sales, Engineering, and Finance, manage candidate pipelines in real-time, and hire top talent instantly.";
+            document.title = defaultTitle;
+            const metaTitle = document.getElementById('meta-title');
+            const metaDesc = document.getElementById('meta-description');
+            const ogTitle = document.getElementById('og-title');
+            const ogDesc = document.getElementById('og-description');
+            if (metaTitle) metaTitle.setAttribute('content', defaultTitle);
+            if (metaDesc) metaDesc.setAttribute('content', defaultDesc);
+            if (ogTitle) ogTitle.setAttribute('content', "Jobrit Pro | Universal Cloud ATS & Job Board");
+            if (ogDesc) ogDesc.setAttribute('content', "Explore verified local, national, and global opportunities and manage candidate pipelines.");
+        }
+
+        function safeHistoryUpdate(method, state, title, url) {
+            try {
+                if (window.location.protocol === 'file:') {
+                    if (url && url.startsWith('/job/')) {
+                        const slug = url.replace(/^\/job\//, '');
+                        window.location.hash = '#/job/' + slug;
+                    } else if (url === '/') {
+                        window.location.hash = '';
+                    }
+                    return;
+                }
+                if (method === 'replace') {
+                    history.replaceState(state, title, url);
+                } else {
+                    history.pushState(state, title, url);
+                }
+            } catch (e) {}
+        }
+
+        function isJobRoute() {
+            return window.location.pathname.startsWith('/job/') || window.location.hash.startsWith('#/job/');
+        }
+
+        function getJobSlugFromURL() {
+            if (window.location.pathname.startsWith('/job/')) {
+                return decodeURIComponent(window.location.pathname.replace(/^\/job\//, '').replace(/\/+$/, ''));
+            }
+            if (window.location.hash.startsWith('#/job/')) {
+                return decodeURIComponent(window.location.hash.replace(/^#\/job\//, '').replace(/\/+$/, ''));
+            }
+            return '';
         }
 
         window.addEventListener('hashchange', handleURLRouting);
+        window.addEventListener('popstate', handleURLRouting);
 
         async function handleURLRouting() {
-            const hash = window.location.hash;
-            if (hash.startsWith('#/job/')) {
-                const slug = hash.replace('#/job/', '');
+            if (isJobRoute()) {
+                const slug = getJobSlugFromURL();
                 const jobId = extractJobIdFromSlug(slug);
                 if (jobId) {
+                    updateAuthNavUI();
                     document.getElementById('landing-hero-section').classList.add('hidden');
                     document.getElementById('active-dashboard-wrapper').classList.add('hidden');
                     document.getElementById('job-post-full-view').classList.add('hidden');
@@ -1008,27 +1107,42 @@
                     
                     await openJobDetail(jobId, false);
                 }
-            } else if (hash === '' || hash === '#/') {
+            } else {
                 closeJobDetailView(false);
             }
         }
 
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
-            const savedRecruiter = localStorage.getItem('jobrit_current_recruiter');
+            const savedRecruiter = safeStorageGet('jobrit_current_recruiter');
             if (savedRecruiter) {
                 try { currentRecruiter = JSON.parse(savedRecruiter); } catch(e) { currentRecruiter = null; }
             }
-            const savedRole = localStorage.getItem('jobrit_current_role');
+            const savedRole = safeStorageGet('jobrit_current_role');
 
-            if (window.location.hash.startsWith('#/job/')) {
+            updateAuthNavUI();
+
+            if (isJobRoute()) {
                 await handleURLRouting();
-            } else {
-                if (savedRole === 'employer' || savedRole === 'seeker') {
-                    setAppRole(savedRole, false);
-                } else {
-                    updateAuthNavUI();
-                }
+            } else if (savedRole === 'employer' || savedRole === 'seeker') {
+                setAppRole(savedRole, false);
             }
+
+            ensureSupabaseClient().then((client) => {
+                if (client && currentRole) {
+                    fetchJobsFeed();
+                    fetchApplicationsFeed();
+                }
+            });
         });
 
         function updateAuthNavUI() {
@@ -1060,6 +1174,8 @@
             const email = document.getElementById('signin-email').value.trim().toLowerCase();
             const password = document.getElementById('signin-password').value.trim();
             try {
+                await ensureSupabaseClient();
+                if (!supabaseClient) throw new Error('Connection blocked by network/SSL. Try hosting on a local server or check network.');
                 showToast('Authenticating...', 'success');
                 const { data, error } = await supabaseClient
                     .from('recruiters')
@@ -1076,7 +1192,7 @@
                 }
 
                 currentRecruiter = data;
-                localStorage.setItem('jobrit_current_recruiter', JSON.stringify(data));
+                safeStorageSet('jobrit_current_recruiter', JSON.stringify(data));
                 showToast('Logged in successfully!', 'success');
                 closeRecruiterAuthModal();
                 updateAuthNavUI();
@@ -1087,7 +1203,7 @@
         }
 
         function handleRecruiterLogout() {
-            localStorage.removeItem('jobrit_current_recruiter');
+            safeStorageRemove('jobrit_current_recruiter');
             currentRecruiter = null;
             updateAuthNavUI();
             showToast('Logged out', 'success');
@@ -1111,7 +1227,11 @@
 
         function setAppRole(role, persist = true) {
             currentRole = role;
-            if (persist) localStorage.setItem('jobrit_current_role', role);
+            if (persist) safeStorageSet('jobrit_current_role', role);
+            if (isJobRoute()) {
+                safeHistoryUpdate('push', {}, document.title, '/');
+                resetSEOMetaTags();
+            }
             updateAuthNavUI();
             document.getElementById('landing-hero-section').classList.add('hidden');
             document.getElementById('recruiter-auth-modal').classList.add('hidden');
@@ -1119,7 +1239,7 @@
             document.getElementById('job-post-full-view').classList.add('hidden');
             document.getElementById('active-dashboard-wrapper').classList.remove('hidden');
 
-            const heroTitle = document.getElementById('hero-title');
+            const heroTitle = document.getElementById('dashboard-hero-title');
             const heroSubtitle = document.getElementById('hero-subtitle');
             const folderTabBar = document.getElementById('folder-tab-bar');
 
@@ -1137,9 +1257,9 @@
         }
 
         function goHomeLanding() {
-            localStorage.removeItem('jobrit_current_role');
+            safeStorageRemove('jobrit_current_role');
             currentRole = '';
-            history.pushState("", document.title, window.location.pathname + window.location.search);
+            safeHistoryUpdate('push', {}, document.title, '/');
             resetSEOMetaTags();
             updateAuthNavUI();
             document.getElementById('job-detail-full-view').classList.add('hidden');
@@ -1161,7 +1281,9 @@
 
         async function fetchJobsFeed() {
             try {
-                let query = supabaseClient.from('jobs').select('*');
+                const client = await ensureSupabaseClient();
+                if (!client) { renderJobsUI(); return; }
+                let query = client.from('jobs').select('*');
                 if (currentRole === 'employer' && currentRecruiter) query = query.eq('recruiter_id', currentRecruiter.id);
                 const { data } = await query.order('created_at', { ascending: false });
                 allJobsData = data || [];
@@ -1171,7 +1293,9 @@
 
         async function fetchApplicationsFeed() {
             try {
-                const { data } = await supabaseClient.from('applications').select('*');
+                const client = await ensureSupabaseClient();
+                if (!client) return;
+                const { data } = await client.from('applications').select('*');
                 allApplicationsData = data || [];
                 renderJobsUI();
             } catch (e) {}
@@ -1243,7 +1367,7 @@
             const kpiActive = document.getElementById('kpi-active-count');
             const kpiApplicants = document.getElementById('kpi-applicants-count');
 
-            let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+            let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
 
             const recruiterJobIds = allJobsData.map(j => String(j.id));
             const recruiterApplications = allApplicationsData.filter(app => recruiterJobIds.includes(String(app.job_id)));
@@ -1276,7 +1400,6 @@
                     salaryText = `• ${meta.symbol}${meta.salary_min}${meta.salary_max ? ' - ' + meta.symbol + meta.salary_max : ''} / ${meta.pay_rate}`;
                 }
 
-                // FIXED: Location formatting with proper commas and spacing
                 let locText = job.city 
                     ? `${job.city}${job.state ? ', ' + job.state : ''}${job.country ? ', ' + job.country : ''}` 
                     : (job.country || 'Remote');
@@ -1299,7 +1422,6 @@
                                 </button>
                             ` : ''}
                             
-                            <!-- Ultra-Clean Action Dropdown Menu -->
                             <div class="relative inline-block text-left">
                                 <button type="button" onclick="toggleActionDropdown('${job.id}')" class="px-2.5 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 transition cursor-pointer shadow-2xs">
                                     <i class="fa-solid fa-ellipsis-vertical"></i> Actions
@@ -1404,7 +1526,9 @@
 
         async function toggleJobStatus(jobId, newStatus) {
             try {
-                await supabaseClient.from('jobs').update({ status: newStatus }).eq('id', jobId);
+                const client = await ensureSupabaseClient();
+                if (!client) throw new Error('Database connection unavailable');
+                await client.from('jobs').update({ status: newStatus }).eq('id', jobId);
                 showToast(`Job status updated to ${newStatus}!`, 'success');
                 const job = allJobsData.find(j => j.id == jobId);
                 if (job) job.status = newStatus;
@@ -1414,7 +1538,7 @@
             }
         }
 
-        async function openJobDetail(jobId, updateHash = true) {
+        async function openJobDetail(jobId, updateRoute = true) {
             let job = allJobsData.find(j => String(j.id).toLowerCase() === String(jobId).toLowerCase());
             
             if (!job) {
@@ -1424,11 +1548,22 @@
                 } catch(e) {}
             }
 
-            if (!job) return;
+            if (!job) {
+                if (isJobRoute()) {
+                    safeHistoryUpdate('replace', {}, document.title, '/');
+                    resetSEOMetaTags();
+                    document.getElementById('job-detail-full-view').classList.add('hidden');
+                    document.getElementById('landing-hero-section').classList.remove('hidden');
+                }
+                return;
+            }
             
-            if (updateHash) {
-                const slug = createJobSlug(job.title, job.id);
-                window.location.hash = `#/job/${slug}`;
+            const slug = createJobSlug(job.title, job.id);
+            const targetPath = `/job/${slug}`;
+            if (updateRoute && window.location.pathname !== targetPath) {
+                safeHistoryUpdate('push', { jobId: job.id }, '', targetPath);
+            } else if (window.location.hash.startsWith('#/job/')) {
+                safeHistoryUpdate('replace', { jobId: job.id }, '', targetPath);
             }
 
             document.getElementById('detail-title').innerText = job.title;
@@ -1448,6 +1583,8 @@
             let cleanDesc = (job.description || 'No description provided for this role.').replace(/<!--SALARY_META:(.*?)-->/g, '');
             document.getElementById('detail-description').innerHTML = cleanDesc;
             document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${job.id}', '${job.title}')`);
+
+            updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
             
             document.getElementById('landing-hero-section').classList.add('hidden');
             document.getElementById('active-dashboard-wrapper').classList.add('hidden');
@@ -1456,10 +1593,11 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function closeJobDetailView(updateHash = true) {
-            if (updateHash && window.location.hash.startsWith('#/job/')) {
-                history.pushState("", document.title, window.location.pathname + window.location.search);
+        function closeJobDetailView(updateRoute = true) {
+            if (updateRoute && isJobRoute()) {
+                safeHistoryUpdate('push', {}, document.title, '/');
             }
+            resetSEOMetaTags();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             if (currentRole) {
                 document.getElementById('active-dashboard-wrapper').classList.remove('hidden');
@@ -1543,7 +1681,7 @@
             document.getElementById('applicants-modal-title').innerText = `Applicants for: ${jobTitle}`;
             
             const jobApps = allApplicationsData.filter(app => app.job_id == jobId);
-            let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+            let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
 
             const unreadCount = jobApps.filter(app => !viewedApplicants.includes(String(app.id))).length;
             const newCountEl = document.getElementById('modal-new-count');
@@ -1570,7 +1708,7 @@
 
         function renderFilteredApplicantsList() {
             const jobApps = allApplicationsData.filter(app => app.job_id == currentActiveJobId);
-            let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+            let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
 
             let filteredList = [];
             if (currentApplicantTab === 'seen') {
@@ -1584,10 +1722,10 @@
         }
 
         function markApplicantAsSeen(appId) {
-            let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+            let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
             if (!viewedApplicants.includes(String(appId))) {
                 viewedApplicants.push(String(appId));
-                localStorage.setItem('jobrit_viewed_applicants', JSON.stringify(viewedApplicants));
+                safeStorageSet('jobrit_viewed_applicants', JSON.stringify(viewedApplicants));
             }
             renderFilteredApplicantsList();
             renderJobsUI();
@@ -1606,7 +1744,7 @@
                 return;
             }
             container.innerHTML = applicants.map((app, index) => {
-                let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+                let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
                 let isUnread = !viewedApplicants.includes(String(app.id));
 
                 return `
@@ -1629,7 +1767,7 @@
         function filterApplicantsList() {
             const q = document.getElementById('applicant-search-input').value.toLowerCase();
             const jobApps = allApplicationsData.filter(app => app.job_id == currentActiveJobId);
-            let viewedApplicants = JSON.parse(localStorage.getItem('jobrit_viewed_applicants') || '[]');
+            let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
 
             let baseList = currentApplicantTab === 'seen' 
                 ? jobApps.filter(app => viewedApplicants.includes(String(app.id)))
@@ -1674,12 +1812,14 @@
             const email = document.getElementById('applicant-email').value;
             const phone = document.getElementById('applicant-phone').value;
             try {
+                const client = await ensureSupabaseClient();
+                if (!client) throw new Error('Database connection unavailable');
                 showToast('Submitting application...', 'success');
                 const fileExt = uploadedResumeFile.name.split('.').pop();
                 const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-                await supabaseClient.storage.from('resumes').upload(fileName, uploadedResumeFile);
-                const { data: urlData } = supabaseClient.storage.from('resumes').getPublicUrl(fileName);
-                await supabaseClient.from('applications').insert([{ job_id: jobId, name, email, phone, resume_link: urlData.publicUrl, status: 'Pending' }]);
+                await client.storage.from('resumes').upload(fileName, uploadedResumeFile);
+                const { data: urlData } = client.storage.from('resumes').getPublicUrl(fileName);
+                await client.from('applications').insert([{ job_id: jobId, name, email, phone, resume_link: urlData.publicUrl, status: 'Pending' }]);
                 showToast('Applied successfully!', 'success');
                 closeApplyModal();
                 fetchApplicationsFeed();
@@ -1710,6 +1850,8 @@
             const description = rawDesc.replace(/<!--SALARY_META:(.*?)-->/g, '') + metaTag;
 
             try {
+                const client = await ensureSupabaseClient();
+                if (!client) throw new Error('Database connection unavailable. Please check network/SSL.');
                 let recId = currentRecruiter ? currentRecruiter.id : null;
 
                 if (!recId && !editId) {
@@ -1722,7 +1864,7 @@
                         return;
                     }
 
-                    const { data: existingRec } = await supabaseClient
+                    const { data: existingRec } = await client
                         .from('recruiters')
                         .select('*')
                         .eq('email', qEmail)
@@ -1735,10 +1877,10 @@
                         } else {
                             recId = existingRec.id;
                             currentRecruiter = existingRec;
-                            localStorage.setItem('jobrit_current_recruiter', JSON.stringify(existingRec));
+                            safeStorageSet('jobrit_current_recruiter', JSON.stringify(existingRec));
                         }
                     } else {
-                        const { data: newRec, error: createError } = await supabaseClient
+                        const { data: newRec, error: createError } = await client
                             .from('recruiters')
                             .insert([{ name: qName, email: qEmail, password: qPassword, hiring_type: 'Agency', company_name: company }])
                             .select()
@@ -1748,7 +1890,7 @@
 
                         recId = newRec.id;
                         currentRecruiter = newRec;
-                        localStorage.setItem('jobrit_current_recruiter', JSON.stringify(newRec));
+                        safeStorageSet('jobrit_current_recruiter', JSON.stringify(newRec));
                     }
                 }
 
@@ -1758,9 +1900,9 @@
                 };
 
                 if (editId) {
-                    await supabaseClient.from('jobs').update(jobPayload).eq('id', editId);
+                    await client.from('jobs').update(jobPayload).eq('id', editId);
                 } else {
-                    await supabaseClient.from('jobs').insert([jobPayload]);
+                    await client.from('jobs').insert([jobPayload]);
                 }
 
                 showToast('Position Published Successfully! 🚀', 'success');
