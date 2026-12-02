@@ -917,6 +917,22 @@
             });
         }
 
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJsSingleQuote(str = '') {
+            return String(str)
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/\r?\n/g, ' ');
+        }
+
         let currentRole = '';
         let currentFolder = 'Open';
         let allJobsData = [];
@@ -1019,13 +1035,15 @@
 
         function createJobSlug(title, id) {
             const cleanTitle = (title || 'job').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-            return `${cleanTitle}-${id}`;
+            return `${cleanTitle || 'job'}-${id}`;
         }
 
         function extractJobIdFromSlug(slug) {
             if (!slug) return null;
             const uuidMatch = slug.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
             if (uuidMatch) return uuidMatch[0];
+            const jobIdMatch = slug.match(/job_[a-zA-Z0-9_-]+$/);
+            if (jobIdMatch) return jobIdMatch[0];
             const parts = slug.split('-');
             return parts[parts.length - 1];
         }
@@ -1152,7 +1170,7 @@
             if (currentRecruiter) {
                 navContainer.innerHTML = `
                     <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
-                    <div class="text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hidden sm:flex items-center gap-1">HQ: <span class="uppercase font-bold">${currentRecruiter.company_name}</span></div>
+                    <div class="text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hidden sm:flex items-center gap-1">HQ: <span class="uppercase font-bold">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
                     <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
                 `;
             } else {
@@ -1412,7 +1430,7 @@
             const folderTabBar = document.getElementById('folder-tab-bar');
 
             if (role === 'employer') {
-                heroTitle.innerHTML = `<span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ${currentRecruiter ? currentRecruiter.company_name : 'Recruiter HQ'} • Dashboard`;
+                heroTitle.innerHTML = `<span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> ${escapeHtml(currentRecruiter ? currentRecruiter.company_name : 'Recruiter HQ')} • Dashboard`;
                 heroSubtitle.innerText = 'Manage your candidate pipelines and publish verified local, national, or global positions.';
                 folderTabBar.classList.remove('hidden');
             } else {
@@ -1573,6 +1591,16 @@
                     ? `${job.city}${job.state ? ', ' + job.state : ''}${job.country ? ', ' + job.country : ''}` 
                     : (job.country || 'Remote');
 
+                const safeIdJs = escapeJsSingleQuote(job.id);
+                const safeTitleJs = escapeJsSingleQuote(job.title || '');
+                const safeCategoryHtml = escapeHtml(job.category || 'General');
+                const safeEmpTypeHtml = escapeHtml(meta.employment_type);
+                const safeCompanyHtml = escapeHtml(job.company || '');
+                const safeTitleHtml = escapeHtml(job.title || '');
+                const safeLocHtml = escapeHtml(locText);
+                const safeWorkModeHtml = escapeHtml(job.work_mode || 'Remote');
+                const safeSalaryHtml = escapeHtml(salaryText);
+
                 let actionButtonHtml = '';
                 if (currentRole === 'employer') {
                     const pauseBtnText = currentStatus === 'Paused' ? 'Resume Position' : 'Pause Position';
@@ -1582,26 +1610,26 @@
 
                     actionButtonHtml = `
                         <div class="flex items-center gap-2 flex-wrap justify-end">
-                            <button onclick="openApplicantsModal('${job.id}', '${job.title}', 'seen')" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1 shadow-2xl">
+                            <button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1 shadow-2xl">
                                 <i class="fa-solid fa-users text-[11px] text-blue-600"></i> Applicants (${seenAppsCount})
                             </button>
                             ${unreadApplicants > 0 ? `
-                                <button onclick="openApplicantsModal('${job.id}', '${job.title}', 'new')" class="px-3 py-1.5 border border-red-200 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 transition cursor-pointer flex items-center gap-1 shadow-2xl animate-pulse">
+                                <button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'new')" class="px-3 py-1.5 border border-red-200 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 transition cursor-pointer flex items-center gap-1 shadow-2xl animate-pulse">
                                     <i class="fa-solid fa-bell text-[11px]"></i> +${unreadApplicants} New
                                 </button>
                             ` : ''}
                             
                             <div class="relative inline-block text-left">
-                                <button type="button" onclick="toggleActionDropdown('${job.id}')" class="px-2.5 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 transition cursor-pointer shadow-2xs">
+                                <button type="button" onclick="toggleActionDropdown('${safeIdJs}')" class="px-2.5 py-1.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 transition cursor-pointer shadow-2xs">
                                     <i class="fa-solid fa-ellipsis-vertical"></i> Actions
                                 </button>
-                                <div id="action-dropdown-${job.id}" class="hidden origin-top-right absolute right-0 mt-1 w-36 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30 divide-y divide-slate-100">
+                                <div id="action-dropdown-${escapeHtml(String(job.id))}" class="hidden origin-top-right absolute right-0 mt-1 w-36 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-30 divide-y divide-slate-100">
                                     <div class="py-1">
-                                        <button onclick="openEditView('${job.id}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-blue-600"></i> Edit</button>
-                                        <button onclick="toggleJobStatus('${job.id}', '${pauseNextStatus}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-pause text-amber-500"></i> ${pauseBtnText}</button>
+                                        <button onclick="openEditView('${safeIdJs}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-blue-600"></i> Edit</button>
+                                        <button onclick="toggleJobStatus('${safeIdJs}', '${pauseNextStatus}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><i class="fa-solid fa-pause text-amber-500"></i> ${pauseBtnText}</button>
                                     </div>
                                     <div class="py-1">
-                                        <button onclick="toggleJobStatus('${job.id}', '${closeNextStatus}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2"><i class="fa-solid fa-circle-xmark"></i> ${closeBtnText}</button>
+                                        <button onclick="toggleJobStatus('${safeIdJs}', '${closeNextStatus}')" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2"><i class="fa-solid fa-circle-xmark"></i> ${closeBtnText}</button>
                                     </div>
                                 </div>
                             </div>
@@ -1610,8 +1638,8 @@
                 } else {
                     actionButtonHtml = `
                         <div class="flex items-center gap-2 flex-wrap justify-end">
-                            <button onclick="openJobDetail('${job.id}')" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer shadow-2xs">View Details</button>
-                            <button onclick="openApplyModal('${job.id}', '${job.title}')" class="btn-primary-action text-xs !py-2 !px-4 cursor-pointer">Apply Now</button>
+                            <button onclick="openJobDetail('${safeIdJs}')" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer shadow-2xs">View Details</button>
+                            <button onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs !py-2 !px-4 cursor-pointer">Apply Now</button>
                         </div>
                     `;
                 }
@@ -1620,14 +1648,14 @@
                     <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3.5 group">
                         <div class="space-y-1 flex-grow">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">${job.category || 'General'}</span>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100">${meta.employment_type}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">${safeCategoryHtml}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100">${safeEmpTypeHtml}</span>
                                 <span class="text-slate-300">•</span>
-                                <span class="text-xs font-bold text-slate-700">${job.company}</span>
-                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md ${currentStatus === 'Closed' ? 'bg-red-100 text-red-700' : currentStatus === 'Paused' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${currentStatus}</span>
+                                <span class="text-xs font-bold text-slate-700">${safeCompanyHtml}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md ${currentStatus === 'Closed' ? 'bg-red-100 text-red-700' : currentStatus === 'Paused' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(currentStatus)}</span>
                             </div>
-                            <h4 class="font-black text-slate-900 text-sm sm:text-base cursor-pointer hover:text-blue-600 transition" onclick="openJobDetail('${job.id}')">${job.title}</h4>
-                            <p class="text-xs text-slate-500 font-medium">${locText} • ${job.work_mode || 'Remote'} ${salaryText} • ${timeAgoText}</p>
+                            <h4 class="font-black text-slate-900 text-sm sm:text-base cursor-pointer hover:text-blue-600 transition" onclick="openJobDetail('${safeIdJs}')">${safeTitleHtml}</h4>
+                            <p class="text-xs text-slate-500 font-medium">${safeLocHtml} • ${safeWorkModeHtml} ${safeSalaryHtml} • ${escapeHtml(timeAgoText)}</p>
                         </div>
                         <div class="w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">${actionButtonHtml}</div>
                     </div>
@@ -1715,16 +1743,36 @@
 
         async function openJobDetail(jobId, updateRoute = true) {
             let job = allJobsData.find(j => String(j.id).toLowerCase() === String(jobId).toLowerCase());
+            let fetchFailed = false;
             
             if (!job) {
                 try {
-                    const { data } = await supabaseClient.from('jobs').select('*').eq('id', jobId).single();
-                    if (data) job = data;
-                } catch(e) {}
+                    const client = await ensureSupabaseClient();
+                    if (client) {
+                        const { data, error } = await client
+                            .from('jobs')
+                            .select('*')
+                            .eq('id', jobId)
+                            .maybeSingle();
+                        if (error) {
+                            fetchFailed = true;
+                        } else if (data) {
+                            job = data;
+                        }
+                    } else {
+                        fetchFailed = true;
+                    }
+                } catch(e) {
+                    fetchFailed = true;
+                }
             }
 
             if (!job) {
                 clearJobPostingSchema();
+                if (fetchFailed) {
+                    showToast('Unable to load job details right now. Please refresh or try again.', 'error');
+                    return;
+                }
                 if (isJobRoute()) {
                     safeHistoryUpdate('replace', {}, document.title, '/');
                     resetSEOMetaTags();
@@ -1758,7 +1806,7 @@
             
             let cleanDesc = (job.description || 'No description provided for this role.').replace(/<!--SALARY_META:(.*?)-->/g, '');
             document.getElementById('detail-description').innerHTML = cleanDesc;
-            document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${job.id}', '${job.title}')`);
+            document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${escapeJsSingleQuote(job.id)}', '${escapeJsSingleQuote(job.title || '')}')`);
 
             updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
             updateJobPostingSchema(job);
@@ -1924,18 +1972,20 @@
             container.innerHTML = applicants.map((app, index) => {
                 let viewedApplicants = JSON.parse(safeStorageGet('jobrit_viewed_applicants') || '[]');
                 let isUnread = !viewedApplicants.includes(String(app.id));
+                const safeAppIdJs = escapeJsSingleQuote(app.id);
+                const safeResumeUrl = escapeHtml(app.resume_link || '#');
 
                 return `
                     <div class="bg-white p-3.5 rounded-xl border ${isUnread ? 'border-red-300 bg-red-50/35' : 'border-slate-200'} shadow-2xs flex justify-between items-center">
                         <div>
                             <div class="flex items-center gap-2">
-                                <h4 class="font-black text-slate-900 text-xs sm:text-sm">${app.name}</h4>
+                                <h4 class="font-black text-slate-900 text-xs sm:text-sm">${escapeHtml(app.name || '')}</h4>
                                 ${isUnread ? '<span class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">NEW</span>' : ''}
                             </div>
-                            <p class="text-[11px] text-slate-600">${app.email} • ${app.phone}</p>
+                            <p class="text-[11px] text-slate-600">${escapeHtml(app.email || '')} • ${escapeHtml(app.phone || '')}</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <a href="${app.resume_link}" target="_blank" onclick="markApplicantAsSeen('${app.id}')" class="px-3 py-1.5 border border-blue-200 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 transition">View Resume</a>
+                            <a href="${safeResumeUrl}" target="_blank" rel="noopener noreferrer" onclick="markApplicantAsSeen('${safeAppIdJs}')" class="px-3 py-1.5 border border-blue-200 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 transition">View Resume</a>
                         </div>
                     </div>
                 `;
@@ -1951,7 +2001,7 @@
                 ? jobApps.filter(app => viewedApplicants.includes(String(app.id)))
                 : jobApps.filter(app => !viewedApplicants.includes(String(app.id)));
 
-            renderApplicantsTable(baseList.filter(a => a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q)));
+            renderApplicantsTable(baseList.filter(a => (a.name || '').toLowerCase().includes(q) || (a.email || '').toLowerCase().includes(q)));
         }
 
         function closeApplicantsModal() {
@@ -1960,6 +2010,7 @@
         }
 
         function openApplyModal(jobId, title) {
+            uploadedResumeFile = null;
             document.getElementById('apply-job-id').value = jobId;
             document.getElementById('apply-job-title').innerText = title;
             document.getElementById('apply-step-upload').classList.remove('hidden');
@@ -1985,6 +2036,10 @@
 
         async function submitApplication(event) {
             event.preventDefault();
+            if (!uploadedResumeFile) {
+                showToast('Please upload your resume first!', 'error');
+                return;
+            }
             const jobId = document.getElementById('apply-job-id').value;
             const name = document.getElementById('applicant-name').value;
             const email = document.getElementById('applicant-email').value;
