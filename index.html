@@ -15,6 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script id="job-posting-schema" type="application/ld+json"></script>
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-JSCG9PL78L"></script>
     <script>
@@ -932,10 +933,10 @@
         const jobsPerPage = 10;
 
         function executeHeroSearch() {
-            const countryVal = document.getElementById('hero-country').value;
-            const titleVal = document.getElementById('dashboard-hero-title').value.trim();
-            const locationVal = document.getElementById('hero-location').value.trim();
-            const industryVal = document.getElementById('hero-industry').value;
+            const countryVal = document.getElementById('hero-country')?.value || '';
+            const titleVal = (document.getElementById('hero-title')?.value || '').trim();
+            const locationVal = (document.getElementById('hero-location')?.value || '').trim();
+            const industryVal = document.getElementById('hero-industry')?.value || '';
             
             setAppRole('seeker');
             
@@ -1225,8 +1226,175 @@
             return `Posted ${diffInDays} days ago`;
         }
 
+        function clearJobPostingSchema() {
+            const schemaEl = document.getElementById('job-posting-schema');
+            if (schemaEl) schemaEl.textContent = '';
+        }
+
+        function mapSchemaEmploymentType(rawType = '') {
+            const val = String(rawType || '').toLowerCase();
+            if (val.includes('contract')) return 'CONTRACTOR';
+            if (val.includes('part')) return 'PART_TIME';
+            if (val.includes('intern')) return 'INTERN';
+            if (val.includes('temp')) return 'TEMPORARY';
+            return 'FULL_TIME';
+        }
+
+        function mapSchemaUnitText(payRate = '', minNum = null, maxNum = null) {
+            const rate = String(payRate || '').toLowerCase();
+            if (rate.includes('hour')) return 'HOUR';
+            if (rate.includes('week')) return 'WEEK';
+            if (rate.includes('month')) return 'MONTH';
+            if (rate.includes('year') || rate.includes('annum')) return 'YEAR';
+
+            const refVal = Math.max(Number(minNum) || 0, Number(maxNum) || 0);
+            if (refVal > 0 && refVal <= 500) return 'HOUR';
+            if (refVal > 500 && refVal <= 15000) return 'MONTH';
+            return 'YEAR';
+        }
+
+        function computeValidThrough30Days(createdAtStr) {
+            const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+            const nowMs = Date.now();
+            const baseMs = createdAtStr && !Number.isNaN(new Date(createdAtStr).getTime())
+                ? new Date(createdAtStr).getTime()
+                : nowMs;
+
+            let targetMs = baseMs + thirtyDaysMs;
+            if (targetMs <= nowMs) {
+                targetMs = nowMs + thirtyDaysMs;
+            }
+            return new Date(targetMs).toISOString();
+        }
+
+        function buildJobPostingSchema(job) {
+            const status = String(job.status || 'Open').toLowerCase();
+            if (status !== 'open') return null;
+
+            const slug = createJobSlug(job.title, job.id);
+            const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+
+            const cleanDescriptionText = (job.description || '')
+                .replace(/<!--SALARY_META:(.*?)-->/g, '')
+                .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+                .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+                .replace(/<\/(p|div|li|h[1-6]|tr|br)>/gi, '\n')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/&nbsp;/gi, ' ')
+                .replace(/&amp;/gi, '&')
+                .replace(/&lt;/gi, '<')
+                .replace(/&gt;/gi, '>')
+                .replace(/&quot;/gi, '"')
+                .replace(/&#39;/gi, "'")
+                .replace(/[ \t]+/g, ' ')
+                .replace(/\n\s*\n+/g, '\n\n')
+                .trim();
+
+            const datePostedIso = job.created_at && !Number.isNaN(new Date(job.created_at).getTime())
+                ? new Date(job.created_at).toISOString()
+                : new Date().toISOString();
+
+            const validThroughIso = computeValidThrough30Days(job.created_at);
+            const meta = parseSalaryMeta(job);
+
+            const schemaObj = {
+                '@context': 'https://schema.org',
+                '@type': 'JobPosting',
+                'title': job.title || 'Job Opportunity',
+                'description': cleanDescriptionText || `${job.title || 'Role'} at ${job.company || 'Company'}`,
+                'datePosted': datePostedIso,
+                'validThrough': validThroughIso,
+                'employmentType': mapSchemaEmploymentType(meta.employment_type),
+                'url': jobUrl,
+                'hiringOrganization': {
+                    '@type': 'Organization',
+                    'name': job.company || 'Hiring Organization'
+                },
+                'identifier': {
+                    '@type': 'PropertyValue',
+                    'name': job.company || 'Jobrit Pro',
+                    'value': String(job.id)
+                }
+            };
+
+            const address = { '@type': 'PostalAddress' };
+            if (job.city && String(job.city).trim()) {
+                address.addressLocality = String(job.city).trim();
+            }
+            if (job.state && String(job.state).trim()) {
+                address.addressRegion = String(job.state).trim();
+            }
+            if (job.zip && String(job.zip).trim()) {
+                address.postalCode = String(job.zip).trim();
+            }
+            if (job.country && String(job.country).trim() && String(job.country).trim() !== 'Worldwide Remote') {
+                address.addressCountry = String(job.country).trim();
+            }
+
+            const hasAddressFields = Boolean(
+                address.addressLocality || address.addressRegion || address.postalCode || address.addressCountry
+            );
+
+            const workModeLower = String(job.work_mode || '').toLowerCase();
+            const isRemote = workModeLower.includes('remote') || String(job.country || '').trim() === 'Worldwide Remote';
+
+            if (hasAddressFields) {
+                schemaObj.jobLocation = {
+                    '@type': 'Place',
+                    'address': address
+                };
+            }
+
+            if (isRemote) {
+                schemaObj.jobLocationType = 'TELECOMMUTE';
+                if (address.addressCountry) {
+                    schemaObj.applicantLocationRequirements = {
+                        '@type': 'Country',
+                        'name': address.addressCountry
+                    };
+                }
+            }
+
+            const minNum = Number(String(meta.salary_min || '').replace(/[^0-9.]/g, ''));
+            const maxNum = Number(String(meta.salary_max || '').replace(/[^0-9.]/g, ''));
+            const hasMin = Number.isFinite(minNum) && minNum > 0;
+            const hasMax = Number.isFinite(maxNum) && maxNum > 0;
+
+            if (hasMin || hasMax) {
+                const valueSpec = {
+                    '@type': 'QuantitativeValue',
+                    'unitText': mapSchemaUnitText(meta.pay_rate, hasMin ? minNum : null, hasMax ? maxNum : null)
+                };
+                if (hasMin) valueSpec.minValue = minNum;
+                if (hasMax) valueSpec.maxValue = maxNum;
+                if (!hasMax && hasMin) valueSpec.value = minNum;
+
+                schemaObj.baseSalary = {
+                    '@type': 'MonetaryAmount',
+                    'currency': meta.currency || 'USD',
+                    'value': valueSpec
+                };
+            }
+
+            return schemaObj;
+        }
+
+        function updateJobPostingSchema(job) {
+            const schemaEl = document.getElementById('job-posting-schema');
+            if (!schemaEl) return;
+
+            if (!job) {
+                schemaEl.textContent = '';
+                return;
+            }
+
+            const schemaObj = buildJobPostingSchema(job);
+            schemaEl.textContent = schemaObj ? JSON.stringify(schemaObj) : '';
+        }
+
         function setAppRole(role, persist = true) {
             currentRole = role;
+            clearJobPostingSchema();
             if (persist) safeStorageSet('jobrit_current_role', role);
             if (isJobRoute()) {
                 safeHistoryUpdate('push', {}, document.title, '/');
@@ -1259,6 +1427,7 @@
         function goHomeLanding() {
             safeStorageRemove('jobrit_current_role');
             currentRole = '';
+            clearJobPostingSchema();
             safeHistoryUpdate('push', {}, document.title, '/');
             resetSEOMetaTags();
             updateAuthNavUI();
@@ -1531,7 +1700,13 @@
                 await client.from('jobs').update({ status: newStatus }).eq('id', jobId);
                 showToast(`Job status updated to ${newStatus}!`, 'success');
                 const job = allJobsData.find(j => j.id == jobId);
-                if (job) job.status = newStatus;
+                if (job) {
+                    job.status = newStatus;
+                    if (isJobRoute() && String(getJobSlugFromURL()).endsWith('-' + String(job.id))) {
+                        if (String(newStatus).toLowerCase() === 'open') updateJobPostingSchema(job);
+                        else clearJobPostingSchema();
+                    }
+                }
                 renderJobsUI();
             } catch (err) {
                 showToast('Failed to update status', 'error');
@@ -1549,6 +1724,7 @@
             }
 
             if (!job) {
+                clearJobPostingSchema();
                 if (isJobRoute()) {
                     safeHistoryUpdate('replace', {}, document.title, '/');
                     resetSEOMetaTags();
@@ -1585,6 +1761,7 @@
             document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${job.id}', '${job.title}')`);
 
             updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
+            updateJobPostingSchema(job);
             
             document.getElementById('landing-hero-section').classList.add('hidden');
             document.getElementById('active-dashboard-wrapper').classList.add('hidden');
@@ -1598,6 +1775,7 @@
                 safeHistoryUpdate('push', {}, document.title, '/');
             }
             resetSEOMetaTags();
+            clearJobPostingSchema();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             if (currentRole) {
                 document.getElementById('active-dashboard-wrapper').classList.remove('hidden');
