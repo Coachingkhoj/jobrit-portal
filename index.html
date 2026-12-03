@@ -941,6 +941,13 @@
                 .replace(/\r?\n/g, ' ');
         }
 
+        function formatJobLocation(job) {
+            const parts = [job.city, job.state, job.country]
+                .map(v => String(v || '').trim())
+                .filter(Boolean);
+            return parts.length > 0 ? parts.join(', ') : 'Remote';
+        }
+
         let currentRole = '';
         let currentFolder = 'Open';
         let allJobsData = [];
@@ -1595,9 +1602,7 @@
                     salaryText = `• ${meta.symbol}${meta.salary_min}${meta.salary_max ? ' - ' + meta.symbol + meta.salary_max : ''} / ${meta.pay_rate}`;
                 }
 
-                let locText = job.city 
-                    ? `${job.city}${job.state ? ', ' + job.state : ''}${job.country ? ', ' + job.country : ''}` 
-                    : (job.country || 'Remote');
+                const locText = formatJobLocation(job);
 
                 const safeIdJs = escapeJsSingleQuote(job.id);
                 const safeTitleJs = escapeJsSingleQuote(job.title || '');
@@ -1799,7 +1804,7 @@
             }
 
             document.getElementById('detail-title').innerText = job.title;
-            let locText = job.city ? `${job.city}${job.state ? ', ' + job.state : ''} ${job.country || ''}` : (job.country || 'Remote');
+            const locText = formatJobLocation(job);
             document.getElementById('detail-company-location').innerText = `${job.company} • ${locText}`;
             
             const jobCategory = job.category || 'General';
