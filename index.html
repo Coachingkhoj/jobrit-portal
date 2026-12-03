@@ -120,6 +120,24 @@
             transform: translateY(-1px) !important;
         }
 
+        .auth-mode-btn-active {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border: 1px solid #1d4ed8 !important;
+            box-shadow: 0 4px 10px -2px rgba(37, 99, 235, 0.3) !important;
+        }
+
+        .auth-mode-btn-inactive {
+            background-color: #ffffff !important;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .auth-mode-btn-inactive:hover {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #94a3b8 !important;
+        }
+
         .jd-content, #rich-editor { white-space: normal !important; line-height: 1.7 !important; color: #334155 !important; word-break: break-word !important; }
         .jd-content p, #rich-editor p { margin-top: 0.5rem !important; margin-bottom: 0.5rem !important; }
         .jd-content strong, #rich-editor strong { color: #0f172a !important; font-weight: 700 !important; }
@@ -140,11 +158,11 @@
                     <i class="fa-solid fa-bolt text-blue-600"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-700 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-100">Pro</span>
                 </h1>
             </div>
-            <div class="flex items-center gap-3">
+            <div id="header-actions-container" class="flex items-center gap-2.5 flex-wrap">
                 <button onclick="goHomeLanding()" class="nav-btn-secondary">
                     <i class="fa-solid fa-house text-blue-600 text-xs"></i> Home
                 </button>
-                <button onclick="openPostView()" class="btn-post-job">
+                <button id="header-post-job-btn" onclick="openPostView()" class="btn-post-job">
                     <i class="fa-solid fa-plus text-xs"></i> Post Job Free
                 </button>
                 <div id="auth-nav-container" class="flex items-center gap-2"></div>
@@ -174,9 +192,6 @@
                     <div class="pt-1 flex flex-wrap gap-3">
                         <button onclick="setAppRole('seeker')" class="btn-primary-action text-xs font-bold !py-2.5 !px-5">
                             <i class="fa-solid fa-briefcase mr-1"></i> Browse Open Positions
-                        </button>
-                        <button onclick="openPostView()" class="nav-btn-secondary !py-2.5 !px-5">
-                            <i class="fa-solid fa-building-user text-blue-600"></i> Hire Top Talent Free
                         </button>
                     </div>
                 </div>
@@ -548,7 +563,7 @@
         </div>
     </div>
 
-    <!-- Post / Edit Job View -->
+    <!-- Post / Edit Job View (Clean Job Form — Account Managed via Sign Up / Sign In) -->
     <div id="job-post-full-view" class="hidden flex-grow flex flex-col bg-slate-50 py-6 px-4 sm:px-6">
         <div class="max-w-4xl mx-auto w-full space-y-5">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -587,29 +602,6 @@
                     <input type="hidden" id="edit-job-id">
                     
                     <div id="wizard-step-1" class="space-y-5">
-                        <div id="frictionless-recruiter-box" class="bg-blue-50 border border-blue-200 p-4 rounded-xl space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <h4 class="text-xs font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-                                    <i class="fa-solid fa-user-shield text-blue-600"></i> Quick Recruiter Setup *
-                                </h4>
-                                <span class="text-[10px] font-bold text-blue-700 bg-white border border-blue-200 px-2 py-0.5 rounded-md">Auto-Creates HQ Account</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name *</label>
-                                    <input type="text" id="quick-recruiter-name" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-white font-semibold text-slate-800" placeholder="e.g. Rahul Sharma">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Work Email *</label>
-                                    <input type="email" id="quick-recruiter-email" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-white font-semibold text-slate-800" placeholder="recruiter@company.com">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password *</label>
-                                    <input type="password" id="quick-recruiter-password" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-white font-semibold text-slate-800" placeholder="••••••••">
-                                </div>
-                            </div>
-                        </div>
-
                         <div class="space-y-3">
                             <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">1. Position Classification</h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -786,17 +778,54 @@
         </div>
     </div>
 
-    <!-- Modals -->
+    <!-- Sign Up & Sign In Modal -->
     <div id="recruiter-auth-modal" class="fixed inset-0 bg-slate-900 bg-opacity-70 hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white shadow-2xl rounded-2xl w-full max-w-sm p-6 border border-slate-200 flex flex-col justify-between space-y-4 relative">
+        <div class="bg-white shadow-2xl rounded-2xl w-full max-w-md p-6 border border-slate-200 flex flex-col justify-between space-y-4 relative">
             <div class="flex justify-between items-start">
                 <div>
-                    <h3 class="text-base font-black text-slate-900 tracking-tight">Recruiter HQ Sign In</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Access your active jobs & pipelines</p>
+                    <h3 id="auth-modal-title" class="text-base font-black text-slate-900 tracking-tight">Sign Up</h3>
+                    <p id="auth-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Create your account to post jobs & manage candidates</p>
                 </div>
                 <button onclick="closeRecruiterAuthModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">&times;</button>
             </div>
-            <form onsubmit="handleRecruiterSignIn(event)" class="space-y-3.5">
+
+            <!-- Button Switcher: Sign Up / Sign In -->
+            <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                <button type="button" id="auth-tab-signup" onclick="setRecruiterAuthMode('signup')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-user-plus text-[11px]"></i> Sign Up
+                </button>
+                <button type="button" id="auth-tab-signin" onclick="setRecruiterAuthMode('signin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-right-to-bracket text-[11px]"></i> Sign In
+                </button>
+            </div>
+
+            <!-- Sign Up Form -->
+            <form id="recruiter-signup-form" onsubmit="handleRecruiterSignUp(event)" class="space-y-3" autocomplete="off">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Full Name *</label>
+                    <input type="text" id="signup-name" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="e.g. Rahul Sharma">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Company / Agency Name *</label>
+                    <input type="text" id="signup-company" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="e.g. TechCorp Hiring HQ">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Work Email *</label>
+                    <input type="email" id="signup-email" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="recruiter@company.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Create Password *</label>
+                    <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="••••••••">
+                </div>
+                <div class="pt-1">
+                    <button type="submit" id="recruiter-signup-submit-btn" class="w-full btn-primary-action justify-center text-xs font-bold cursor-pointer !py-2.5">
+                        Sign Up
+                    </button>
+                </div>
+            </form>
+
+            <!-- Sign In Form -->
+            <form id="recruiter-signin-form" onsubmit="handleRecruiterSignIn(event)" class="space-y-3.5 hidden">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Work Email *</label>
                     <input type="email" id="signin-email" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="recruiter@company.com">
@@ -806,7 +835,7 @@
                     <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-600 font-semibold text-slate-800" placeholder="••••••••">
                 </div>
                 <div>
-                    <button type="submit" class="w-full btn-primary-action justify-center text-xs font-bold cursor-pointer !py-2.5">Instant Sign In</button>
+                    <button type="submit" class="w-full btn-primary-action justify-center text-xs font-bold cursor-pointer !py-2.5">Sign In</button>
                 </div>
             </form>
         </div>
@@ -953,6 +982,7 @@
         let allJobsData = [];
         let allApplicationsData = [];
         let currentRecruiter = null;
+        let pendingPostAfterAuth = false;
         let activeJobIdForSlug = null;
         let currentWizardStep = 1;
         let currentJobApplicants = [];
@@ -992,18 +1022,15 @@
             const stepperTab2 = document.getElementById('stepper-tab-2');
 
             if (step === 2) {
+                if (!currentRecruiter) {
+                    pendingPostAfterAuth = true;
+                    openRecruiterAuthModal('signup');
+                    showToast('Please sign up or sign in first!', 'error');
+                    return;
+                }
+
                 const title = document.getElementById('job-title-input').value.trim();
                 const company = document.getElementById('job-company').value.trim();
-                
-                if (!currentRecruiter) {
-                    const qName = document.getElementById('quick-recruiter-name').value.trim();
-                    const qEmail = document.getElementById('quick-recruiter-email').value.trim();
-                    const qPassword = document.getElementById('quick-recruiter-password').value.trim();
-                    if (!qName || !qEmail || !qPassword) {
-                        showToast('Please fill out Recruiter Name, Email, and Password!', 'error');
-                        return;
-                    }
-                }
 
                 if (!title) {
                     showToast('Please fill out the Job Title!', 'error');
@@ -1181,26 +1208,141 @@
 
         function updateAuthNavUI() {
             const navContainer = document.getElementById('auth-nav-container');
+            const postJobBtn = document.getElementById('header-post-job-btn');
             if (!navContainer) return;
+
+            const isSeekerView = currentRole === 'seeker';
+
+            if (postJobBtn) {
+                if (isSeekerView) {
+                    postJobBtn.classList.add('hidden');
+                } else {
+                    postJobBtn.classList.remove('hidden');
+                    postJobBtn.innerHTML = currentRecruiter
+                        ? `<i class="fa-solid fa-plus text-xs"></i> Post Job`
+                        : `<i class="fa-solid fa-plus text-xs"></i> Post Job Free`;
+                }
+            }
+
             if (currentRecruiter) {
-                navContainer.innerHTML = `
-                    <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
-                    <div class="text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hidden sm:flex items-center gap-1">HQ: <span class="uppercase font-bold">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
-                    <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
-                `;
+                if (isSeekerView) {
+                    navContainer.innerHTML = `
+                        <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
+                        <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
+                    `;
+                } else {
+                    navContainer.innerHTML = `
+                        <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
+                        <div class="text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hidden sm:flex items-center gap-1">HQ: <span class="uppercase font-bold">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
+                        <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
+                    `;
+                }
             } else {
-                navContainer.innerHTML = `
-                    <button onclick="openRecruiterAuthModal()" class="nav-btn-secondary">Recruiter Sign In</button>
-                `;
+                navContainer.innerHTML = ``;
             }
         }
 
-        function openRecruiterAuthModal() {
+        function setRecruiterAuthMode(mode = 'signup') {
+            const isSignup = mode === 'signup';
+            const signupForm = document.getElementById('recruiter-signup-form');
+            const signinForm = document.getElementById('recruiter-signin-form');
+            const tabSignup = document.getElementById('auth-tab-signup');
+            const tabSignin = document.getElementById('auth-tab-signin');
+            const titleEl = document.getElementById('auth-modal-title');
+            const subtitleEl = document.getElementById('auth-modal-subtitle');
+
+            if (isSignup) {
+                signupForm.classList.remove('hidden');
+                signinForm.classList.add('hidden');
+                tabSignup.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
+                tabSignin.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
+                titleEl.innerText = "Sign Up";
+                subtitleEl.innerText = "Create your account to post jobs & manage candidates";
+            } else {
+                signinForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                tabSignin.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
+                tabSignup.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
+                titleEl.innerText = "Sign In";
+                subtitleEl.innerText = "Sign in to access your account & job postings";
+            }
+        }
+
+        function openRecruiterAuthModal(mode = 'signup') {
+            document.getElementById('recruiter-signup-form').reset();
+            document.getElementById('recruiter-signin-form').reset();
+            setRecruiterAuthMode(mode);
             document.getElementById('recruiter-auth-modal').classList.remove('hidden');
         }
 
         function closeRecruiterAuthModal() {
+            pendingPostAfterAuth = false;
             document.getElementById('recruiter-auth-modal').classList.add('hidden');
+        }
+
+        async function handleRecruiterSignUp(event) {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const companyName = document.getElementById('signup-company').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value.trim();
+            const submitBtn = document.getElementById('recruiter-signup-submit-btn');
+
+            if (!name || !companyName || !email || !password) {
+                showToast('Please fill out all required registration fields!', 'error');
+                return;
+            }
+
+            try {
+                await ensureSupabaseClient();
+                if (!supabaseClient) throw new Error('Connection blocked by network/SSL. Try hosting on a local server or check network.');
+                if (submitBtn) submitBtn.disabled = true;
+                showToast('Creating your account...', 'success');
+
+                const { data: existingRec, error: lookupError } = await supabaseClient
+                    .from('recruiters')
+                    .select('*')
+                    .eq('email', email)
+                    .maybeSingle();
+
+                if (lookupError) throw lookupError;
+
+                if (existingRec) {
+                    if (existingRec.password && existingRec.password !== password) {
+                        throw new Error('An account with this email already exists. Please use Sign In.');
+                    }
+                    currentRecruiter = existingRec;
+                    safeStorageSet('jobrit_current_recruiter', JSON.stringify(existingRec));
+                    showToast('Welcome back! Signed in successfully.', 'success');
+                } else {
+                    const { data: newRec, error: createError } = await supabaseClient
+                        .from('recruiters')
+                        .insert([{ name, email, password, hiring_type: 'Agency', company_name: companyName }])
+                        .select()
+                        .single();
+
+                    if (createError) throw createError;
+
+                    currentRecruiter = newRec;
+                    safeStorageSet('jobrit_current_recruiter', JSON.stringify(newRec));
+                    showToast('Account created successfully!', 'success');
+                }
+
+                const shouldOpenPost = pendingPostAfterAuth;
+                pendingPostAfterAuth = false;
+                document.getElementById('recruiter-auth-modal').classList.add('hidden');
+                updateAuthNavUI();
+
+                if (shouldOpenPost) {
+                    openPostView();
+                } else {
+                    setAppRole('employer');
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
         }
 
         async function handleRecruiterSignIn(event) {
@@ -1218,7 +1360,7 @@
                     .single();
                 
                 if (error || !data) {
-                    throw new Error('Email not found. Publish a position to auto-create account!');
+                    throw new Error('Account not found. Click "Post Job Free" to Sign Up first!');
                 }
                 
                 if (data.password !== password) {
@@ -1228,9 +1370,15 @@
                 currentRecruiter = data;
                 safeStorageSet('jobrit_current_recruiter', JSON.stringify(data));
                 showToast('Logged in successfully!', 'success');
-                closeRecruiterAuthModal();
+                const shouldOpenPost = pendingPostAfterAuth;
+                pendingPostAfterAuth = false;
+                document.getElementById('recruiter-auth-modal').classList.add('hidden');
                 updateAuthNavUI();
-                setAppRole('employer');
+                if (shouldOpenPost) {
+                    openPostView();
+                } else {
+                    setAppRole('employer');
+                }
             } catch (err) {
                 showToast(err.message, 'error');
             }
@@ -1239,6 +1387,7 @@
         function handleRecruiterLogout() {
             safeStorageRemove('jobrit_current_recruiter');
             currentRecruiter = null;
+            pendingPostAfterAuth = false;
             updateAuthNavUI();
             showToast('Logged out', 'success');
             goHomeLanding();
@@ -1847,16 +1996,18 @@
         }
 
         function openPostView() {
+            if (!currentRecruiter) {
+                pendingPostAfterAuth = true;
+                openRecruiterAuthModal('signup');
+                showToast('Sign up or sign in to publish a position.', 'success');
+                return;
+            }
+
             document.getElementById('job-form').reset();
             document.getElementById('rich-editor').innerHTML = '';
             document.getElementById('job-post-view-title').innerText = "Publish Position (Local or Global)";
-            
-            const recruiterBox = document.getElementById('frictionless-recruiter-box');
-            if (currentRecruiter) {
-                recruiterBox.style.display = 'none';
-                document.getElementById('job-company').value = currentRecruiter.company_name || '';
-            } else {
-                recruiterBox.style.display = 'block';
+            if (currentRecruiter.company_name) {
+                document.getElementById('job-company').value = currentRecruiter.company_name;
             }
 
             switchWizardStep(1);
@@ -1874,7 +2025,6 @@
             if (!job) return;
 
             document.getElementById('job-post-view-title').innerText = "Edit Position Details";
-            document.getElementById('frictionless-recruiter-box').style.display = 'none';
             switchWizardStep(1);
             
             const meta = parseSalaryMeta(job);
@@ -2076,6 +2226,13 @@
 
         async function handleJobFormSubmit(event) {
             event.preventDefault();
+            if (!currentRecruiter) {
+                pendingPostAfterAuth = true;
+                openRecruiterAuthModal('signup');
+                showToast('Sign up or sign in first!', 'error');
+                return;
+            }
+
             const editId = document.getElementById('edit-job-id').value;
             const title = document.getElementById('job-title-input').value;
             const company = document.getElementById('job-company').value;
@@ -2098,47 +2255,7 @@
             try {
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Database connection unavailable. Please check network/SSL.');
-                let recId = currentRecruiter ? currentRecruiter.id : null;
-
-                if (!recId && !editId) {
-                    const qName = document.getElementById('quick-recruiter-name').value.trim();
-                    const qEmail = document.getElementById('quick-recruiter-email').value.trim().toLowerCase();
-                    const qPassword = document.getElementById('quick-recruiter-password').value.trim();
-
-                    if (!qName || !qEmail || !qPassword) {
-                        showToast('Please enter your Name, Email, and Password!', 'error');
-                        return;
-                    }
-
-                    const { data: existingRec } = await client
-                        .from('recruiters')
-                        .select('*')
-                        .eq('email', qEmail)
-                        .maybeSingle();
-
-                    if (existingRec) {
-                        if (existingRec.password && existingRec.password !== qPassword) {
-                            showToast('An account with this email already exists. Please enter your correct password or sign in first!', 'error');
-                            return;
-                        } else {
-                            recId = existingRec.id;
-                            currentRecruiter = existingRec;
-                            safeStorageSet('jobrit_current_recruiter', JSON.stringify(existingRec));
-                        }
-                    } else {
-                        const { data: newRec, error: createError } = await client
-                            .from('recruiters')
-                            .insert([{ name: qName, email: qEmail, password: qPassword, hiring_type: 'Agency', company_name: company }])
-                            .select()
-                            .single();
-
-                        if (createError) throw createError;
-
-                        recId = newRec.id;
-                        currentRecruiter = newRec;
-                        safeStorageSet('jobrit_current_recruiter', JSON.stringify(newRec));
-                    }
-                }
+                const recId = currentRecruiter.id;
 
                 let jobPayload = { 
                     title, company, category, country, work_mode, 
