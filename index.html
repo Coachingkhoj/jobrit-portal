@@ -11,7 +11,7 @@
     <meta id="og-description" property="og:description" content="Explore verified local, national, and global opportunities and manage candidate pipelines.">
     <meta id="og-type" property="og:type" content="website">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -230,6 +230,103 @@
         .jd-content li, #rich-editor li { margin-bottom: 0.25rem !important; }
         #rich-editor { min-height: 250px; max-height: 420px; overflow-y: auto; }
         #rich-editor:focus { outline: none; }
+
+        /* Unified Modern SaaS Design Tokens & Polish */
+        :root {
+            --saas-brand: #003a9b;
+            --saas-brand-hover: #002b75;
+            --saas-accent: #1d4ed8;
+            --saas-surface: #ffffff;
+            --saas-surface-subtle: #f8fafc;
+            --saas-border: #e2e8f0;
+            --saas-border-strong: #cbd5e1;
+            --saas-text: #0f172a;
+            --saas-text-muted: #475569;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--saas-surface-subtle);
+            color: var(--saas-text);
+        }
+
+        .saas-card {
+            background-color: var(--saas-surface);
+            border: 1px solid var(--saas-border);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
+        }
+
+        .saas-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            border: 1px solid #bfdbfe;
+            background-color: #eff6ff;
+            color: #1e40af;
+        }
+
+        .saas-quick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .saas-quick-chip:hover {
+            border-color: #1d4ed8;
+            color: #1d4ed8;
+            background-color: #eff6ff;
+        }
+        .saas-quick-chip.active-chip {
+            background-color: #003a9b;
+            color: #ffffff;
+            border-color: #003a9b;
+        }
+
+        .saas-editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-bottom: none;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        .saas-editor-btn {
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .saas-editor-btn:hover {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border-color: #93c5fd;
+        }
+        #rich-editor.saas-editor-attached {
+            border-top-left-radius: 0 !important;
+            border-top-right-radius: 0 !important;
+        }
     </style>
 </head>
 <body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col justify-between antialiased">
@@ -279,12 +376,18 @@
                     </p>
 
                     <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <button onclick="openPostView()" class="btn-hero-gold text-xs sm:text-sm">
-                            Post a job
+                        <button onclick="openPostView()" class="btn-hero-gold text-xs sm:text-sm shadow-sm">
+                            <i class="fa-solid fa-plus"></i> Post a Job Free
                         </button>
-                        <button onclick="setAppRole('seeker')" class="btn-hero-white text-xs sm:text-sm">
+                        <button onclick="setAppRole('seeker')" class="btn-hero-white text-xs sm:text-sm shadow-sm">
                             <i class="fa-solid fa-magnifying-glass"></i> Browse Open Jobs
                         </button>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-blue-100">
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> Instant ATS &amp; Resume Inbox</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> Global &amp; Local Talent Reach</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> SEO JobPosting Ready</span>
                     </div>
                 </div>
 
@@ -322,7 +425,7 @@
             <div class="bg-white p-3 sm:p-4 rounded-xl border border-slate-300 shadow-lg">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-slate-900 items-center">
                     
-                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
+                    <div class="lg:col-span-3 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
                         <i class="fa-solid fa-globe text-blue-700 mr-2 text-xs"></i>
                         <select id="hero-country" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-800 cursor-pointer">
                             <option value="">All Countries / Worldwide</option>
@@ -354,17 +457,17 @@
                         </select>
                     </div>
 
-                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
+                    <div class="lg:col-span-3 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
                         <i class="fa-solid fa-magnifying-glass text-blue-700 mr-2 text-xs"></i>
                         <input type="text" id="hero-title" placeholder="Job title, keywords, or company" class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-800">
                     </div>
 
-                    <div class="lg:col-span-2 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
+                    <div class="lg:col-span-2 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
                         <i class="fa-solid fa-location-dot text-red-600 mr-2 text-xs"></i>
                         <input type="text" id="hero-location" placeholder="City or state" class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-800">
                     </div>
 
-                    <div class="lg:col-span-2 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
+                    <div class="lg:col-span-2 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
                         <i class="fa-solid fa-filter text-slate-600 mr-2 text-xs"></i>
                         <select id="hero-industry" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-800 cursor-pointer">
                             <option value="">All Industries...</option>
@@ -393,11 +496,30 @@
                     </div>
 
                     <div class="lg:col-span-2">
-                        <button type="button" onclick="executeHeroSearch()" class="btn-primary-action text-xs font-bold w-full !py-2.5">
-                            Find Jobs
+                        <button type="button" onclick="executeHeroSearch()" class="btn-primary-action text-xs font-bold w-full !py-2.5 shadow-sm">
+                            <i class="fa-solid fa-magnifying-glass"></i> Find Jobs
                         </button>
                     </div>
 
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-400 mr-1">Popular filters:</span>
+                        <button type="button" onclick="applyQuickFilter('Remote', '')" class="saas-quick-chip">
+                            <i class="fa-solid fa-laptop text-blue-700 text-[10px]"></i> Remote Roles
+                        </button>
+                        <button type="button" onclick="applyQuickFilter('', 'IT & Software Services')" class="saas-quick-chip">
+                            <i class="fa-solid fa-code text-blue-700 text-[10px]"></i> IT &amp; Software
+                        </button>
+                        <button type="button" onclick="applyQuickFilter('', 'Healthcare & Medical')" class="saas-quick-chip">
+                            <i class="fa-solid fa-heart-pulse text-emerald-700 text-[10px]"></i> Healthcare
+                        </button>
+                        <button type="button" onclick="applyQuickFilter('', 'Sales & Business Development')" class="saas-quick-chip">
+                            <i class="fa-solid fa-chart-line text-amber-700 text-[10px]"></i> Sales &amp; Growth
+                        </button>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-500">1-Click Resume Application</span>
                 </div>
             </div>
         </div>
@@ -578,6 +700,19 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-bold text-slate-400 mr-1">Quick filters:</span>
+                        <button type="button" onclick="applyDashboardQuickFilter('Remote', '')" class="saas-quick-chip">Remote</button>
+                        <button type="button" onclick="applyDashboardQuickFilter('', 'IT & Software Services')" class="saas-quick-chip">IT &amp; Software</button>
+                        <button type="button" onclick="applyDashboardQuickFilter('', 'Finance & Banking')" class="saas-quick-chip">Finance</button>
+                        <button type="button" onclick="applyDashboardQuickFilter('', 'Logistics & Supply Chain')" class="saas-quick-chip">Logistics</button>
+                    </div>
+                    <button type="button" onclick="resetJobFilters()" class="font-bold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Filters
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -686,51 +821,88 @@
         </div>
     </div>
 
-    <!-- Post / Edit Job View -->
+    <!-- Post / Edit Job View (Modern SaaS Publishing Studio) -->
     <div id="job-post-full-view" class="hidden flex-grow flex flex-col bg-slate-50 py-6 px-4 sm:px-6">
-        <div class="max-w-4xl mx-auto w-full space-y-5">
-            <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded">Recruiter Publishing Studio</span>
-                        <h3 id="job-post-view-title" class="text-xl font-black text-slate-900 mt-1">Publish Position (Local or Global)</h3>
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+            <!-- Modern SaaS Studio Header & Stepper Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4" style="background: linear-gradient(120deg, #eff6ff 0%, #ffffff 65%, #f8fafc 100%);">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-blue-100 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                                <i class="fa-solid fa-sparkles text-[9px]"></i> Recruiter Publishing Studio
+                            </span>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                Live JobBoard &amp; ATS Sync
+                            </span>
+                        </div>
+                        <h3 id="job-post-view-title" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight pt-0.5">
+                            Launch a High-Impact Role in Minutes
+                        </h3>
+                        <p class="text-xs text-slate-600 font-medium">
+                            Craft a clear, transparent role with competitive pay and structured requirements to attract qualified applicants faster.
+                        </p>
                     </div>
-                    <button onclick="closePostView()" class="nav-btn-secondary">
-                        <i class="fa-solid fa-xmark text-slate-500"></i> Cancel & Exit
+                    <button type="button" onclick="closePostView()" class="nav-btn-secondary !bg-white shadow-sm">
+                        <i class="fa-solid fa-xmark text-slate-500"></i> Cancel &amp; Exit
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <div id="stepper-tab-1" class="border-2 border-blue-700 bg-blue-50 p-3 rounded-lg flex items-center gap-2.5 transition">
-                        <div class="w-7 h-7 rounded-lg bg-blue-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0">1</div>
+                <!-- Stepper Bar -->
+                <div class="p-4 sm:px-6 bg-white grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="stepper-tab-1" class="border-2 border-blue-700 bg-blue-50 p-3 rounded-xl flex items-center gap-3 transition">
+                        <div class="w-8 h-8 rounded-lg bg-blue-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-sm">1</div>
                         <div>
-                            <p class="text-xs font-black text-slate-900">Basic Info & Pay</p>
-                            <p class="text-[10px] text-slate-500 font-medium hidden sm:block">Title, location, salary</p>
+                            <p class="text-xs font-extrabold text-slate-900">Role Setup, Pay &amp; Location</p>
+                            <p class="text-[11px] text-slate-600 font-medium">Define title, work mode, compensation &amp; market</p>
                         </div>
                     </div>
-                    <div id="stepper-tab-2" class="border border-slate-200 bg-slate-50 p-3 rounded-lg flex items-center gap-2.5 transition">
-                        <div class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center flex-shrink-0">2</div>
+                    <div id="stepper-tab-2" class="border border-slate-200 bg-slate-50 p-3 rounded-xl flex items-center gap-3 transition">
+                        <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center flex-shrink-0">2</div>
                         <div>
-                            <p class="text-xs font-bold text-slate-600">Job Description</p>
-                            <p class="text-[10px] text-slate-400 font-medium hidden sm:block">Duties & requirements</p>
+                            <p class="text-xs font-bold text-slate-700">Role Story &amp; Requirements</p>
+                            <p class="text-[11px] text-slate-500 font-medium">Highlight responsibilities, skills &amp; candidate perks</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <p id="wizard-step-indicator" class="hidden">Step 1 of 2: Basic Info & Compensation</p>
-            
-            <div class="bg-white rounded-xl border border-slate-200 p-6">
-                <form id="job-form" onsubmit="handleJobFormSubmit(event)" class="space-y-5">
+
+            <!-- Main SaaS Form Canvas -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <form id="job-form" onsubmit="handleJobFormSubmit(event)" class="space-y-6">
                     <input type="hidden" id="edit-job-id">
-                    
-                    <div id="wizard-step-1" class="space-y-5">
-                        <div class="space-y-3">
-                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">1. Position Classification</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+                    <!-- Step 1 -->
+                    <div id="wizard-step-1" class="space-y-6">
+                        <!-- Section 1: Role Identity -->
+                        <div class="space-y-3.5">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Industry *</label>
-                                    <select id="job-category-input" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold bg-slate-50 text-slate-800 cursor-pointer">
+                                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                        <span class="w-5 h-5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black inline-flex items-center justify-center">1</span>
+                                        Role Identity &amp; Work Setup
+                                    </h4>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Appears at the top of job cards</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Job Title *</label>
+                                    <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 font-semibold text-slate-900 focus:bg-white focus:border-blue-700 outline-none transition" placeholder="e.g. Senior Frontend Engineer or QA Lead">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Company / Hiring Organization *</label>
+                                    <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 font-semibold text-slate-900 focus:bg-white focus:border-blue-700 outline-none transition" placeholder="e.g. Acme Cloud Labs">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Industry *</label>
+                                    <select id="job-category-input" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
                                         <optgroup label="Information Technology (IT) & Engineering">
                                             <option value="IT & Software Services">IT & Software Services</option>
                                             <option value="Aerospace & Defense">Aerospace & Defense</option>
@@ -755,8 +927,8 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Job Type *</label>
-                                    <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold bg-slate-50 text-slate-800 cursor-pointer">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Employment Type *</label>
+                                    <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
                                         <option value="Full-time">Full-time</option>
                                         <option value="Contract">Contract</option>
                                         <option value="Part-time">Part-time</option>
@@ -764,35 +936,32 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Work Mode *</label>
-                                    <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold bg-slate-50 text-slate-800 cursor-pointer">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Work Mode *</label>
+                                    <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
                                         <option value="Remote">Fully Remote</option>
                                         <option value="Hybrid">Hybrid</option>
                                         <option value="In-person">In-person (Onsite)</option>
                                     </select>
                                 </div>
                             </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Job Title *</label>
-                                    <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white" placeholder="e.g. Senior Frontend Engineer">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Company Name *</label>
-                                    <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white" placeholder="e.g. TechCorp Global">
-                                </div>
-                            </div>
                         </div>
 
-                        <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-2.5">
-                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-hand-holding-dollar text-emerald-700"></i> 2. Compensation & Pay Range
-                            </h4>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- Section 2: Transparent Compensation -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200 text-emerald-700 text-[10px] font-black inline-flex items-center justify-center">
+                                        <i class="fa-solid fa-dollar-sign"></i>
+                                    </span>
+                                    Transparent Compensation Range
+                                </h4>
+                                <span class="text-[11px] font-semibold text-emerald-700">Clear pay boosts applicant trust &amp; click-throughs</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Currency</label>
-                                    <select id="job-currency" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white font-semibold text-slate-800 cursor-pointer">
+                                    <select id="job-currency" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="USD">USD ($)</option>
                                         <option value="INR">INR (₹)</option>
                                         <option value="EUR">EUR (€)</option>
@@ -804,8 +973,8 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Pay Rate</label>
-                                    <select id="job-pay-rate" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white font-semibold text-slate-800 cursor-pointer">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Pay Cycle</label>
+                                    <select id="job-pay-rate" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="Yearly">Yearly (per annum)</option>
                                         <option value="Monthly">Monthly</option>
                                         <option value="Weekly">Weekly</option>
@@ -813,22 +982,30 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Min Salary</label>
-                                    <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white font-semibold text-slate-800" placeholder="e.g. 50000">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Minimum Pay</label>
+                                    <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 65000">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Max Salary</label>
-                                    <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white font-semibold text-slate-800" placeholder="e.g. 80000">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Maximum Pay</label>
+                                    <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 95000">
                                 </div>
                             </div>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">3. Geographic Target</h4>
-                            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+                        <!-- Section 3: Location & Market Reach -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black inline-flex items-center justify-center">3</span>
+                                    Location &amp; Talent Market
+                                </h4>
+                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Powers location &amp; remote search filters</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Country *</label>
-                                    <select id="job-country-input" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-semibold bg-slate-50 text-slate-800 cursor-pointer">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Country / Region *</label>
+                                    <select id="job-country-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="Worldwide Remote">✈️ Worldwide Remote</option>
                                         <optgroup label="North America">
                                             <option value="United States" selected>United States</option>
@@ -857,118 +1034,134 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">State</label>
-                                    <input type="text" id="job-state" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-slate-50 font-semibold text-slate-800" placeholder="e.g. CA">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">State / Province</label>
+                                    <input type="text" id="job-state" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. TX or UP">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">City</label>
-                                    <input type="text" id="job-city" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-slate-50 font-semibold text-slate-800" placeholder="e.g. Noida">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">City</label>
+                                    <input type="text" id="job-city" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. Austin or Noida">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">ZIP</label>
-                                    <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-slate-50 font-semibold text-slate-800" placeholder="e.g. 201301">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Postal / ZIP</label>
+                                    <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. 78701">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div id="wizard-step-2" class="space-y-3 hidden">
-                        <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Job Description & Requirements *</label>
-                                <span class="text-[11px] text-slate-500 font-semibold">Supports rich formatting & bullet points</span>
+                    <!-- Step 2 -->
+                    <div id="wizard-step-2" class="space-y-3.5 hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Role Description, Key Responsibilities &amp; Qualifications *</h4>
+                                <p class="text-[11px] text-slate-500 font-medium mt-0.5">Paint a clear picture of day-to-day impact, must-have skills, and team culture.</p>
                             </div>
-                            <div id="rich-editor" contenteditable="true" class="w-full border border-slate-300 rounded-lg p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" placeholder="Enter detailed job roles, responsibilities, required skills, and perks..."></div>
+                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Rich Formatting Supported</span>
+                        </div>
+                        <div>
+                            <div class="saas-editor-toolbar">
+                                <button type="button" onclick="formatEditorCmd('bold')" class="saas-editor-btn" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                                <button type="button" onclick="formatEditorCmd('italic')" class="saas-editor-btn" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                                <button type="button" onclick="formatEditorCmd('insertUnorderedList')" class="saas-editor-btn" title="Bullet List"><i class="fa-solid fa-list-ul"></i></button>
+                                <button type="button" onclick="insertJdTemplate()" class="saas-editor-btn !text-blue-800 !bg-blue-50 !border-blue-200 ml-auto">
+                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Insert Role Structure
+                                </button>
+                            </div>
+                            <div id="rich-editor" contenteditable="true" class="w-full border border-slate-300 rounded-xl saas-editor-attached p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" data-placeholder="Describe what the hire will build or own, core qualifications, experience level, and standout benefits..."></div>
                         </div>
                     </div>
                 </form>
             </div>
 
-            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200">
-                <button type="button" onclick="closePostView()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">Cancel</button>
-                <div class="flex gap-2 items-center">
-                    <button type="button" id="wizard-prev-btn" onclick="switchWizardStep(1)" style="display: none;" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left"></i> Back
+            <!-- Sticky Action Footer -->
+            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white px-4 py-3.5 sm:px-5 rounded-2xl border border-slate-200 shadow-md">
+                <button type="button" onclick="closePostView()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer transition">Cancel</button>
+                <div class="flex gap-2.5 items-center">
+                    <button type="button" id="wizard-prev-btn" onclick="switchWizardStep(1)" style="display: none;" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Role Setup
                     </button>
-                    <button type="button" id="wizard-next-btn" onclick="switchWizardStep(2)" class="px-5 py-2 bg-blue-700 text-white font-bold rounded-lg text-xs hover:bg-blue-800 cursor-pointer flex items-center gap-1.5">
-                        Next: Description <i class="fa-solid fa-arrow-right"></i>
+                    <button type="button" id="wizard-next-btn" onclick="switchWizardStep(2)" class="px-5 py-2.5 bg-blue-700 text-white font-bold rounded-xl text-xs hover:bg-blue-800 cursor-pointer flex items-center gap-1.5 shadow-sm transition">
+                        Continue to Description <i class="fa-solid fa-arrow-right"></i>
                     </button>
-                    <button type="submit" form="job-form" id="wizard-submit-btn" style="display: none; background-color: #047857 !important; color: #ffffff !important;" class="px-5 py-2 font-bold rounded-lg text-xs hover:bg-emerald-800 cursor-pointer items-center gap-1.5">
-                        <span style="color: #ffffff !important; font-weight: 700;">Publish Position</span> <i class="fa-solid fa-circle-check" style="color: #ffffff !important;"></i>
+                    <button type="submit" form="job-form" id="wizard-submit-btn" style="display: none; background-color: #047857 !important; color: #ffffff !important;" class="px-5 py-2.5 font-bold rounded-xl text-xs hover:bg-emerald-800 cursor-pointer items-center gap-1.5 shadow-sm transition">
+                        <span style="color: #ffffff !important; font-weight: 700;">Publish Position Live</span> <i class="fa-solid fa-circle-check" style="color: #ffffff !important;"></i>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Dedicated Recruiter Sign Up & Sign In View (v15 - Jobrit Pro Landing Style + Crisp Recruitment UI Preview) -->
+    <!-- Dedicated Recruiter Sign Up & Sign In View (v16 - Compact Above-the-Fold + Clear Hints + Balanced Pipeline Card) -->
     <div id="recruiter-auth-view" class="hidden flex-grow flex flex-col bg-slate-50">
         <!-- Royal Blue Hero Header Matching Jobrit Pro Landing Page -->
         <div class="w-full text-white" style="background: linear-gradient(135deg, #003a9b 0%, #0a4ec2 60%, #1d4ed8 100%);">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-14 sm:pt-9 sm:pb-16 flex flex-wrap items-center justify-between gap-4">
-                <div class="space-y-1.5">
-                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-blue-200">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 sm:pt-6 sm:pb-11 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-blue-200">
                         JOBRIT PRO • RECRUITER WORKSPACE
                     </p>
-                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
                         Hire top talent <span class="italic text-yellow-300">faster</span> with Jobrit Pro
                     </h2>
-                    <p class="text-xs sm:text-sm text-blue-100 max-w-xl">
+                    <p class="text-xs text-blue-100 max-w-xl">
                         Publish unlimited requisitions, track candidate resumes in one pipeline, and manage local or global hiring effortlessly.
                     </p>
                 </div>
-                <button type="button" onclick="closeRecruiterAuthModal()" class="btn-hero-white !py-2 !px-4 text-xs cursor-pointer">
+                <button type="button" onclick="closeRecruiterAuthModal()" class="btn-hero-white !py-2 !px-3.5 text-xs cursor-pointer">
                     <i class="fa-solid fa-arrow-left"></i> Back to Portal
                 </button>
             </div>
         </div>
 
         <!-- Overlapping Split Card -->
-        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-8 pb-10 relative z-20 flex-grow">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-6 pb-7 relative z-20 flex-grow">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
                 <!-- Left Column: Sign Up / Sign In Form -->
-                <div class="lg:col-span-6 p-6 sm:p-8 flex items-center justify-center bg-white">
-                    <div class="w-full max-w-sm space-y-4">
-                        <div class="space-y-1">
-                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                <div class="lg:col-span-6 p-5 sm:p-6 flex items-center justify-center bg-white">
+                    <div class="w-full max-w-sm space-y-3">
+                        <div class="space-y-0.5">
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
                                 Employer &amp; Agency Access
                             </span>
-                            <h3 id="auth-modal-title" class="text-2xl font-black text-slate-900 tracking-tight pt-1">Sign Up</h3>
-                            <p id="auth-modal-subtitle" class="text-xs text-slate-500 font-medium">Create your account to post jobs &amp; manage candidates</p>
+                            <h3 id="auth-modal-title" class="text-xl font-black text-slate-900 tracking-tight pt-0.5">Sign Up</h3>
+                            <p id="auth-modal-subtitle" class="text-[11px] text-slate-500 font-medium">Create your account to post jobs &amp; manage candidates</p>
                         </div>
 
                         <!-- Mode Switcher Tabs -->
                         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                            <button type="button" id="auth-tab-signup" onclick="setRecruiterAuthMode('signup')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5">
+                            <button type="button" id="auth-tab-signup" onclick="setRecruiterAuthMode('signup')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-user-plus text-xs"></i> Sign Up
                             </button>
-                            <button type="button" id="auth-tab-signin" onclick="setRecruiterAuthMode('signin')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5">
+                            <button type="button" id="auth-tab-signin" onclick="setRecruiterAuthMode('signin')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-right-to-bracket text-xs"></i> Sign In
                             </button>
                         </div>
 
                         <!-- Sign Up Form -->
-                        <form id="recruiter-signup-form" onsubmit="handleRecruiterSignUp(event)" class="space-y-3" autocomplete="off">
+                        <form id="recruiter-signup-form" onsubmit="handleRecruiterSignUp(event)" class="space-y-2.5" autocomplete="off">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
-                                    <input type="text" id="signup-name" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Full name">
+                                    <input type="text" id="signup-name" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Full name">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Company / Agency *</label>
-                                    <input type="text" id="signup-company" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Company name">
+                                    <input type="text" id="signup-company" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Company name">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Email *</label>
-                                <input type="email" id="signup-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Email address">
+                                <input type="email" id="signup-email" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="name@company.com">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
-                                <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Enter password">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[11px] font-bold text-slate-700">Password *</label>
+                                    <span class="text-[10px] font-semibold text-slate-400">Min 4 characters</span>
+                                </div>
+                                <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Create password (min 4 chars)">
                             </div>
-                            <div class="pt-1">
-                                <button type="submit" id="recruiter-signup-submit-btn" class="w-full btn-hero-gold text-xs !py-2.5 cursor-pointer">
+                            <div class="pt-0.5">
+                                <button type="submit" id="recruiter-signup-submit-btn" class="w-full btn-hero-gold text-xs !py-2 cursor-pointer">
                                     Create Recruiter Account <i class="fa-solid fa-arrow-right text-xs"></i>
                                 </button>
                             </div>
@@ -979,17 +1172,17 @@
                         </form>
 
                         <!-- Sign In Form -->
-                        <form id="recruiter-signin-form" onsubmit="handleRecruiterSignIn(event)" class="space-y-3 hidden">
+                        <form id="recruiter-signin-form" onsubmit="handleRecruiterSignIn(event)" class="space-y-2.5 hidden">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Email *</label>
-                                <input type="email" id="signin-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Email address">
+                                <input type="email" id="signin-email" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="name@company.com">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
-                                <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Enter password">
+                                <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Enter password">
                             </div>
-                            <div class="pt-1">
-                                <button type="submit" class="w-full btn-hero-gold text-xs !py-2.5 cursor-pointer">
+                            <div class="pt-0.5">
+                                <button type="submit" class="w-full btn-hero-gold text-xs !py-2 cursor-pointer">
                                     Sign In to Dashboard <i class="fa-solid fa-arrow-right text-xs"></i>
                                 </button>
                             </div>
@@ -999,17 +1192,17 @@
                             </p>
                         </form>
 
-                        <p class="text-center text-[10px] text-slate-400 leading-relaxed pt-1">
+                        <p class="text-center text-[10px] text-slate-400 leading-snug">
                             By creating an account on Jobrit Pro, you agree to publish accurate roles and manage candidate applications responsibly.
                         </p>
                     </div>
                 </div>
 
-                <!-- Right Column: Clean Recruitment Pipeline Preview Card (Zero Broken Images) -->
-                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-l border-slate-200" style="background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);">
-                    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+                <!-- Right Column: Balanced Recruitment Pipeline Preview Card -->
+                <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-3.5 border-t lg:border-t-0 lg:border-l border-slate-200" style="background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);">
+                    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                         <!-- Mini Header -->
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Active Hiring Pipeline
                             </span>
@@ -1018,34 +1211,46 @@
 
                         <!-- Hiring Stage Row -->
                         <div class="grid grid-cols-3 gap-2">
-                            <div class="rounded-lg bg-blue-50 border border-blue-200 p-2.5">
+                            <div class="rounded-lg bg-blue-50 border border-blue-200 p-2">
                                 <p class="text-[10px] font-bold text-blue-800 uppercase">1. Publish</p>
                                 <p class="text-xs font-extrabold text-slate-900 mt-0.5">Open Roles</p>
                             </div>
-                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-2">
                                 <p class="text-[10px] font-bold text-slate-600 uppercase">2. Review</p>
                                 <p class="text-xs font-extrabold text-slate-900 mt-0.5">Resumes</p>
                             </div>
-                            <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5">
+                            <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2">
                                 <p class="text-[10px] font-bold text-emerald-800 uppercase">3. Hire</p>
                                 <p class="text-xs font-extrabold text-slate-900 mt-0.5">Shortlist</p>
                             </div>
                         </div>
 
+                        <!-- Key Recruiter Highlights -->
+                        <ul class="space-y-1.5 text-[11px] font-medium text-slate-700 pt-0.5">
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs"></i>
+                                <span>Pause, resume, or close roles anytime with instant status folders</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs"></i>
+                                <span>Track seen vs. new applicants and open resumes in one click</span>
+                            </li>
+                        </ul>
+
                         <!-- Recruiter Quote -->
-                        <p class="text-xs font-medium leading-relaxed text-slate-700">
+                        <p class="text-xs font-medium leading-relaxed text-slate-700 pt-1 border-t border-slate-100">
                             “Thanks to Jobrit Pro, our hiring team publishes open roles faster, reviews candidate resumes cleanly, and closes positions without clutter.”
                         </p>
 
                         <!-- Author Footer -->
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-full bg-blue-900 text-white text-xs font-black flex items-center justify-center flex-shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-blue-900 text-white text-[11px] font-black flex items-center justify-center flex-shrink-0">
                                     RV
                                 </span>
                                 <div>
                                     <p class="text-xs font-extrabold text-slate-900">Rohan Verma</p>
-                                    <p class="text-[11px] font-semibold text-blue-800">Talent Acquisition Lead</p>
+                                    <p class="text-[10px] font-semibold text-blue-800">Talent Acquisition Lead</p>
                                 </div>
                             </div>
                             <span class="text-[11px] font-bold text-blue-800">Agency &amp; In-House</span>
@@ -1053,16 +1258,16 @@
                     </div>
 
                     <!-- Recruitment Value Strip -->
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
                             <p class="text-sm font-black text-blue-800">0 ₹</p>
                             <p class="text-[10px] font-bold text-slate-500 mt-0.5">Job Posting Fee</p>
                         </div>
-                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
                             <p class="text-sm font-black text-emerald-700">Real-Time</p>
                             <p class="text-[10px] font-bold text-slate-500 mt-0.5">Applicant Inbox</p>
                         </div>
-                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
                             <p class="text-sm font-black text-slate-900">Global</p>
                             <p class="text-[10px] font-bold text-slate-500 mt-0.5">Local &amp; Remote</p>
                         </div>
@@ -1089,7 +1294,10 @@
                 </div>
             </div>
             <div class="p-4 overflow-y-auto custom-scrollbar flex-grow bg-slate-50 space-y-2.5" id="applicants-list-container"></div>
-            <div class="p-3.5 border-t border-slate-200 bg-white flex justify-end flex-shrink-0 z-20">
+            <div class="p-3.5 border-t border-slate-200 bg-white flex items-center justify-between gap-2 flex-shrink-0 z-20">
+                <button type="button" onclick="exportApplicantsCsv()" class="px-3.5 py-2 border border-blue-200 rounded-lg text-xs font-bold text-blue-800 bg-blue-50 hover:bg-blue-100 transition cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-[11px]"></i> Export CSV
+                </button>
                 <button onclick="closeApplicantsModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-50 bg-white transition cursor-pointer">Close Window</button>
             </div>
         </div>
@@ -1107,14 +1315,19 @@
             <form id="apply-form" onsubmit="submitApplication(event)" class="space-y-3.5">
                 <input type="hidden" id="apply-job-id">
                 <div id="apply-step-upload" class="space-y-3 py-1">
-                    <div class="text-center p-5 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50 hover:bg-blue-100 transition relative">
+                    <div class="text-center p-5 border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 hover:bg-blue-100 transition relative">
                         <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-700 mb-1.5"></i>
-                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Upload Resume (PDF / DOCX)</h4>
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Upload Resume (PDF / DOC / DOCX)</h4>
+                        <p class="text-[11px] text-slate-600 mt-1">We extract your starter profile so you can review and apply fast.</p>
                         <input type="file" id="applicant-resume-file" accept=".pdf,.doc,.docx" onchange="handleResumeUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" required>
                     </div>
                     <div id="parsing-loader" class="hidden text-center py-2 text-xs font-bold text-blue-700 animate-pulse">Reading resume...</div>
                 </div>
                 <div id="apply-step-form" class="space-y-3 hidden">
+                    <div id="uploaded-resume-badge" class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-lg text-[11px] font-bold">
+                        <span class="truncate"><i class="fa-solid fa-file-check mr-1.5"></i><span id="uploaded-resume-filename">Resume attached</span></span>
+                        <button type="button" onclick="resetResumeUploadStep()" class="text-blue-700 underline text-[11px] font-bold cursor-pointer flex-shrink-0">Change</button>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wider">Full Name *</label>
                         <input type="text" id="applicant-name" required class="w-full border border-slate-300 rounded-lg p-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-semibold text-slate-800">
@@ -2530,13 +2743,118 @@
             document.getElementById('apply-modal').classList.add('hidden');
         }
 
+
+        function applyQuickFilter(workModeQuery = '', industryVal = '') {
+            setAppRole('seeker');
+            setTimeout(() => {
+                if (industryVal && document.getElementById('search-industry')) {
+                    document.getElementById('search-industry').value = industryVal;
+                }
+                if (workModeQuery && document.getElementById('search-title')) {
+                    document.getElementById('search-title').value = workModeQuery;
+                }
+                filterJobs();
+            }, 80);
+        }
+
+        function applyDashboardQuickFilter(workModeQuery = '', industryVal = '') {
+            if (industryVal && document.getElementById('search-industry')) {
+                document.getElementById('search-industry').value = industryVal;
+            }
+            if (workModeQuery && document.getElementById('search-title')) {
+                document.getElementById('search-title').value = workModeQuery;
+            }
+            filterJobs();
+        }
+
+        function resetJobFilters() {
+            ['search-country', 'search-title', 'search-location', 'search-industry'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            filterJobs();
+            showToast('Filters reset', 'success');
+        }
+
+        function formatEditorCmd(cmd) {
+            const editor = document.getElementById('rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, null);
+        }
+
+        function insertJdTemplate() {
+            const editor = document.getElementById('rich-editor');
+            if (!editor) return;
+            editor.innerHTML = `
+                <p><strong>About the Role</strong></p>
+                <p>Join our team to drive measurable impact, collaborate cross-functionally, and deliver high-quality outcomes.</p>
+                <p><strong>Key Responsibilities</strong></p>
+                <ul>
+                    <li>Own core deliverables from planning through execution.</li>
+                    <li>Partner with stakeholders to refine workflows and ship improvements quickly.</li>
+                    <li>Maintain clear documentation, quality standards, and transparent communication.</li>
+                </ul>
+                <p><strong>What We Look For</strong></p>
+                <ul>
+                    <li>Proven hands-on experience in a fast-paced environment.</li>
+                    <li>Strong problem-solving ownership and clear communication skills.</li>
+                </ul>
+            `;
+            editor.focus();
+            showToast('Role structure inserted!', 'success');
+        }
+
+        function resetResumeUploadStep() {
+            uploadedResumeFile = null;
+            const fileInput = document.getElementById('applicant-resume-file');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('apply-step-form').classList.add('hidden');
+            document.getElementById('apply-step-upload').classList.remove('hidden');
+        }
+
+        function exportApplicantsCsv() {
+            const rows = currentJobApplicants && currentJobApplicants.length > 0
+                ? currentJobApplicants
+                : allApplicationsData.filter(app => app.job_id == currentActiveJobId);
+            if (!rows || rows.length === 0) {
+                showToast('No applicants to export in this view.', 'error');
+                return;
+            }
+            const headers = ['Name', 'Email', 'Phone', 'Status', 'Resume Link'];
+            const csvLines = [
+                headers.join(','),
+                ...rows.map(r => [
+                    `"${String(r.name || '').replace(/"/g, '""')}"`,
+                    `"${String(r.email || '').replace(/"/g, '""')}"`,
+                    `"${String(r.phone || '').replace(/"/g, '""')}"`,
+                    `"${String(r.status || 'Pending').replace(/"/g, '""')}"`,
+                    `"${String(r.resume_link || '').replace(/"/g, '""')}"`
+                ].join(','))
+            ];
+            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jobrit-applicants-${currentActiveJobId || 'export'}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Applicants CSV exported!', 'success');
+        }
+
         async function handleResumeUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             uploadedResumeFile = file;
             document.getElementById('applicant-name').value = file.name.replace(/\.[^/.]+$/, "");
-            document.getElementById('applicant-email').value = "candidate@example.com";
-            document.getElementById('applicant-phone').value = "+919876543210";
+            const fnEl = document.getElementById('uploaded-resume-filename');
+            if (fnEl) fnEl.innerText = file.name;
+            const emailEl = document.getElementById('applicant-email');
+            const phoneEl = document.getElementById('applicant-phone');
+            if (emailEl && !emailEl.value) emailEl.placeholder = "Enter your email address";
+            if (phoneEl && !phoneEl.value) phoneEl.placeholder = "Enter phone with country code";
             document.getElementById('apply-step-upload').classList.add('hidden');
             document.getElementById('apply-step-form').classList.remove('hidden');
             showToast('Resume parsed successfully!', 'success');
@@ -2622,5 +2940,24 @@
             }
         }
     </script>
+
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 font-black text-sm" style="color: #003a9b;">
+                    <i class="fa-solid fa-bolt"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider border border-blue-200">Pro</span>
+                </div>
+                <p class="text-[11px] text-slate-500">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-semibold">
+                <button type="button" onclick="setAppRole('seeker')" class="hover:text-blue-800 cursor-pointer">Browse Jobs</button>
+                <button type="button" onclick="openPostView()" class="hover:text-blue-800 cursor-pointer">Post a Job</button>
+                <a href="mailto:jobritpro@gmail.com" class="hover:text-blue-800 inline-flex items-center gap-1">
+                    <i class="fa-regular fa-envelope text-slate-400"></i> jobritpro@gmail.com
+                </a>
+            </div>
+        </div>
+    </footer>
+
 </body>
 </html>
