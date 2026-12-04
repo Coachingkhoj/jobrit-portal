@@ -26,6 +26,39 @@
     </script>
 
     <style>
+
+        /* Fallback core layout & color rules if Play CDN is slow or redirected by a crawler */
+        .max-w-6xl { max-width: 72rem; margin-left: auto; margin-right: auto; }
+        .max-w-5xl { max-width: 64rem; margin-left: auto; margin-right: auto; }
+        .max-w-2xl { max-width: 42rem; margin-left: auto; margin-right: auto; }
+        .grid { display: grid; }
+        .flex { display: flex; }
+        .hidden { display: none; }
+        .block { display: block; }
+        .w-full { width: 100%; }
+        .h-44 { height: 11rem; }
+        .h-64 { height: 16rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .bg-white { background-color: #ffffff; }
+        .text-white { color: #ffffff; }
+        .text-slate-900 { color: #0f172a; }
+        .text-slate-600 { color: #475569; }
+        .border { border-width: 1px; border-style: solid; border-color: #e2e8f0; }
+        @media (min-width: 640px) { .sm\:h-80 { height: 20rem; } }
+        @media (min-width: 768px) { .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .md\:flex { display: flex; } }
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-6 { grid-column: span 6 / span 6; }
+            .lg\:col-span-5 { grid-column: span 5 / span 5; }
+            .lg\:col-span-7 { grid-column: span 7 / span 7; }
+            .lg\:col-span-8 { grid-column: span 8 / span 8; }
+            .lg\:col-span-4 { grid-column: span 4 / span 4; }
+            .lg\:col-span-3 { grid-column: span 3 / span 3; }
+            .lg\:col-span-2 { grid-column: span 2 / span 2; }
+            .lg\:gap-10 { gap: 2.5rem; }
+        }
+
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -2014,6 +2047,16 @@
             const hasAddressFields = Boolean(
                 address.addressLocality || address.addressRegion || address.postalCode || address.addressCountry
             );
+
+            if (hasAddressFields && !address.streetAddress) {
+                const streetFallback = [job.city, job.state, job.country]
+                    .map(v => String(v || '').trim())
+                    .filter(Boolean)
+                    .join(', ');
+                if (streetFallback) {
+                    address.streetAddress = streetFallback;
+                }
+            }
 
             const workModeLower = String(job.work_mode || '').toLowerCase();
             const isRemote = workModeLower.includes('remote') || String(job.country || '').trim() === 'Worldwide Remote';
