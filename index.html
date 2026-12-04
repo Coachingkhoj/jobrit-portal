@@ -461,8 +461,8 @@
             <div class="max-w-6xl mx-auto space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="space-y-0.5">
-                        <h2 id="dashboard-hero-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Universal Job Portal & ATS
+                        <h2 id="dashboard-hero-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+                            Universal Job Portal &amp; ATS
                         </h2>
                         <p id="hero-subtitle" class="text-xs text-slate-500 font-medium">Manage candidate pipelines and explore verified local, national, and global opportunities.</p>
                     </div>
@@ -510,8 +510,8 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-50 p-2.5 rounded-lg grid grid-cols-1 md:grid-cols-12 gap-2 text-slate-900 border border-slate-200">
-                    <div class="md:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
+                <div class="bg-slate-50 p-2.5 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 text-slate-900 border border-slate-200">
+                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
                         <i class="fa-solid fa-globe text-blue-700 mr-2 text-xs"></i>
                         <select id="search-country" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
                             <option value="">All Countries / Worldwide</option>
@@ -542,15 +542,15 @@
                             <option value="Other">🌍 Other / International</option>
                         </select>
                     </div>
-                    <div class="md:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
+                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
                         <i class="fa-solid fa-magnifying-glass text-blue-700 mr-2 text-xs"></i>
                         <input type="text" id="search-title" oninput="filterJobs()" placeholder="Title, Company, Keyword..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
                     </div>
-                    <div class="md:col-span-2 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
+                    <div class="lg:col-span-2 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
                         <i class="fa-solid fa-location-dot text-red-600 mr-2 text-xs"></i>
                         <input type="text" id="search-location" oninput="filterJobs()" placeholder="City, State..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
                     </div>
-                    <div class="md:col-span-4 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
+                    <div class="lg:col-span-4 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
                         <i class="fa-solid fa-filter text-slate-600 mr-2 text-xs"></i>
                         <select id="search-industry" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
                             <option value="">All Industries...</option>
@@ -1845,11 +1845,11 @@
             const folderTabBar = document.getElementById('folder-tab-bar');
 
             if (role === 'employer') {
-                heroTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> ${escapeHtml(currentRecruiter ? currentRecruiter.company_name : 'Recruiter HQ')} • Dashboard`;
+                heroTitle.innerHTML = `${escapeHtml(currentRecruiter ? currentRecruiter.company_name : 'Recruiter HQ')} • Dashboard`;
                 heroSubtitle.innerText = 'Manage your candidate pipelines and publish verified local, national, or global positions.';
                 folderTabBar.classList.remove('hidden');
             } else {
-                heroTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span> Open Positions`;
+                heroTitle.innerHTML = `Open Positions`;
                 heroSubtitle.innerText = 'Explore verified local, national, and global opportunities and apply in 1-click.';
                 folderTabBar.classList.add('hidden');
             }
@@ -2136,7 +2136,7 @@
                     : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded ${currentStatus === 'Closed' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${escapeHtml(currentStatus)}</span>`;
 
                 const actionButtonHtml = `
-                    <div class="flex items-center gap-2 flex-wrap justify-end">
+                    <div class="flex items-center gap-2 flex-wrap justify-start sm:justify-end">
                         <button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1">
                             <i class="fa-solid fa-users text-[11px] text-blue-700"></i> Applicants (${seenAppsCount})
                         </button>
@@ -2166,10 +2166,12 @@
                 return `
                     <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3.5">
                         <div class="space-y-1.5 flex-grow">
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight cursor-pointer hover:text-blue-700 transition" onclick="openJobDetail('${safeIdJs}')">${safeTitleHtml}</h4>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">${safeEmpTypeHtml}</span>
-                                ${statusBadgeHtml}
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight cursor-pointer hover:text-blue-700 transition mr-1" onclick="openJobDetail('${safeIdJs}')">${safeTitleHtml}</h4>
+                                <div class="inline-flex items-center gap-2.5 flex-wrap">
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">${safeEmpTypeHtml}</span>
+                                    ${statusBadgeHtml}
+                                </div>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap text-xs">
                                 <span class="font-bold text-slate-700">${safeCompanyHtml}</span>
