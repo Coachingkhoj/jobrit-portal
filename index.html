@@ -229,7 +229,14 @@
         .jd-content ul, #rich-editor ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-top: 0.5rem !important; margin-bottom: 0.5rem !important; }
         .jd-content li, #rich-editor li { margin-bottom: 0.25rem !important; }
         #rich-editor { min-height: 250px; max-height: 420px; overflow-y: auto; }
-        #rich-editor:focus { outline: none; }
+                #rich-editor:focus { outline: none; }
+        #rich-editor[data-placeholder]:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-weight: 500;
+            pointer-events: none;
+            display: block;
+        }
 
         /* Unified Modern SaaS Design Tokens & Polish */
         :root {
@@ -335,7 +342,7 @@
 
     <header class="site-sticky-header">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-5">
+            <div class="flex items-center gap-4 sm:gap-5">
                 <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2" style="color: #003a9b;" onclick="goHomeLanding()">
                     <i class="fa-solid fa-bolt"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider border border-blue-200">Pro</span>
                 </h1>
@@ -343,6 +350,10 @@
                     <button onclick="setAppRole('seeker')" class="hover:text-blue-800 transition cursor-pointer">Find Jobs</button>
                     <button id="nav-post-job-link" onclick="openPostView()" class="hover:text-blue-800 transition cursor-pointer">For Employers</button>
                 </nav>
+                <div class="flex md:hidden items-center gap-2.5 text-[11px] font-bold text-slate-700">
+                    <button type="button" onclick="setAppRole('seeker')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-800 cursor-pointer">Jobs</button>
+                    <button type="button" id="mobile-nav-post-job-link" onclick="openPostView()" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-800 cursor-pointer">Employers</button>
+                </div>
             </div>
             <div id="header-actions-container" class="flex items-center gap-2.5 flex-wrap">
                 <button onclick="goHomeLanding()" class="nav-btn-secondary">
@@ -709,10 +720,21 @@
                         <button type="button" onclick="applyDashboardQuickFilter('', 'Finance & Banking')" class="saas-quick-chip">Finance</button>
                         <button type="button" onclick="applyDashboardQuickFilter('', 'Logistics & Supply Chain')" class="saas-quick-chip">Logistics</button>
                     </div>
-                    <button type="button" onclick="resetJobFilters()" class="font-bold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
-                        <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Filters
-                    </button>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <label for="sort-jobs-select" class="font-bold text-slate-500">Sort:</label>
+                            <select id="sort-jobs-select" onchange="filterJobs()" class="border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-800 font-semibold text-[11px] focus:border-blue-700 outline-none cursor-pointer">
+                                <option value="newest">Newest First</option>
+                                <option value="salary_high">Salary: High to Low</option>
+                                <option value="title_az">Title: A–Z</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="resetJobFilters()" class="font-bold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Filters
+                        </button>
+                    </div>
                 </div>
+                <div id="active-filter-chips-bar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px]"></div>
             </div>
         </section>
 
@@ -767,6 +789,7 @@
                             <span class="text-xs font-bold px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                                 <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Actively Hiring
                             </span>
+                            <span id="detail-posted-time" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-600 border border-slate-200">Posted Recently</span>
                         </div>
                         <h3 id="detail-title" class="text-xl sm:text-3xl font-extrabold text-slate-900 leading-tight">Job Title</h3>
                         <p id="detail-company-location" class="text-xs sm:text-sm font-bold text-slate-600 flex items-center gap-2">Company • Location</p>
@@ -1066,8 +1089,15 @@
                                 <button type="button" onclick="insertJdTemplate()" class="saas-editor-btn !text-blue-800 !bg-blue-50 !border-blue-200 ml-auto">
                                     <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Insert Role Structure
                                 </button>
+                                <button type="button" onclick="clearRichEditor()" class="saas-editor-btn !text-red-700 !bg-red-50 !border-red-200">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Clear
+                                </button>
                             </div>
-                            <div id="rich-editor" contenteditable="true" class="w-full border border-slate-300 rounded-xl saas-editor-attached p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" data-placeholder="Describe what the hire will build or own, core qualifications, experience level, and standout benefits..."></div>
+                            <div id="rich-editor" contenteditable="true" oninput="updateEditorStats()" class="w-full border border-slate-300 rounded-xl saas-editor-attached p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" data-placeholder="Describe what the hire will build or own, core qualifications, experience level, and standout benefits..."></div>
+                            <div id="rich-editor-stats" class="flex items-center justify-between text-[11px] font-semibold text-slate-500 pt-1.5">
+                                <span>Tip: Clear structure &amp; bulleted qualifications improve applicant match quality.</span>
+                                <span id="editor-word-char-count">0 words • 0 chars</span>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -1671,9 +1701,14 @@
                 }
             }
 
+            const mobilePostLink = document.getElementById('mobile-nav-post-job-link');
             if (navPostLink) {
                 if (isSeekerView) navPostLink.classList.add('hidden');
                 else navPostLink.classList.remove('hidden');
+            }
+            if (mobilePostLink) {
+                if (isSeekerView) mobilePostLink.classList.add('hidden');
+                else mobilePostLink.classList.remove('hidden');
             }
 
             if (currentRecruiter) {
@@ -1706,15 +1741,15 @@
             if (isSignup) {
                 signupForm.classList.remove('hidden');
                 signinForm.classList.add('hidden');
-                tabSignup.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
-                tabSignin.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
+                tabSignup.className = "py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
+                tabSignin.className = "py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
                 titleEl.innerText = "Sign Up";
                 subtitleEl.innerText = "Create your account to post jobs & manage candidates";
             } else {
                 signinForm.classList.remove('hidden');
                 signupForm.classList.add('hidden');
-                tabSignin.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
-                tabSignup.className = "py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
+                tabSignin.className = "py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5";
+                tabSignup.className = "py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5";
                 titleEl.innerText = "Sign In";
                 subtitleEl.innerText = "Sign in to access your account & job postings";
             }
@@ -2262,6 +2297,14 @@
                 return true;
             });
 
+            renderActiveFilterChips();
+            const sortMode = document.getElementById('sort-jobs-select')?.value || 'newest';
+            if (sortMode === 'salary_high') {
+                filtered.sort((a, b) => getJobNumericSalary(b) - getJobNumericSalary(a));
+            } else if (sortMode === 'title_az') {
+                filtered.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+            }
+
             const openCount = allJobsData.filter(j => (j.status || 'Open') === 'Open').length;
             const pausedCount = allJobsData.filter(j => (j.status || '') === 'Paused').length;
             const closedCount = allJobsData.filter(j => (j.status || '') === 'Closed').length;
@@ -2285,7 +2328,13 @@
             if (kpiApplicants) kpiApplicants.innerText = seenRecruiterApps.length;
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-slate-500 font-semibold text-xs bg-slate-50 rounded-lg border border-dashed border-slate-300">No active positions matching your criteria.</div>`;
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 space-y-3 text-slate-500 font-semibold text-xs bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                        <p>No active positions matching your criteria.</p>
+                        <button type="button" onclick="resetJobFilters()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold hover:border-blue-700 hover:text-blue-800 transition cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left text-[11px]"></i> Clear All Filters
+                        </button>
+                    </div>`;
                 return;
             }
 
@@ -2436,6 +2485,86 @@
             renderJobsUI();
         }
 
+        
+        function getJobNumericSalary(job) {
+            const meta = parseSalaryMeta(job);
+            const maxNum = Number(String(meta.salary_max || '').replace(/[^0-9.]/g, ''));
+            const minNum = Number(String(meta.salary_min || '').replace(/[^0-9.]/g, ''));
+            if (Number.isFinite(maxNum) && maxNum > 0) return maxNum;
+            if (Number.isFinite(minNum) && minNum > 0) return minNum;
+            return 0;
+        }
+
+        function renderActiveFilterChips() {
+            const bar = document.getElementById('active-filter-chips-bar');
+            if (!bar) return;
+            const country = document.getElementById('search-country')?.value || '';
+            const title = (document.getElementById('search-title')?.value || '').trim();
+            const loc = (document.getElementById('search-location')?.value || '').trim();
+            const industry = document.getElementById('search-industry')?.value || '';
+
+            const chips = [];
+            if (country) chips.push({ label: `Country: ${country}`, clear: "document.getElementById('search-country').value=''; filterJobs();" });
+            if (title) chips.push({ label: `Keyword: ${title}`, clear: "document.getElementById('search-title').value=''; filterJobs();" });
+            if (loc) chips.push({ label: `Location: ${loc}`, clear: "document.getElementById('search-location').value=''; filterJobs();" });
+            if (industry) chips.push({ label: `Industry: ${industry}`, clear: "document.getElementById('search-industry').value=''; filterJobs();" });
+
+            if (chips.length === 0) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                bar.innerHTML = '';
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            bar.innerHTML = `<span class="font-bold text-slate-400 mr-1">Active:</span>` + chips.map(c => `
+                <button type="button" onclick="${c.clear}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-bold hover:bg-blue-100 cursor-pointer">
+                    <span>${escapeHtml(c.label)}</span>
+                    <i class="fa-solid fa-xmark text-[10px]"></i>
+                </button>
+            `).join('');
+        }
+
+        function updateEditorStats() {
+            const editor = document.getElementById('rich-editor');
+            const counter = document.getElementById('editor-word-char-count');
+            if (!editor || !counter) return;
+            const text = (editor.innerText || '').trim();
+            const chars = text.length;
+            const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+            counter.innerText = `${words} words • ${chars} chars`;
+        }
+
+        function clearRichEditor() {
+            const editor = document.getElementById('rich-editor');
+            if (!editor) return;
+            editor.innerHTML = '';
+            updateEditorStats();
+            editor.focus();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const appModal = document.getElementById('applicants-modal');
+                const applyModal = document.getElementById('apply-modal');
+                if (appModal && !appModal.classList.contains('hidden')) closeApplicantsModal();
+                if (applyModal && !applyModal.classList.contains('hidden')) closeApplyModal();
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scroll-to-top-btn');
+            if (!btn) return;
+            if (window.scrollY > 360) {
+                btn.classList.remove('hidden');
+                btn.classList.add('inline-flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
+            }
+        });
+
         function filterJobs() { 
             currentPage = 1; 
             renderJobsUI(); 
@@ -2516,6 +2645,8 @@
             
             const jobCategory = job.category || 'General';
             document.getElementById('detail-category').innerText = jobCategory;
+            const postedEl = document.getElementById('detail-posted-time');
+            if (postedEl) postedEl.innerText = getTimeAgo(job.created_at);
             document.getElementById('detail-industry-text').innerText = jobCategory;
 
             document.getElementById('detail-workmode').innerText = job.work_mode || 'Remote';
@@ -2563,6 +2694,7 @@
 
             document.getElementById('job-form').reset();
             document.getElementById('rich-editor').innerHTML = '';
+            updateEditorStats();
             document.getElementById('job-post-view-title').innerText = "Publish Position (Local or Global)";
             if (currentRecruiter.company_name) {
                 document.getElementById('job-company').value = currentRecruiter.company_name;
@@ -2604,6 +2736,7 @@
             
             let cleanDesc = (job.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
             document.getElementById('rich-editor').innerHTML = cleanDesc;
+            updateEditorStats();
             
             document.getElementById('landing-hero-section').classList.add('hidden');
             document.getElementById('active-dashboard-wrapper').classList.add('hidden');
@@ -2772,6 +2905,8 @@
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
+            const sortEl = document.getElementById('sort-jobs-select');
+            if (sortEl) sortEl.value = 'newest';
             filterJobs();
             showToast('Filters reset', 'success');
         }
@@ -2802,6 +2937,7 @@
                 </ul>
             `;
             editor.focus();
+            updateEditorStats();
             showToast('Role structure inserted!', 'success');
         }
 
@@ -2940,6 +3076,11 @@
             }
         }
     </script>
+
+    
+    <button type="button" id="scroll-to-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Back to top" aria-label="Back to top" class="hidden fixed bottom-6 left-6 z-40 px-3.5 py-2 rounded-full bg-white text-slate-800 border border-slate-300 shadow-md hover:border-blue-700 hover:text-blue-800 transition text-xs font-bold cursor-pointer items-center gap-1.5">
+        <i class="fa-solid fa-arrow-up text-[11px]"></i> Top
+    </button>
 
     <footer class="bg-white border-t border-slate-200 mt-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
