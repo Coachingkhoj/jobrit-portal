@@ -12,7 +12,6 @@
     <meta id="og-type" property="og:type" content="website">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script id="job-posting-schema" type="application/ld+json"></script>
@@ -1424,6 +1423,8 @@
             console.warn('Supabase init warning:', e);
         }
 
+        let supabaseLoaderPromise = null;
+
         function ensureSupabaseClient() {
             if (supabaseClient) return Promise.resolve(supabaseClient);
             if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
@@ -1432,19 +1433,32 @@
                     return Promise.resolve(supabaseClient);
                 } catch (e) {}
             }
-            const fallbackUrls = [
+            if (supabaseLoaderPromise) return supabaseLoaderPromise;
+
+            const scriptUrls = [
+                'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js',
                 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
                 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
             ];
-            return new Promise((resolve) => {
+
+            supabaseLoaderPromise = new Promise((resolve) => {
                 let idx = 0;
                 function tryNext() {
-                    if (idx >= fallbackUrls.length) {
+                    if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
+                        try {
+                            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                        } catch (err) {}
+                        supabaseLoaderPromise = null;
+                        resolve(supabaseClient);
+                        return;
+                    }
+                    if (idx >= scriptUrls.length) {
+                        supabaseLoaderPromise = null;
                         resolve(null);
                         return;
                     }
                     const s = document.createElement('script');
-                    s.src = fallbackUrls[idx++];
+                    s.src = scriptUrls[idx++];
                     s.async = true;
                     s.onload = () => {
                         if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function') {
@@ -1452,13 +1466,22 @@
                                 supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                             } catch (err) {}
                         }
-                        resolve(supabaseClient);
+                        if (supabaseClient) {
+                            supabaseLoaderPromise = null;
+                            resolve(supabaseClient);
+                        } else {
+                            tryNext();
+                        }
                     };
-                    s.onerror = tryNext;
+                    s.onerror = () => {
+                        tryNext();
+                    };
                     document.head.appendChild(s);
                 }
                 tryNext();
             });
+
+            return supabaseLoaderPromise;
         }
 
         function escapeHtml(str = '') {
