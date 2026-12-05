@@ -405,8 +405,40 @@
             position: sticky;
             top: 0;
             z-index: 50;
-            background-color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 12px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        .saas-nav-link {
+            position: relative;
+            padding: 6px 2px;
+            color: #475569;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+        .saas-nav-link:hover {
+            color: #092c6e;
+        }
+        .saas-nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            border-radius: 9999px;
+            background-color: #1d4ed8;
+            transform: scaleX(0);
+            transition: transform 0.16s ease;
+        }
+        .saas-nav-link:hover::after {
+            transform: scaleX(1);
         }
 
         /* KPI card right-side icon box fix */
@@ -448,34 +480,100 @@
             flex-shrink: 0;
         }
 
-        /* Indeed-inspired curved split hero */
+        /* Modern Global SaaS Hero & Clean Framing */
         .indeed-hero-wrapper {
             position: relative;
-            background-color: #f8fafc;
+            background-color: #ffffff;
             overflow: hidden;
         }
 
         .indeed-hero-blue-curve {
             position: relative;
-            background: linear-gradient(135deg, #003a9b 0%, #0a4ec2 65%, #1d4ed8 100%);
-            border-bottom-left-radius: 48% 14%;
-            border-bottom-right-radius: 18% 8%;
+            background:
+                radial-gradient(circle at 86% 18%, rgba(96, 165, 250, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 14% 85%, rgba(250, 204, 21, 0.11) 0%, transparent 38%),
+                linear-gradient(132deg, #072359 0%, #0b3991 54%, #164ec9 100%);
+            border-bottom-left-radius: 32px;
+            border-bottom-right-radius: 32px;
+            box-shadow: 0 16px 36px -18px rgba(9, 44, 110, 0.45);
         }
 
         @media (min-width: 1024px) {
             .indeed-hero-blue-curve {
-                border-bottom-left-radius: 52% 18%;
-                border-bottom-right-radius: 0 0;
+                border-bottom-left-radius: 40px;
+                border-bottom-right-radius: 40px;
             }
+        }
+
+        .saas-hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(191, 219, 254, 0.28);
+            color: #eff6ff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
         }
 
         .hero-photo-frame {
             position: relative;
             border-radius: 20px;
             overflow: hidden;
-            border: 4px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 24px 48px -12px rgba(0, 24, 72, 0.38);
-            background-color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: 0 24px 48px -12px rgba(4, 16, 44, 0.55);
+            background-color: #0f172a;
+        }
+        .hero-photo-frame::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(9, 44, 110, 0.04) 0%, rgba(9, 44, 110, 0.22) 100%);
+            pointer-events: none;
+        }
+
+        .saas-step-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 24px -14px rgba(15, 23, 42, 0.08);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .saas-step-card:hover {
+            transform: translateY(-4px);
+            border-color: #bfdbfe;
+            box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+        }
+        .saas-step-media {
+            position: relative;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+        .saas-step-media img {
+            transition: transform 0.3s ease;
+        }
+        .saas-step-card:hover .saas-step-media img {
+            transform: scale(1.03);
+        }
+
+        .saas-footer-link {
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 2px;
+            background: transparent;
+            border: 0;
+            transition: color 0.15s ease;
+        }
+        .saas-footer-link:hover {
+            color: #092c6e;
         }
 
         .nav-btn-secondary {
@@ -521,17 +619,19 @@
             color: #0f172a !important;
             font-weight: 800 !important;
             padding: 12px 24px !important;
-            border-radius: 8px !important;
+            border-radius: 10px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
             cursor: pointer !important;
             border: 1px solid #c99135 !important;
+            box-shadow: 0 8px 20px -8px rgba(224, 168, 75, 0.65) !important;
             transition: all 0.15s ease !important;
         }
         .btn-hero-gold:hover {
             background-color: #d49a3a !important;
+            transform: translateY(-1px);
         }
 
         .btn-hero-white {
@@ -539,17 +639,19 @@
             color: #003a9b !important;
             font-weight: 700 !important;
             padding: 12px 22px !important;
-            border-radius: 8px !important;
+            border-radius: 10px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
             cursor: pointer !important;
             border: 1px solid #dbeafe !important;
+            box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25) !important;
             transition: all 0.15s ease !important;
         }
         .btn-hero-white:hover {
             background-color: #eff6ff !important;
+            transform: translateY(-1px);
         }
 
         .btn-post-job { 
@@ -563,6 +665,7 @@
             gap: 6px !important; 
             cursor: pointer !important; 
             border: 1px solid #002d7a !important; 
+            box-shadow: 0 4px 12px -4px rgba(0, 58, 155, 0.45) !important;
             transition: background-color 0.15s ease !important;
             font-size: 0.8125rem !important;
         }
@@ -599,7 +702,7 @@
         .jd-content ul, #rich-editor ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-top: 0.5rem !important; margin-bottom: 0.5rem !important; }
         .jd-content li, #rich-editor li { margin-bottom: 0.25rem !important; }
         #rich-editor { min-height: 250px; max-height: 420px; overflow-y: auto; }
-                #rich-editor:focus { outline: none; }
+        #rich-editor:focus { outline: none; }
         #rich-editor[data-placeholder]:empty::before {
             content: attr(data-placeholder);
             color: #94a3b8;
@@ -640,7 +743,7 @@
             gap: 6px;
             font-size: 11px;
             font-weight: 700;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 9999px;
             border: 1px solid #bfdbfe;
             background-color: #eff6ff;
@@ -711,25 +814,25 @@
     <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 2147483647; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 
     <header class="site-sticky-header">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-4 sm:gap-5">
-                <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2" style="color: #003a9b;" onclick="goHomeLanding()">
-                    <i class="fa-solid fa-bolt"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider border border-blue-200">Pro</span>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-6 sm:gap-8">
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2" style="color: #092c6e;" onclick="goHomeLanding()">
+                    <i class="fa-solid fa-bolt text-blue-700"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-200">Pro</span>
                 </h1>
-                <nav class="hidden md:flex items-center gap-4 text-xs font-semibold text-slate-600">
-                    <button onclick="setAppRole('seeker')" class="hover:text-blue-800 transition cursor-pointer">Find Jobs</button>
-                    <button id="nav-post-job-link" onclick="openPostView()" class="hover:text-blue-800 transition cursor-pointer">For Employers</button>
+                <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+                    <button type="button" onclick="setAppRole('seeker')" class="saas-nav-link">Find Jobs</button>
+                    <button type="button" id="nav-post-job-link" onclick="openPostView()" class="saas-nav-link">For Employers</button>
                 </nav>
-                <div class="flex md:hidden items-center gap-2.5 text-[11px] font-bold text-slate-700">
-                    <button type="button" onclick="setAppRole('seeker')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-800 cursor-pointer">Jobs</button>
-                    <button type="button" id="mobile-nav-post-job-link" onclick="openPostView()" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-blue-800 cursor-pointer">Employers</button>
+                <div class="flex md:hidden items-center gap-3 text-xs font-semibold text-slate-700">
+                    <button type="button" onclick="setAppRole('seeker')" class="saas-nav-link">Jobs</button>
+                    <button type="button" id="mobile-nav-post-job-link" onclick="openPostView()" class="saas-nav-link">Employers</button>
                 </div>
             </div>
             <div id="header-actions-container" class="flex items-center gap-2.5 flex-wrap">
-                <button onclick="goHomeLanding()" class="nav-btn-secondary">
+                <button type="button" onclick="goHomeLanding()" class="nav-btn-secondary">
                     <i class="fa-solid fa-house text-blue-700 text-xs"></i> Home
                 </button>
-                <button id="header-post-job-btn" onclick="openPostView()" class="btn-post-job">
+                <button type="button" id="header-post-job-btn" onclick="openPostView()" class="btn-post-job">
                     <i class="fa-solid fa-plus text-xs"></i> Post a Job
                 </button>
                 <div id="auth-nav-container" class="flex items-center gap-2"></div>
@@ -737,42 +840,36 @@
         </div>
     </header>
 
-    <!-- Indeed-Inspired Curved Hero + Visual Showcase -->
+    <!-- Modern Global SaaS Hero + Clean Search Bar -->
     <section id="landing-hero-section" class="bg-white">
-        <div class="indeed-hero-blue-curve pt-10 pb-16 sm:pt-14 sm:pb-20 px-4 sm:px-6">
-            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="indeed-hero-blue-curve pt-12 pb-14 sm:pt-16 sm:pb-16 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 
-                <!-- Left Column: Bold Brand Pitch & Dual CTAs -->
+                <!-- Left Column: Crisp Value Proposition & Primary CTAs -->
                 <div class="lg:col-span-6 space-y-5 text-left text-white">
-                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-blue-200">
-                        JOBRIT PRO • UNIVERSAL ATS &amp; GLOBAL JOB BOARD
-                    </p>
+                    <span class="saas-hero-pill">
+                        <i class="fa-solid fa-bolt text-yellow-300 text-[10px]"></i> UNIVERSAL CLOUD ATS &amp; GLOBAL JOB BOARD
+                    </span>
                     
                     <h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
-                        Let’s hire your next great candidate. <span class="italic font-extrabold text-yellow-300">Fast.</span>
+                        Hire great talent or find your next role. <span class="text-yellow-300">Fast.</span>
                     </h2>
                     
                     <p class="text-sm sm:text-base text-blue-100 max-w-lg leading-relaxed font-normal">
-                        No matter the skills, experience, or location you’re hiring for — publish roles for free, manage applicants in real time, or find your next career move.
+                        Publish local, national, and global positions for free, manage applicants in real time, and apply with a single resume upload.
                     </p>
 
-                    <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <button onclick="openPostView()" class="btn-hero-gold text-xs sm:text-sm shadow-sm">
+                    <div class="pt-1 flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="openPostView()" class="btn-hero-gold text-xs sm:text-sm">
                             <i class="fa-solid fa-plus"></i> Post a Job Free
                         </button>
-                        <button onclick="setAppRole('seeker')" class="btn-hero-white text-xs sm:text-sm shadow-sm">
+                        <button type="button" onclick="setAppRole('seeker')" class="btn-hero-white text-xs sm:text-sm">
                             <i class="fa-solid fa-magnifying-glass"></i> Browse Open Jobs
                         </button>
                     </div>
-
-                    <div class="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-blue-100">
-                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> Instant ATS &amp; Resume Inbox</span>
-                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> Global &amp; Local Talent Reach</span>
-                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-yellow-300"></i> SEO JobPosting Ready</span>
-                    </div>
                 </div>
 
-                <!-- Right Column: Clean Office Hiring Visual -->
+                <!-- Right Column: Clean Framed Office Visual -->
                 <div class="lg:col-span-6">
                     <div class="hero-photo-frame">
                         <img
@@ -780,147 +877,31 @@
                             alt="Hiring team collaborating around a laptop in a modern office"
                             class="w-full h-64 sm:h-80 object-cover object-center block"
                         >
-                        <!-- Clean Floating Badge Overlay -->
-                        <div class="bg-white px-4 py-3 flex items-center justify-between gap-3 border-t border-slate-200">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-xs font-bold">
-                                    <i class="fa-solid fa-check"></i>
-                                </span>
-                                <div>
-                                    <p class="text-xs font-bold text-slate-900">Direct Employer &amp; Agency Hiring</p>
-                                    <p class="text-[11px] text-slate-500">1-Click Resume Apply • Zero Posting Fee</p>
-                                </div>
-                            </div>
-                            <span class="text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded">
-                                Global &amp; Local
-                            </span>
-                        </div>
                     </div>
                 </div>
 
-            </div>
-        </div>
-
-        <!-- Floating Search Bar overlapping the Hero -->
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">
-            <div class="bg-white p-3 sm:p-4 rounded-xl border border-slate-300 shadow-lg">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-slate-900 items-center">
-                    
-                    <div class="lg:col-span-3 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
-                        <i class="fa-solid fa-globe text-blue-700 mr-2 text-xs"></i>
-                        <select id="hero-country" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-800 cursor-pointer">
-                            <option value="">All Countries / Worldwide</option>
-                            <option value="Worldwide Remote">✈️ Worldwide Remote</option>
-                            <optgroup label="North America">
-                                <option value="United States">United States</option>
-                                <option value="Canada">Canada</option>
-                                <option value="Mexico">Mexico</option>
-                            </optgroup>
-                            <optgroup label="Europe & UK">
-                                <option value="United Kingdom">United Kingdom</option>
-                                <option value="Germany">Germany</option>
-                                <option value="France">France</option>
-                                <option value="Netherlands">Netherlands</option>
-                                <option value="Ireland">Ireland</option>
-                            </optgroup>
-                            <optgroup label="Asia-Pacific (APAC)">
-                                <option value="India">India</option>
-                                <option value="Singapore">Singapore</option>
-                                <option value="Australia">Australia</option>
-                                <option value="Japan">Japan</option>
-                                <option value="Philippines">Philippines</option>
-                            </optgroup>
-                            <optgroup label="Middle East (GCC)">
-                                <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
-                                <option value="Saudi Arabia">Saudi Arabia</option>
-                            </optgroup>
-                            <option value="Other">🌍 Other / International</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-3 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
-                        <i class="fa-solid fa-magnifying-glass text-blue-700 mr-2 text-xs"></i>
-                        <input type="text" id="hero-title" placeholder="Job title, keywords, or company" class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-800">
-                    </div>
-
-                    <div class="lg:col-span-2 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
-                        <i class="fa-solid fa-location-dot text-red-600 mr-2 text-xs"></i>
-                        <input type="text" id="hero-location" placeholder="City or state" class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-800">
-                    </div>
-
-                    <div class="lg:col-span-2 min-w-0 flex items-center border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus-within:border-blue-700">
-                        <i class="fa-solid fa-filter text-slate-600 mr-2 text-xs"></i>
-                        <select id="hero-industry" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-800 cursor-pointer">
-                            <option value="">All Industries...</option>
-                            <optgroup label="Information Technology (IT) & Engineering">
-                                <option value="IT & Software Services">IT & Software Services</option>
-                                <option value="Aerospace & Defense">Aerospace & Defense</option>
-                                <option value="Manufacturing & Industrial">Manufacturing & Industrial</option>
-                            </optgroup>
-                            <optgroup label="Healthcare & Sciences">
-                                <option value="Healthcare & Medical">Healthcare & Medical</option>
-                                <option value="Pharmaceuticals & Biotech">Pharmaceuticals & Biotech</option>
-                            </optgroup>
-                            <optgroup label="Business, Sales & Support">
-                                <option value="Sales & Business Development">Sales & Business Development</option>
-                                <option value="Customer Support & Operations">Customer Support & Operations</option>
-                                <option value="Human Resources & Staffing">Human Resources & Staffing</option>
-                            </optgroup>
-                            <optgroup label="Supply Chain & Services">
-                                <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
-                                <option value="Finance & Banking">Finance & Banking</option>
-                                <option value="Construction & Real Estate">Construction & Real Estate</option>
-                                <option value="Education & EdTech">Education & EdTech</option>
-                            </optgroup>
-                            <option value="Other / General">🌍 Other / General</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
-                        <button type="button" onclick="executeHeroSearch()" class="btn-primary-action text-xs font-bold w-full !py-2.5 shadow-sm">
-                            <i class="fa-solid fa-magnifying-glass"></i> Find Jobs
-                        </button>
-                    </div>
-
-                </div>
-
-                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] font-bold text-slate-400 mr-1">Popular filters:</span>
-                        <button type="button" onclick="applyQuickFilter('Remote', '')" class="saas-quick-chip">
-                            <i class="fa-solid fa-laptop text-blue-700 text-[10px]"></i> Remote Roles
-                        </button>
-                        <button type="button" onclick="applyQuickFilter('', 'IT & Software Services')" class="saas-quick-chip">
-                            <i class="fa-solid fa-code text-blue-700 text-[10px]"></i> IT &amp; Software
-                        </button>
-                        <button type="button" onclick="applyQuickFilter('', 'Healthcare & Medical')" class="saas-quick-chip">
-                            <i class="fa-solid fa-heart-pulse text-emerald-700 text-[10px]"></i> Healthcare
-                        </button>
-                        <button type="button" onclick="applyQuickFilter('', 'Sales & Business Development')" class="saas-quick-chip">
-                            <i class="fa-solid fa-chart-line text-amber-700 text-[10px]"></i> Sales &amp; Growth
-                        </button>
-                    </div>
-                    <span class="text-[11px] font-semibold text-slate-500">1-Click Resume Application</span>
-                </div>
             </div>
         </div>
 
         <!-- Visual 3-Step Portal Experience Section (Clean White Background) -->
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
-            <div class="text-center max-w-2xl mx-auto space-y-2">
+            <div class="text-center max-w-2xl mx-auto space-y-2.5">
+                <span class="saas-pill-badge">HOW JOBRIT PRO WORKS</span>
                 <h3 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Built for Fast Hiring &amp; Effortless Job Search</h3>
                 <p class="text-xs sm:text-sm text-slate-600">Everything employers and job seekers need in one clean, transparent platform.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Card 1 -->
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-                    <img
-                        src="https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=700&q=80"
-                        alt="Create and publish job listings"
-                        class="w-full h-44 object-cover object-top"
-                    >
-                    <div class="p-5 space-y-2 flex-grow">
+                <div class="saas-step-card">
+                    <div class="saas-step-media">
+                        <img
+                            src="https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=700&q=80"
+                            alt="Create and publish job listings"
+                            class="w-full h-44 object-cover object-top"
+                        >
+                    </div>
+                    <div class="p-5 sm:p-6 space-y-2 flex-grow">
                         <span class="text-[11px] font-extrabold text-blue-800 uppercase tracking-wider">1. Publish in Minutes</span>
                         <h4 class="text-base font-bold text-slate-900">Post Local or Global Roles</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">Create structured job listings with clear salary ranges, work modes, and Google JobPosting SEO indexing.</p>
@@ -928,13 +909,15 @@
                 </div>
 
                 <!-- Card 2 -->
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-                    <img
-                        src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80"
-                        alt="Review candidate resumes in real time"
-                        class="w-full h-44 object-cover object-top"
-                    >
-                    <div class="p-5 space-y-2 flex-grow">
+                <div class="saas-step-card">
+                    <div class="saas-step-media">
+                        <img
+                            src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80"
+                            alt="Review candidate resumes in real time"
+                            class="w-full h-44 object-cover object-top"
+                        >
+                    </div>
+                    <div class="p-5 sm:p-6 space-y-2 flex-grow">
                         <span class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">2. Manage Applicants</span>
                         <h4 class="text-base font-bold text-slate-900">Built-In Cloud ATS Pipeline</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">Track new vs. reviewed applicants, inspect uploaded resumes immediately, and pause or reopen requisitions anytime.</p>
@@ -942,13 +925,15 @@
                 </div>
 
                 <!-- Card 3 -->
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-                    <img
-                        src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80"
-                        alt="Job seekers applying with 1-click"
-                        class="w-full h-44 object-cover object-top"
-                    >
-                    <div class="p-5 space-y-2 flex-grow">
+                <div class="saas-step-card">
+                    <div class="saas-step-media">
+                        <img
+                            src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80"
+                            alt="Job seekers applying with 1-click"
+                            class="w-full h-44 object-cover object-top"
+                        >
+                    </div>
+                    <div class="p-5 sm:p-6 space-y-2 flex-grow">
                         <span class="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider">3. 1-Click Job Search</span>
                         <h4 class="text-base font-bold text-slate-900">Apply Without Friction</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">Candidates filter by country, city, or industry, preview full job specs side-by-side, and apply with a resume upload.</p>
@@ -3495,15 +3480,15 @@
                 </div>
                 <p class="text-[11px] text-slate-500">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-4 font-semibold">
-                <button type="button" onclick="setAppRole('seeker')" class="hover:text-blue-800 cursor-pointer">Browse Jobs</button>
-                <button type="button" onclick="openPostView()" class="hover:text-blue-800 cursor-pointer">Post a Job</button>
-                <a href="/about" class="hover:text-blue-800">About</a>
-                <a href="/contact" class="hover:text-blue-800">Contact</a>
-                <a href="/privacy-policy" class="hover:text-blue-800">Privacy Policy</a>
-                <a href="/terms" class="hover:text-blue-800">Terms</a>
-                <a href="mailto:jobritpro@gmail.com" class="hover:text-blue-800 inline-flex items-center gap-1">
-                    <i class="fa-regular fa-envelope text-slate-400"></i> jobritpro@gmail.com
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button type="button" onclick="setAppRole('seeker')" class="saas-footer-link cursor-pointer">Browse Jobs</button>
+                <button type="button" onclick="openPostView()" class="saas-footer-link cursor-pointer">Post a Job</button>
+                <a href="/about" class="saas-footer-link">About</a>
+                <a href="/contact" class="saas-footer-link">Contact</a>
+                <a href="/privacy-policy" class="saas-footer-link">Privacy Policy</a>
+                <a href="/terms" class="saas-footer-link">Terms</a>
+                <a href="mailto:jobritpro@gmail.com" class="saas-footer-link inline-flex items-center gap-1.5 text-slate-700">
+                    <i class="fa-regular fa-envelope text-blue-700"></i> jobritpro@gmail.com
                 </a>
             </div>
         </div>
