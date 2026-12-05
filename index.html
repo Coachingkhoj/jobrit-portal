@@ -13,6 +13,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script id="job-posting-schema" type="application/ld+json"></script>
+    <link id="canonical-url-link" rel="canonical" href="https://jobrit-portal.vercel.app/">
     
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-JSCG9PL78L"></script>
     <script>
@@ -2534,6 +2535,17 @@
             if (schemaEl) schemaEl.textContent = '';
         }
 
+        function updateCanonicalUrl(url = 'https://jobrit-portal.vercel.app/') {
+            let linkEl = document.getElementById('canonical-url-link');
+            if (!linkEl) {
+                linkEl = document.createElement('link');
+                linkEl.id = 'canonical-url-link';
+                linkEl.rel = 'canonical';
+                document.head.appendChild(linkEl);
+            }
+            linkEl.setAttribute('href', url);
+        }
+
         function mapSchemaEmploymentType(rawType = '') {
             const val = String(rawType || '').toLowerCase();
             if (val.includes('contract')) return 'CONTRACTOR';
@@ -2713,6 +2725,7 @@
             if (isJobRoute()) {
                 safeHistoryUpdate('push', {}, document.title, '/');
                 resetSEOMetaTags();
+                updateCanonicalUrl('https://jobrit-portal.vercel.app/');
             }
             updateAuthNavUI();
             document.getElementById('landing-hero-section').classList.add('hidden');
@@ -2752,6 +2765,7 @@
             clearJobPostingSchema();
             safeHistoryUpdate('push', {}, document.title, '/');
             resetSEOMetaTags();
+            updateCanonicalUrl('https://jobrit-portal.vercel.app/');
             updateAuthNavUI();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             document.getElementById('job-post-full-view').classList.add('hidden');
@@ -3491,6 +3505,7 @@
             document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${escapeJsSingleQuote(job.id)}', '${escapeJsSingleQuote(job.title || '')}')`);
 
             updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
+            updateCanonicalUrl(`https://jobrit-portal.vercel.app/job/${slug}`);
             updateJobPostingSchema(job);
             
             document.getElementById('landing-hero-section').classList.add('hidden');
@@ -3505,6 +3520,7 @@
                 safeHistoryUpdate('push', {}, document.title, '/');
             }
             resetSEOMetaTags();
+            updateCanonicalUrl('https://jobrit-portal.vercel.app/');
             clearJobPostingSchema();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             if (currentRole) {
