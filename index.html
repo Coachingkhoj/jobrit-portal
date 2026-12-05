@@ -2740,7 +2740,7 @@
                 heroTitle.innerHTML = `Open Positions`;
                 heroSubtitle.innerText = 'Explore verified local, national, and global opportunities and apply in 1-click.';
                 if (boardHeading) boardHeading.innerHTML = `<i class="fa-solid fa-briefcase text-blue-700"></i> Available Roles`;
-                if (boardSubheading) boardSubheading.innerText = 'Select a role on the left to inspect full details and apply';
+                if (boardSubheading) boardSubheading.innerText = 'Click any role to open full details & apply';
                 folderTabBar.classList.add('hidden');
             }
             fetchJobsFeed();
@@ -2819,9 +2819,22 @@
             return { currency: cur, pay_rate: rate, salary_min: min, salary_max: max, symbol, employment_type: empType };
         }
 
+        let mobileExpandedJobId = null;
+
         function selectJobPreview(jobId) {
             selectedPreviewJobId = jobId;
+            if (window.innerWidth < 1024) {
+                mobileExpandedJobId = String(mobileExpandedJobId) === String(jobId) ? null : jobId;
+            }
             renderJobsUI();
+            if (window.innerWidth < 1024 && mobileExpandedJobId) {
+                setTimeout(() => {
+                    const cardEl = document.getElementById(`mobile-job-card-${jobId}`);
+                    if (cardEl) {
+                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }, 40);
+            }
         }
 
         function renderSeekerSplitPane(paginatedJobs) {
@@ -2832,6 +2845,7 @@
 
             const listHtml = paginatedJobs.map(job => {
                 const isSelected = activeJob && String(job.id) === String(activeJob.id);
+                const isMobileOpen = mobileExpandedJobId && String(job.id) === String(mobileExpandedJobId);
                 const meta = parseSalaryMeta(job);
                 const salaryText = meta.salary_min
                     ? (() => {
@@ -2842,10 +2856,37 @@
                     : 'Competitive Pay';
                 const locText = formatJobLocation(job);
                 const safeIdJs = escapeJsSingleQuote(job.id);
+                const safeTitleJs = escapeJsSingleQuote(job.title || '');
                 const isOpenJob = String(job.status || 'Open').toLowerCase() === 'open';
+                const cleanJobDesc = (job.description || 'No description provided for this role.').replace(/<!--SALARY_META:(.*?)-->/g, '');
+
+                const mobileInlineDrawerHtml = isMobileOpen ? `
+                    <div onclick="event.stopPropagation()" class="lg:hidden mt-3 pt-3 border-t border-slate-200 space-y-3">
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-700">
+                            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">${escapeHtml(salaryText)}</span>
+                            <span class="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">${escapeHtml(meta.employment_type)}</span>
+                            <span class="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">${escapeHtml(job.work_mode || 'Remote')}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs !py-2 !px-4 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i> Apply Now
+                            </button>
+                            <button type="button" onclick="openJobDetail('${safeIdJs}')" class="saas-action-btn !py-2 !px-3 text-xs">
+                                Full Details
+                            </button>
+                            <button type="button" onclick="selectJobPreview('${safeIdJs}')" class="ml-auto text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer px-2 py-1">
+                                Hide
+                            </button>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Job Overview &amp; Requirements</p>
+                            <div class="text-xs jd-content">${cleanJobDesc}</div>
+                        </div>
+                    </div>
+                ` : '';
 
                 return `
-                    <div onclick="selectJobPreview('${safeIdJs}')" class="saas-job-row-card p-4 ${isSelected ? 'job-card-selected' : ''} cursor-pointer space-y-2">
+                    <div id="mobile-job-card-${escapeHtml(String(job.id))}" onclick="selectJobPreview('${safeIdJs}')" class="saas-job-row-card p-4 ${isSelected ? 'job-card-selected' : ''} cursor-pointer space-y-2">
                         <div class="flex items-start justify-between gap-3">
                             <h4 class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug tracking-tight">${escapeHtml(job.title || '')}</h4>
                             <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap flex-shrink-0">${escapeHtml(getTimeAgo(job.created_at))}</span>
@@ -2857,8 +2898,14 @@
                         <p class="text-xs text-slate-500">${escapeHtml(locText)} <span class="text-slate-300">|</span> ${escapeHtml(job.work_mode || 'Remote')}</p>
                         <div class="pt-1 flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-emerald-700">${escapeHtml(salaryText)}</span>
-                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(meta.employment_type)}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(meta.employment_type)}</span>
+                                <span class="lg:hidden text-[11px] font-bold text-blue-700 inline-flex items-center gap-1">
+                                    ${isMobileOpen ? 'Close' : 'Preview & Apply'} <i class="fa-solid ${isMobileOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
+                                </span>
+                            </div>
                         </div>
+                        ${mobileInlineDrawerHtml}
                     </div>
                 `;
             }).join('');
@@ -2875,7 +2922,7 @@
                 const safeTitleJs = escapeJsSingleQuote(activeJob.title || '');
 
                 paneHtml = `
-                    <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
+                    <div class="hidden lg:block bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
                         <div class="border-b border-slate-100 pb-4 space-y-2.5">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <span class="linkedin-open-status">Open</span>
@@ -3009,7 +3056,62 @@
             }
 
             if (currentRole !== 'employer') {
-                container.innerHTML = `${renderSeekerSplitPane(paginatedJobs)}${paginationHtml}`;
+                const seekerJobsHtml = paginatedJobs.map(job => {
+                    const currentStatus = job.status || 'Open';
+                    const timeAgoText = getTimeAgo(job.created_at);
+                    const meta = parseSalaryMeta(job);
+                    let salaryText = '';
+                    if (meta.salary_min) {
+                        const cleanMin = String(meta.salary_min).replace(/^[\$€£₹]+/, '');
+                        const cleanMax = String(meta.salary_max || '').replace(/^[\$€£₹]+/, '').replace(/^-+/, '').trim();
+                        salaryText = `${meta.symbol}${cleanMin}${cleanMax ? ' - ' + meta.symbol + cleanMax : ''} / ${meta.pay_rate}`;
+                    }
+                    const locText = formatJobLocation(job);
+                    const safeIdJs = escapeJsSingleQuote(job.id);
+                    const safeTitleJs = escapeJsSingleQuote(job.title || '');
+                    const safeEmpTypeHtml = escapeHtml(meta.employment_type);
+                    const safeCompanyHtml = escapeHtml(job.company || '');
+                    const safeTitleHtml = escapeHtml(job.title || '');
+                    const safeLocHtml = escapeHtml(locText);
+                    const safeWorkModeHtml = escapeHtml(job.work_mode || 'Remote');
+                    const safeSalaryHtml = escapeHtml(salaryText);
+
+                    const statusBadgeHtml = currentStatus.toLowerCase() === 'open'
+                        ? `<span class="linkedin-open-status">Open</span>`
+                        : '';
+
+                    return `
+                        <div onclick="openJobDetail('${safeIdJs}')" class="saas-job-row-card px-4 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 cursor-pointer">
+                            <div class="space-y-1 flex-grow min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-sm sm:text-[15px] tracking-tight">${safeTitleHtml}</h4>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${safeEmpTypeHtml}</span>
+                                    ${statusBadgeHtml}
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap text-xs text-slate-500">
+                                    <span class="font-semibold text-slate-800">${safeCompanyHtml}</span>
+                                    <span class="text-slate-300">|</span>
+                                    <span>${safeLocHtml}</span>
+                                    <span class="text-slate-300">|</span>
+                                    <span>${safeWorkModeHtml}</span>
+                                    ${safeSalaryHtml ? `<span class="text-slate-300">|</span><span class="font-semibold text-slate-700">${safeSalaryHtml}</span>` : ''}
+                                    <span class="text-slate-300">|</span>
+                                    <span class="text-slate-400">${escapeHtml(timeAgoText)}</span>
+                                </div>
+                            </div>
+                            <div onclick="event.stopPropagation()" class="w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0 flex items-center gap-2 justify-start sm:justify-end">
+                                <button type="button" onclick="openJobDetail('${safeIdJs}')" class="saas-action-btn">
+                                    View Details
+                                </button>
+                                <button type="button" onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs !py-1.5 !px-3.5 cursor-pointer">
+                                    <i class="fa-solid fa-paper-plane text-[11px]"></i> Apply Now
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `<div class="space-y-3">${seekerJobsHtml}</div>${paginationHtml}`;
                 return;
             }
 
