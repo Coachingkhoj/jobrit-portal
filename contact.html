@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Jobrit Pro</title>
+    <meta name="description" content="Get in touch with the Jobrit Pro team for recruiter support, job listing questions, report requests, or general inquiries.">
+    <link rel="canonical" href="https://jobrit-portal.vercel.app/contact">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JSCG9PL78L"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-JSCG9PL78L');
+    </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #0f172a; line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+        .site-header { position: sticky; top: 0; z-index: 40; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+        .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; flex-wrap: wrap; }
+        .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; color: #003a9b; letter-spacing: -0.02em; }
+        .brand-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 5px; }
+        .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn-outline { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .hero-banner { background: linear-gradient(135deg, #003a9b 0%, #0a4ec2 65%, #1d4ed8 100%); color: #ffffff; padding: 44px 0; }
+        .hero-banner h1 { margin: 8px 0 10px; font-size: 32px; font-weight: 900; letter-spacing: -0.025em; }
+        .hero-banner p { margin: 0; max-width: 680px; color: #dbeafe; font-size: 15px; }
+        .content-wrap { padding: 36px 0 56px; }
+        .contact-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 24px; align-items: start; }
+        @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+        .card h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: #0f172a; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+        .field input, .field select, .field textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: inherit; color: #0f172a; background: #f8fafc; }
+        .field input:focus, .field select:focus, .field textarea:focus { outline: none; background: #ffffff; border-color: #1d4ed8; }
+        .btn-submit { background: #1d4ed8; color: #ffffff; border: 1px solid #1e40af; padding: 11px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-submit:hover { background: #1e40af; }
+        .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+        .status-msg { margin-top: 12px; font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 10px; display: none; }
+        .status-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; display: block; }
+        .status-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: block; }
+        .info-item { padding: 12px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #475569; }
+        .info-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .info-item strong { display: block; color: #0f172a; margin-bottom: 2px; }
+        .site-footer { background: #ffffff; border-top: 1px solid #e2e8f0; padding: 28px 0; font-size: 12px; color: #475569; }
+        .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+        .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-weight: 600; }
+        .footer-links a:hover { color: #003a9b; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="brand">
+                <i class="fa-solid fa-bolt"></i> Jobrit <span class="brand-badge">Pro</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/" class="btn-outline"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="/?role=seeker" class="btn-outline"><i class="fa-solid fa-magnifying-glass"></i> Browse Jobs</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <div class="container">
+            <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #bfdbfe;">CONTACT &amp; SUPPORT</span>
+            <h1>How Can We Help You?</h1>
+            <p>Send a message directly to our inbox for account assistance, job listing reports, privacy/data requests, or partnership queries.</p>
+        </div>
+    </section>
+
+    <main class="container content-wrap">
+        <div class="contact-grid">
+            <div class="card">
+                <h2>Send Us a Message</h2>
+                <form id="contact-form" onsubmit="handleContactSubmit(event)">
+                    <input type="hidden" name="access_key" value="286f72a0-2a87-4bed-b318-873a3e249697">
+                    <input type="hidden" name="from_name" value="Jobrit Pro Contact Form">
+
+                    <div class="field">
+                        <label for="contact-name">Your Name *</label>
+                        <input type="text" id="contact-name" name="name" required placeholder="Enter your full name">
+                    </div>
+
+                    <div class="field">
+                        <label for="contact-email">Email Address *</label>
+                        <input type="email" id="contact-email" name="email" required placeholder="you@example.com">
+                    </div>
+
+                    <div class="field">
+                        <label for="contact-subject">Topic *</label>
+                        <select id="contact-subject" name="subject" required>
+                            <option value="General Inquiry — Jobrit Pro">General Inquiry</option>
+                            <option value="Recruiter / Employer Support — Jobrit Pro">Recruiter / Employer Support</option>
+                            <option value="Report a Job Listing — Jobrit Pro">Report a Job Listing</option>
+                            <option value="Privacy / Data Removal Request — Jobrit Pro">Privacy / Data Removal Request</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="contact-message">Message *</label>
+                        <textarea id="contact-message" name="message" rows="5" required placeholder="Share details, job URL (if reporting), or how we can help..."></textarea>
+                    </div>
+
+                    <button type="submit" id="contact-submit-btn" class="btn-submit">
+                        <i class="fa-solid fa-paper-plane"></i> Send Message
+                    </button>
+
+                    <div id="contact-status" class="status-msg" role="status"></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Direct Contact Details</h2>
+                <div class="info-item">
+                    <strong>Support Email</strong>
+                    <a href="mailto:jobritpro@gmail.com" style="color: #003a9b; font-weight: 700; text-decoration: underline;">jobritpro@gmail.com</a>
+                </div>
+                <div class="info-item">
+                    <strong>Typical Response Time</strong>
+                    Within 24–48 business hours.
+                </div>
+                <div class="info-item">
+                    <strong>Listing Integrity &amp; Takedowns</strong>
+                    If you spot an inaccurate, outdated, or suspicious job listing, select "Report a Job Listing" in the form with the job link so we can review it promptly.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <div class="brand" style="font-size: 16px; margin-bottom: 4px;">
+                    <i class="fa-solid fa-bolt"></i> Jobrit <span class="brand-badge">Pro</span>
+                </div>
+                <div style="font-size: 11px; color: #64748b;">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</div>
+            </div>
+            <div class="footer-links">
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms">Terms</a>
+                <a href="mailto:jobritpro@gmail.com">jobritpro@gmail.com</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        async function handleContactSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const btn = document.getElementById('contact-submit-btn');
+            const statusEl = document.getElementById('contact-status');
+            const accessKey = form.querySelector('input[name="access_key"]')?.value || '';
+
+            statusEl.className = 'status-msg';
+            statusEl.style.display = 'none';
+
+            if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+                statusEl.className = 'status-msg status-err';
+                statusEl.innerText = 'Form endpoint is not configured yet. Please email jobritpro@gmail.com directly.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+
+            try {
+                const formData = new FormData(form);
+                const payload = Object.fromEntries(formData.entries());
+
+                const res = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    statusEl.className = 'status-msg status-ok';
+                    statusEl.innerText = 'Thank you! Your message has been sent to jobritpro@gmail.com.';
+                    form.reset();
+                } else {
+                    throw new Error(data.message || 'Unable to send message right now.');
+                }
+            } catch (err) {
+                statusEl.className = 'status-msg status-err';
+                statusEl.innerText = 'Could not send message: ' + err.message + ' — or email jobritpro@gmail.com directly.';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
+            }
+        }
+    </script>
+</body>
+</html>
