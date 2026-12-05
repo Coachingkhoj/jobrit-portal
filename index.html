@@ -23,6 +23,101 @@
     </script>
 
     <style>
+                /* Split Status Filter Button (Open default + arrow dropdown for Paused, Closed, All) */
+        .status-split-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: stretch;
+            border-radius: 8px;
+            background-color: #f1f5f9;
+            padding: 3px;
+            border: 1px solid #cbd5e1;
+        }
+        .status-split-group {
+            display: inline-flex;
+            align-items: stretch;
+            border-radius: 6px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+        }
+        .status-split-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #047857;
+            background-color: #ffffff;
+            border: 0;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .status-split-main:hover {
+            background-color: #f8fafc;
+        }
+        .status-split-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            background-color: #f8fafc;
+            border: 0;
+            border-left: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .status-split-arrow:hover {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .status-split-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 175px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.18);
+            padding: 4px;
+            z-index: 40;
+        }
+        .status-split-menu.open {
+            display: block;
+        }
+        .status-split-option {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            background: transparent;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+        .status-split-option:hover {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .status-split-option.is-active {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
         /* Standalone Utility Layer (replaces Tailwind Play CDN to eliminate console warning & crawler redirection error) */
         *, *::before, *::after { box-sizing: border-box; }
         html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
@@ -655,22 +750,24 @@
         }
 
         .btn-post-job { 
-            background-color: #003a9b !important; 
-            color: #ffffff !important; 
-            font-weight: 700 !important; 
-            padding: 8px 16px !important; 
+            background-color: #ffffff !important; 
+            color: #1e293b !important; 
+            font-weight: 600 !important; 
+            padding: 8px 14px !important; 
             border-radius: 8px !important; 
             display: inline-flex !important; 
             align-items: center !important;
             gap: 6px !important; 
             cursor: pointer !important; 
-            border: 1px solid #002d7a !important; 
-            box-shadow: 0 4px 12px -4px rgba(0, 58, 155, 0.45) !important;
-            transition: background-color 0.15s ease !important;
+            border: 1px solid #cbd5e1 !important; 
+            box-shadow: none !important;
+            transition: all 0.15s ease !important;
             font-size: 0.8125rem !important;
         }
         .btn-post-job:hover {
-            background-color: #002d7a !important;
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border-color: #94a3b8 !important;
         }
 
         .auth-mode-btn-active {
@@ -773,6 +870,74 @@
             background-color: #003a9b;
             color: #ffffff;
             border-color: #003a9b;
+            box-shadow: 0 2px 8px -2px rgba(0, 58, 155, 0.45);
+        }
+
+        /* Modern Global SaaS Dashboard Search Command Bar */
+        .saas-search-command-bar {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px;
+            box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .saas-search-field {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 11px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .saas-search-field:hover {
+            border-color: #94a3b8;
+        }
+        .saas-search-field:focus-within {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+            background-color: #ffffff;
+        }
+        .saas-search-field input,
+        .saas-search-field select,
+        #sort-jobs-select {
+            border: 0 !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent;
+        }
+        .saas-search-field input:focus,
+        .saas-search-field select:focus,
+        #sort-jobs-select:focus {
+            border: 0 !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .saas-search-icon-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-right: 8px;
+            font-size: 11px;
+        }
+        .saas-clear-input-btn {
+            color: #94a3b8;
+            background: transparent;
+            border: 0;
+            padding: 2px 4px;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-size: 11px;
+            line-height: 1;
+            transition: color 0.12s ease, background-color 0.12s ease;
+        }
+        .saas-clear-input-btn:hover {
+            color: #0f172a;
+            background-color: #f1f5f9;
         }
 
         .saas-editor-toolbar {
@@ -807,6 +972,114 @@
             border-top-left-radius: 0 !important;
             border-top-right-radius: 0 !important;
         }
+    
+        
+        /* Global SaaS Neat & Crisp Polish (No new features) */
+        .saas-app-shell {
+            background: #f6f8fb;
+        }
+        .saas-workspace-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e6eaf0;
+            box-shadow: none;
+        }
+        .saas-pipeline-surface {
+            background-color: #ffffff;
+            border: 1px solid #e6eaf0;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        .saas-search-command-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: none;
+        }
+        .saas-search-field {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 10px;
+        }
+        .saas-search-field:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
+        }
+        .saas-job-row-card {
+            background-color: #ffffff;
+            border: 1px solid #e6eaf0;
+            border-radius: 10px;
+            box-shadow: none;
+            transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .saas-job-row-card:hover {
+            border-color: #cbd5e1;
+            background-color: #fafbfd;
+            box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.12);
+            transform: none;
+        }
+        .saas-job-row-card h4 {
+            transition: color 0.14s ease;
+        }
+        .saas-job-row-card:hover h4 {
+            color: #1d4ed8;
+        }
+        .saas-job-row-card.job-card-selected {
+            border-color: #1d4ed8 !important;
+            background-color: #f8fbff !important;
+            box-shadow: 0 4px 14px -8px rgba(29, 78, 216, 0.2), inset 3px 0 0 #1d4ed8;
+        }
+        .saas-action-btn {
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1px solid #dbe2ea;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            box-shadow: none;
+        }
+        .saas-action-btn:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .status-split-wrapper {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+            padding: 2px;
+        }
+        .status-split-group {
+            border-color: #dbe2ea;
+        }
+
+    
+        /* Global SaaS Refined Polish v5_6 */
+        .saas-search-command-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: none;
+        }
+        .saas-search-field {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6.5px 10px;
+        }
+        .saas-search-icon-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+        }
+
     </style>
 </head>
 <body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col justify-between antialiased">
@@ -944,8 +1217,8 @@
     </section>
 
     <!-- Active Dashboard / Job Board Wrapper -->
-    <div id="active-dashboard-wrapper" class="hidden flex-grow flex flex-col bg-slate-50">
-        <section class="bg-white border-b border-slate-200 py-5 px-4 sm:px-6">
+    <div id="active-dashboard-wrapper" class="hidden flex-grow flex flex-col saas-app-shell">
+        <section class="saas-workspace-header py-5 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="space-y-0.5">
@@ -957,164 +1230,148 @@
                     <div id="employer-action-container"></div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Positions</p>
-                            <h4 id="kpi-active-count" class="text-base font-black text-slate-900 mt-0.5">0</h4>
+                <div class="saas-search-command-bar space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-slate-900">
+                        <div class="lg:col-span-3 saas-search-field">
+                            <span class="saas-search-icon-badge bg-blue-50 text-blue-700 border border-blue-200">
+                                <i class="fa-solid fa-globe"></i>
+                            </span>
+                            <select id="search-country" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
+                                <option value="">All Countries / Worldwide</option>
+                                <option value="Worldwide Remote">✈️ Worldwide Remote</option>
+                                <optgroup label="North America">
+                                    <option value="United States">United States</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="Mexico">Mexico</option>
+                                </optgroup>
+                                <optgroup label="Europe & UK">
+                                    <option value="United Kingdom">United Kingdom</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="France">France</option>
+                                    <option value="Netherlands">Netherlands</option>
+                                    <option value="Ireland">Ireland</option>
+                                </optgroup>
+                                <optgroup label="Asia-Pacific (APAC)">
+                                    <option value="India">India</option>
+                                    <option value="Singapore">Singapore</option>
+                                    <option value="Australia">Australia</option>
+                                    <option value="Japan">Japan</option>
+                                    <option value="Philippines">Philippines</option>
+                                </optgroup>
+                                <optgroup label="Middle East (GCC)">
+                                    <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                </optgroup>
+                                <option value="Other">🌍 Other / International</option>
+                            </select>
                         </div>
-                        <div class="kpi-icon-box bg-emerald-50 border border-emerald-200 text-emerald-700" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="7" width="18" height="13" rx="2" />
-                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                            </svg>
+                        <div class="lg:col-span-3 saas-search-field">
+                            <span class="saas-search-icon-badge bg-indigo-50 text-blue-700 border border-blue-200">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="search-title" oninput="filterJobs()" placeholder="Title, Company, Keyword..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
+                            <button type="button" id="clear-search-title-btn" onclick="document.getElementById('search-title').value=''; filterJobs();" class="saas-clear-input-btn hidden" title="Clear keyword" aria-label="Clear keyword">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="lg:col-span-2 saas-search-field">
+                            <span class="saas-search-icon-badge bg-red-50 text-red-600 border border-red-200">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <input type="text" id="search-location" oninput="filterJobs()" placeholder="City, State..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
+                            <button type="button" id="clear-search-location-btn" onclick="document.getElementById('search-location').value=''; filterJobs();" class="saas-clear-input-btn hidden" title="Clear location" aria-label="Clear location">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="lg:col-span-4 saas-search-field">
+                            <span class="saas-search-icon-badge bg-slate-100 text-slate-700 border border-slate-200">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </span>
+                            <select id="search-industry" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
+                                <option value="">All Industries...</option>
+                                <optgroup label="Information Technology (IT) & Engineering">
+                                    <option value="IT & Software Services">IT & Software Services</option>
+                                    <option value="Aerospace & Defense">Aerospace & Defense</option>
+                                    <option value="Manufacturing & Industrial">Manufacturing & Industrial</option>
+                                </optgroup>
+                                <optgroup label="Healthcare & Sciences">
+                                    <option value="Healthcare & Medical">Healthcare & Medical</option>
+                                    <option value="Pharmaceuticals & Biotech">Pharmaceuticals & Biotech</option>
+                                </optgroup>
+                                <optgroup label="Business, Sales & Support">
+                                    <option value="Sales & Business Development">Sales & Business Development</option>
+                                    <option value="Customer Support & Operations">Customer Support & Operations</option>
+                                    <option value="Human Resources & Staffing">Human Resources & Staffing</option>
+                                </optgroup>
+                                <optgroup label="Supply Chain & Services">
+                                    <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
+                                    <option value="Finance & Banking">Finance & Banking</option>
+                                    <option value="Construction & Real Estate">Construction & Real Estate</option>
+                                    <option value="Education & EdTech">Education & EdTech</option>
+                                </optgroup>
+                                <option value="Other / General">🌍 Other / General</option>
+                            </select>
                         </div>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Applicants</p>
-                            <h4 id="kpi-applicants-count" class="text-base font-black text-slate-900 mt-0.5">0</h4>
-                        </div>
-                        <div class="kpi-icon-box bg-blue-50 border border-blue-200 text-blue-700" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Success Rate</p>
-                            <h4 class="text-base font-black text-emerald-700 mt-0.5">100%</h4>
-                        </div>
-                        <div class="kpi-icon-box bg-slate-100 border border-slate-200 text-slate-700" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round" />
-                                <path d="M17 7h4v4" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="bg-slate-50 p-2.5 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 text-slate-900 border border-slate-200">
-                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
-                        <i class="fa-solid fa-globe text-blue-700 mr-2 text-xs"></i>
-                        <select id="search-country" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
-                            <option value="">All Countries / Worldwide</option>
-                            <option value="Worldwide Remote">✈️ Worldwide Remote</option>
-                            <optgroup label="North America">
-                                <option value="United States">United States</option>
-                                <option value="Canada">Canada</option>
-                                <option value="Mexico">Mexico</option>
-                            </optgroup>
-                            <optgroup label="Europe & UK">
-                                <option value="United Kingdom">United Kingdom</option>
-                                <option value="Germany">Germany</option>
-                                <option value="France">France</option>
-                                <option value="Netherlands">Netherlands</option>
-                                <option value="Ireland">Ireland</option>
-                            </optgroup>
-                            <optgroup label="Asia-Pacific (APAC)">
-                                <option value="India">India</option>
-                                <option value="Singapore">Singapore</option>
-                                <option value="Australia">Australia</option>
-                                <option value="Japan">Japan</option>
-                                <option value="Philippines">Philippines</option>
-                            </optgroup>
-                            <optgroup label="Middle East (GCC)">
-                                <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
-                                <option value="Saudi Arabia">Saudi Arabia</option>
-                            </optgroup>
-                            <option value="Other">🌍 Other / International</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-3 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
-                        <i class="fa-solid fa-magnifying-glass text-blue-700 mr-2 text-xs"></i>
-                        <input type="text" id="search-title" oninput="filterJobs()" placeholder="Title, Company, Keyword..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
-                    </div>
-                    <div class="lg:col-span-2 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
-                        <i class="fa-solid fa-location-dot text-red-600 mr-2 text-xs"></i>
-                        <input type="text" id="search-location" oninput="filterJobs()" placeholder="City, State..." class="w-full bg-transparent text-xs focus:outline-none font-medium text-slate-700">
-                    </div>
-                    <div class="lg:col-span-4 flex items-center border border-slate-300 rounded-lg px-3 py-2 bg-white focus-within:border-blue-600">
-                        <i class="fa-solid fa-filter text-slate-600 mr-2 text-xs"></i>
-                        <select id="search-industry" onchange="filterJobs()" class="w-full bg-transparent text-xs focus:outline-none font-semibold text-slate-700 cursor-pointer">
-                            <option value="">All Industries...</option>
-                            <optgroup label="Information Technology (IT) & Engineering">
-                                <option value="IT & Software Services">IT & Software Services</option>
-                                <option value="Aerospace & Defense">Aerospace & Defense</option>
-                                <option value="Manufacturing & Industrial">Manufacturing & Industrial</option>
-                            </optgroup>
-                            <optgroup label="Healthcare & Sciences">
-                                <option value="Healthcare & Medical">Healthcare & Medical</option>
-                                <option value="Pharmaceuticals & Biotech">Pharmaceuticals & Biotech</option>
-                            </optgroup>
-                            <optgroup label="Business, Sales & Support">
-                                <option value="Sales & Business Development">Sales & Business Development</option>
-                                <option value="Customer Support & Operations">Customer Support & Operations</option>
-                                <option value="Human Resources & Staffing">Human Resources & Staffing</option>
-                            </optgroup>
-                            <optgroup label="Supply Chain & Services">
-                                <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
-                                <option value="Finance & Banking">Finance & Banking</option>
-                                <option value="Construction & Real Estate">Construction & Real Estate</option>
-                                <option value="Education & EdTech">Education & EdTech</option>
-                            </optgroup>
-                            <option value="Other / General">🌍 Other / General</option>
-                        </select>
-                    </div>
+                    <div id="active-filter-chips-bar" class="hidden flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-[11px]"></div>
                 </div>
+            </div>
+        </section>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="font-bold text-slate-400 mr-1">Quick filters:</span>
-                        <button type="button" onclick="applyDashboardQuickFilter('Remote', '')" class="saas-quick-chip">Remote</button>
-                        <button type="button" onclick="applyDashboardQuickFilter('', 'IT & Software Services')" class="saas-quick-chip">IT &amp; Software</button>
-                        <button type="button" onclick="applyDashboardQuickFilter('', 'Finance & Banking')" class="saas-quick-chip">Finance</button>
-                        <button type="button" onclick="applyDashboardQuickFilter('', 'Logistics & Supply Chain')" class="saas-quick-chip">Logistics</button>
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex-grow w-full space-y-4">
+            <div id="dashboard-folder-container" class="saas-pipeline-surface p-4 sm:p-6 space-y-4">
+                <div class="border-b border-slate-100 pb-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 id="board-heading" class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-list text-blue-700"></i> Active Pipeline & Opportunities
+                            </h3>
+                            <p id="board-subheading" class="text-[11px] text-slate-500 mt-0.5 font-medium">Review open requisitions, applicants, and role statuses</p>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center gap-1.5">
-                            <label for="sort-jobs-select" class="font-bold text-slate-500">Sort:</label>
-                            <select id="sort-jobs-select" onchange="filterJobs()" class="border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-800 font-semibold text-[11px] focus:border-blue-700 outline-none cursor-pointer">
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                    <div id="folder-tab-bar" class="flex flex-wrap items-center gap-2">
+                        <div class="status-split-wrapper" id="status-split-container">
+                            <div class="status-split-group">
+                                <button type="button" onclick="switchJobFolder('Open')" id="folder-btn-Open" class="status-split-main">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    <span id="status-split-current-label">Open (<span id="count-folder-open">0</span>)</span>
+                                </button>
+                                <button type="button" onclick="toggleStatusSplitMenu(event)" id="status-split-arrow-btn" class="status-split-arrow" title="More status filters" aria-label="More status filters" aria-expanded="false">
+                                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                </button>
+                            </div>
+                            <div id="status-split-menu" class="status-split-menu" role="menu">
+                                <button type="button" onclick="selectStatusFromSplit('Open')" id="folder-btn-Open-opt" class="status-split-option is-active" role="menuitem">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Open</span>
+                                    <span class="text-[11px] font-extrabold text-emerald-700">(<span id="count-folder-open-menu">0</span>)</span>
+                                </button>
+                                <button type="button" onclick="selectStatusFromSplit('Paused')" id="folder-btn-Paused" class="status-split-option" role="menuitem">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Paused</span>
+                                    <span class="text-[11px] font-bold text-slate-500">(<span id="count-folder-paused">0</span>)</span>
+                                </button>
+                                <button type="button" onclick="selectStatusFromSplit('Closed')" id="folder-btn-Closed" class="status-split-option" role="menuitem">
+                                    <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-600"></span> Closed</span>
+                                    <span class="text-[11px] font-bold text-slate-500">(<span id="count-folder-closed">0</span>)</span>
+                                </button>
+                                <button type="button" onclick="selectStatusFromSplit('All')" id="folder-btn-All" class="status-split-option" role="menuitem">
+                                    <span class="inline-flex items-center gap-2">📁 All</span>
+                                    <span class="text-[11px] font-bold text-slate-500">(<span id="count-folder-all">0</span>)</span>
+                                </button>
+                            </div>
+                        </div>
+                        <span id="status-split-helper-note" class="hidden"></span>
+                    </div>
+                        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs shrink-0">
+                            <i class="fa-solid fa-arrow-up-wide-short text-slate-400 text-[11px]"></i>
+                            <label for="sort-jobs-select" class="font-bold text-slate-500 text-[11px]">Sort:</label>
+                            <select id="sort-jobs-select" onchange="filterJobs()" class="bg-transparent text-slate-800 font-bold text-xs outline-none cursor-pointer">
                                 <option value="newest">Newest First</option>
                                 <option value="salary_high">Salary: High to Low</option>
                                 <option value="title_az">Title: A–Z</option>
                             </select>
                         </div>
-                        <button type="button" onclick="resetJobFilters()" class="font-bold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
-                            <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Filters
-                        </button>
-                    </div>
-                </div>
-                <div id="active-filter-chips-bar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px]"></div>
-            </div>
-        </section>
-
-        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex-grow w-full space-y-4">
-            <div id="dashboard-folder-container" class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 id="board-heading" class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-                            <i class="fa-solid fa-list text-blue-700"></i> Active Pipeline & Opportunities
-                        </h3>
-                        <p id="board-subheading" class="text-[11px] text-slate-500 mt-0.5 font-medium">Click a job card to preview full details</p>
-                    </div>
-                    <div id="folder-tab-bar" class="flex flex-wrap bg-slate-100 p-1 rounded-lg text-xs font-bold gap-1 border border-slate-200">
-                        <button onclick="switchJobFolder('Open')" id="folder-btn-Open" class="px-3 py-1.5 rounded-md bg-white text-emerald-700 transition flex items-center gap-1.5 border border-slate-200 cursor-pointer">
-                            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Open (<span id="count-folder-open">0</span>)
-                        </button>
-                        <button onclick="switchJobFolder('Paused')" id="folder-btn-Paused" class="px-3 py-1.5 rounded-md text-slate-600 transition flex items-center gap-1.5 hover:text-slate-900 cursor-pointer">
-                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Paused (<span id="count-folder-paused">0</span>)
-                        </button>
-                        <button onclick="switchJobFolder('Closed')" id="folder-btn-Closed" class="px-3 py-1.5 rounded-md text-slate-600 transition flex items-center gap-1.5 hover:text-slate-900 cursor-pointer">
-                            <span class="w-2 h-2 rounded-full bg-red-600"></span> Closed (<span id="count-folder-closed">0</span>)
-                        </button>
-                        <button onclick="switchJobFolder('All')" id="folder-btn-All" class="px-3 py-1.5 rounded-md text-slate-600 transition flex items-center gap-1.5 hover:text-slate-900 cursor-pointer">
-                            📁 All (<span id="count-folder-all">0</span>)
-                        </button>
                     </div>
                 </div>
                 <div id="unified-job-list" class="space-y-3"></div>
@@ -1202,44 +1459,42 @@
     <!-- Post / Edit Job View (Modern SaaS Publishing Studio) -->
     <div id="job-post-full-view" class="hidden flex-grow flex flex-col bg-slate-50 py-6 px-4 sm:px-6">
         <div class="max-w-5xl mx-auto w-full space-y-5">
-            <!-- Modern SaaS Studio Header & Stepper Card -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4" style="background: linear-gradient(120deg, #eff6ff 0%, #ffffff 65%, #f8fafc 100%);">
+            <!-- Clean SaaS Studio Header & Stepper Card -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 sm:px-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4 bg-white">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-800 bg-blue-100 border border-blue-200 px-2.5 py-0.5 rounded-full">
-                                <i class="fa-solid fa-sparkles text-[9px]"></i> Recruiter Publishing Studio
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">
+                                <i class="fa-solid fa-briefcase text-[10px]"></i> Recruiter Studio
                             </span>
-                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                                Live JobBoard &amp; ATS Sync
-                            </span>
+                            <span class="linkedin-open-status">Live ATS Sync</span>
                         </div>
-                        <h3 id="job-post-view-title" class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight pt-0.5">
-                            Launch a High-Impact Role in Minutes
+                        <h3 id="job-post-view-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight pt-0.5">
+                            Publish Position (Local or Global)
                         </h3>
-                        <p class="text-xs text-slate-600 font-medium">
-                            Craft a clear, transparent role with competitive pay and structured requirements to attract qualified applicants faster.
+                        <p class="text-xs text-slate-500 font-medium">
+                            Set role details, compensation, and location filters, then add structured requirements.
                         </p>
                     </div>
-                    <button type="button" onclick="closePostView()" class="nav-btn-secondary !bg-white shadow-sm">
-                        <i class="fa-solid fa-xmark text-slate-500"></i> Cancel &amp; Exit
+                    <button type="button" onclick="closePostView()" class="saas-action-btn">
+                        <i class="fa-solid fa-xmark text-slate-500"></i> Back to Pipeline
                     </button>
                 </div>
 
                 <!-- Stepper Bar -->
-                <div class="p-4 sm:px-6 bg-white grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div id="stepper-tab-1" class="border-2 border-blue-700 bg-blue-50 p-3 rounded-xl flex items-center gap-3 transition">
-                        <div class="w-8 h-8 rounded-lg bg-blue-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-sm">1</div>
+                <div class="p-3.5 sm:px-6 bg-slate-50 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="stepper-tab-1" class="border border-blue-700 bg-white p-3 rounded-lg flex items-center gap-3 transition">
+                        <div class="w-7 h-7 rounded-md bg-blue-700 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</div>
                         <div>
-                            <p class="text-xs font-extrabold text-slate-900">Role Setup, Pay &amp; Location</p>
-                            <p class="text-[11px] text-slate-600 font-medium">Define title, work mode, compensation &amp; market</p>
+                            <p class="text-xs font-bold text-slate-900">Role Setup, Pay &amp; Location</p>
+                            <p class="text-[11px] text-slate-500 font-medium">Title, work mode, compensation &amp; region</p>
                         </div>
                     </div>
-                    <div id="stepper-tab-2" class="border border-slate-200 bg-slate-50 p-3 rounded-xl flex items-center gap-3 transition">
-                        <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center flex-shrink-0">2</div>
+                    <div id="stepper-tab-2" class="border border-slate-200 bg-slate-50 p-3 rounded-lg flex items-center gap-3 transition">
+                        <div class="w-7 h-7 rounded-md bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center flex-shrink-0">2</div>
                         <div>
-                            <p class="text-xs font-bold text-slate-700">Role Story &amp; Requirements</p>
-                            <p class="text-[11px] text-slate-500 font-medium">Highlight responsibilities, skills &amp; candidate perks</p>
+                            <p class="text-xs font-semibold text-slate-700">Role Description &amp; Requirements</p>
+                            <p class="text-[11px] text-slate-500 font-medium">Responsibilities, skills &amp; qualifications</p>
                         </div>
                     </div>
                 </div>
@@ -1248,7 +1503,7 @@
             <p id="wizard-step-indicator" class="hidden">Step 1 of 2: Basic Info & Compensation</p>
 
             <!-- Main SaaS Form Canvas -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
                 <form id="job-form" onsubmit="handleJobFormSubmit(event)" class="space-y-6">
                     <input type="hidden" id="edit-job-id">
 
@@ -1256,31 +1511,29 @@
                     <div id="wizard-step-1" class="space-y-6">
                         <!-- Section 1: Role Identity -->
                         <div class="space-y-3.5">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                <div>
-                                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                        <span class="w-5 h-5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black inline-flex items-center justify-center">1</span>
-                                        Role Identity &amp; Work Setup
-                                    </h4>
-                                </div>
-                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Appears at the top of job cards</span>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold inline-flex items-center justify-center">1</span>
+                                    Role Identity &amp; Work Setup
+                                </h4>
+                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Displayed on job listings &amp; preview</span>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Job Title *</label>
-                                    <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 font-semibold text-slate-900 focus:bg-white focus:border-blue-700 outline-none transition" placeholder="e.g. Senior Frontend Engineer or QA Lead">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title <span class="text-red-600">*</span></label>
+                                    <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Senior Frontend Engineer or QA Lead">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Company / Hiring Organization *</label>
-                                    <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 font-semibold text-slate-900 focus:bg-white focus:border-blue-700 outline-none transition" placeholder="e.g. Acme Cloud Labs">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Hiring Organization <span class="text-red-600">*</span></label>
+                                    <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Acme Cloud Labs">
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Industry *</label>
-                                    <select id="job-category-input" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Industry <span class="text-red-600">*</span></label>
+                                    <select id="job-category-input" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
                                         <optgroup label="Information Technology (IT) & Engineering">
                                             <option value="IT & Software Services">IT & Software Services</option>
                                             <option value="Aerospace & Defense">Aerospace & Defense</option>
@@ -1306,7 +1559,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Employment Type *</label>
-                                    <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
                                         <option value="Full-time">Full-time</option>
                                         <option value="Contract">Contract</option>
                                         <option value="Part-time">Part-time</option>
@@ -1315,7 +1568,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Work Mode *</label>
-                                    <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
                                         <option value="Remote">Fully Remote</option>
                                         <option value="Hybrid">Hybrid</option>
                                         <option value="In-person">In-person (Onsite)</option>
@@ -1327,19 +1580,19 @@
                         <!-- Section 2: Transparent Compensation -->
                         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded-md bg-emerald-100 border border-emerald-200 text-emerald-700 text-[10px] font-black inline-flex items-center justify-center">
+                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold inline-flex items-center justify-center">
                                         <i class="fa-solid fa-dollar-sign"></i>
                                     </span>
-                                    Transparent Compensation Range
+                                    Compensation Range
                                 </h4>
-                                <span class="text-[11px] font-semibold text-emerald-700">Clear pay boosts applicant trust &amp; click-throughs</span>
+                                <span class="text-[11px] font-medium text-slate-500">Optional — displayed clearly to applicants</span>
                             </div>
 
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Currency</label>
-                                    <select id="job-currency" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Currency</label>
+                                    <select id="job-currency" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="USD">USD ($)</option>
                                         <option value="INR">INR (₹)</option>
                                         <option value="EUR">EUR (€)</option>
@@ -1351,8 +1604,8 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Pay Cycle</label>
-                                    <select id="job-pay-rate" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pay Cycle</label>
+                                    <select id="job-pay-rate" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="Yearly">Yearly (per annum)</option>
                                         <option value="Monthly">Monthly</option>
                                         <option value="Weekly">Weekly</option>
@@ -1360,12 +1613,12 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Minimum Pay</label>
-                                    <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 65000">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Minimum Pay</label>
+                                    <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 65000">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Maximum Pay</label>
-                                    <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 95000">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Maximum Pay</label>
+                                    <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 95000">
                                 </div>
                             </div>
                         </div>
@@ -1373,17 +1626,17 @@
                         <!-- Section 3: Location & Market Reach -->
                         <div class="space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black inline-flex items-center justify-center">3</span>
-                                    Location &amp; Talent Market
+                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold inline-flex items-center justify-center">3</span>
+                                    Location &amp; Market
                                 </h4>
-                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Powers location &amp; remote search filters</span>
+                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Used for country, city &amp; state filtering</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Country / Region *</label>
-                                    <select id="job-country-input" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-700 outline-none cursor-pointer">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Country / Region <span class="text-red-600">*</span></label>
+                                    <select id="job-country-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
                                         <option value="Worldwide Remote">✈️ Worldwide Remote</option>
                                         <optgroup label="North America">
                                             <option value="United States" selected>United States</option>
@@ -1413,15 +1666,15 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">State / Province</label>
-                                    <input type="text" id="job-state" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. TX or UP">
+                                    <input type="text" id="job-state" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. TX or UP">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">City</label>
-                                    <input type="text" id="job-city" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. Austin or Noida">
+                                    <input type="text" id="job-city" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. Austin or Noida">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Postal / ZIP</label>
-                                    <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 font-semibold text-slate-800 focus:bg-white focus:border-blue-700 outline-none" placeholder="e.g. 78701">
+                                    <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 78701">
                                 </div>
                             </div>
                         </div>
@@ -1459,13 +1712,13 @@
             </div>
 
             <!-- Sticky Action Footer -->
-            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white px-4 py-3.5 sm:px-5 rounded-2xl border border-slate-200 shadow-md">
-                <button type="button" onclick="closePostView()" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer transition">Cancel</button>
+            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white px-4 py-3 sm:px-5 rounded-xl border border-slate-200">
+                <button type="button" onclick="closePostView()" class="saas-action-btn !py-2 !px-4">Cancel</button>
                 <div class="flex gap-2.5 items-center">
-                    <button type="button" id="wizard-prev-btn" onclick="switchWizardStep(1)" style="display: none;" class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-1.5 transition">
+                    <button type="button" id="wizard-prev-btn" onclick="switchWizardStep(1)" style="display: none;" class="saas-action-btn !py-2 !px-4 items-center gap-1.5">
                         <i class="fa-solid fa-arrow-left"></i> Back to Role Setup
                     </button>
-                    <button type="button" id="wizard-next-btn" onclick="switchWizardStep(2)" class="px-5 py-2.5 bg-blue-700 text-white font-bold rounded-xl text-xs hover:bg-blue-800 cursor-pointer flex items-center gap-1.5 shadow-sm transition">
+                    <button type="button" id="wizard-next-btn" onclick="switchWizardStep(2)" class="btn-primary-action text-xs !py-2.5 !px-5 cursor-pointer flex items-center gap-1.5">
                         Continue to Description <i class="fa-solid fa-arrow-right"></i>
                     </button>
                     <button type="submit" form="job-form" id="wizard-submit-btn" style="display: none; background-color: #047857 !important; color: #ffffff !important;" class="px-5 py-2.5 font-bold rounded-xl text-xs hover:bg-emerald-800 cursor-pointer items-center gap-1.5 shadow-sm transition">
@@ -2092,7 +2345,7 @@
                 } else {
                     navContainer.innerHTML = `
                         <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
-                        <div class="text-xs font-semibold px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hidden sm:flex items-center gap-1">HQ: <span class="uppercase font-bold">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
+                        <div class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hidden sm:flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span><span>HQ:</span><span class="font-bold text-slate-900">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
                         <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
                     `;
                 }
@@ -2474,13 +2727,20 @@
             const heroSubtitle = document.getElementById('hero-subtitle');
             const folderTabBar = document.getElementById('folder-tab-bar');
 
+            const boardHeading = document.getElementById('board-heading');
+            const boardSubheading = document.getElementById('board-subheading');
+
             if (role === 'employer') {
                 heroTitle.innerHTML = `${escapeHtml(currentRecruiter ? currentRecruiter.company_name : 'Recruiter HQ')} • Dashboard`;
                 heroSubtitle.innerText = 'Manage your candidate pipelines and publish verified local, national, or global positions.';
+                if (boardHeading) boardHeading.innerHTML = `<i class="fa-solid fa-list text-blue-700"></i> Active Pipeline &amp; Opportunities`;
+                if (boardSubheading) boardSubheading.innerText = 'Review open requisitions, applicants, and role statuses';
                 folderTabBar.classList.remove('hidden');
             } else {
                 heroTitle.innerHTML = `Open Positions`;
                 heroSubtitle.innerText = 'Explore verified local, national, and global opportunities and apply in 1-click.';
+                if (boardHeading) boardHeading.innerHTML = `<i class="fa-solid fa-briefcase text-blue-700"></i> Available Roles`;
+                if (boardSubheading) boardSubheading.innerText = 'Select a role on the left to inspect full details and apply';
                 folderTabBar.classList.add('hidden');
             }
             fetchJobsFeed();
@@ -2574,26 +2834,30 @@
                 const isSelected = activeJob && String(job.id) === String(activeJob.id);
                 const meta = parseSalaryMeta(job);
                 const salaryText = meta.salary_min
-                    ? `${meta.symbol}${meta.salary_min}${meta.salary_max ? ' - ' + meta.symbol + meta.salary_max : ''} / ${meta.pay_rate}`
+                    ? (() => {
+                        const cleanMin = String(meta.salary_min).replace(/^[\$€£₹]+/, '');
+                        const cleanMax = String(meta.salary_max || '').replace(/^[\$€£₹]+/, '').replace(/^-+/, '').trim();
+                        return `${meta.symbol}${cleanMin}${cleanMax ? ' - ' + meta.symbol + cleanMax : ''} / ${meta.pay_rate}`;
+                    })()
                     : 'Competitive Pay';
                 const locText = formatJobLocation(job);
                 const safeIdJs = escapeJsSingleQuote(job.id);
                 const isOpenJob = String(job.status || 'Open').toLowerCase() === 'open';
 
                 return `
-                    <div onclick="selectJobPreview('${safeIdJs}')" class="p-4 rounded-xl border ${isSelected ? 'job-card-selected' : 'border-slate-200 bg-white hover:border-slate-300'} transition cursor-pointer space-y-1.5">
-                        <div class="flex items-start justify-between gap-2.5">
-                            <h4 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug tracking-tight">${escapeHtml(job.title || '')}</h4>
-                            <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap flex-shrink-0">${escapeHtml(getTimeAgo(job.created_at))}</span>
+                    <div onclick="selectJobPreview('${safeIdJs}')" class="saas-job-row-card p-4 ${isSelected ? 'job-card-selected' : ''} cursor-pointer space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug tracking-tight">${escapeHtml(job.title || '')}</h4>
+                            <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap flex-shrink-0">${escapeHtml(getTimeAgo(job.created_at))}</span>
                         </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <p class="text-xs font-bold text-slate-700">${escapeHtml(job.company || '')}</p>
+                        <div class="flex items-center gap-2 flex-wrap text-xs">
+                            <span class="font-semibold text-slate-800">${escapeHtml(job.company || '')}</span>
                             ${isOpenJob ? `<span class="linkedin-open-status">Open</span>` : ''}
                         </div>
-                        <p class="text-xs text-slate-500">${escapeHtml(locText)} • ${escapeHtml(job.work_mode || 'Remote')}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(locText)} <span class="text-slate-300">|</span> ${escapeHtml(job.work_mode || 'Remote')}</p>
                         <div class="pt-1 flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-emerald-700">${escapeHtml(salaryText)}</span>
-                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">${escapeHtml(meta.employment_type)}</span>
+                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(meta.employment_type)}</span>
                         </div>
                     </div>
                 `;
@@ -2611,32 +2875,32 @@
                 const safeTitleJs = escapeJsSingleQuote(activeJob.title || '');
 
                 paneHtml = `
-                    <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4 lg:sticky lg:top-20">
-                        <div class="border-b border-slate-100 pb-4 space-y-2">
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
+                        <div class="border-b border-slate-100 pb-4 space-y-2.5">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <span class="linkedin-open-status">Open</span>
-                                <button onclick="openJobDetail('${safeIdJs}')" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">
-                                    Full Page <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                <button onclick="openJobDetail('${safeIdJs}')" class="text-xs font-semibold text-blue-700 hover:underline cursor-pointer inline-flex items-center gap-1">
+                                    Open Full View <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                                 </button>
                             </div>
-                            <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">${escapeHtml(activeJob.title || '')}</h3>
-                            <p class="text-xs font-bold text-slate-700">${escapeHtml(activeJob.company || '')} • <span class="text-slate-500 font-medium">${escapeHtml(locText)}</span></p>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug tracking-tight">${escapeHtml(activeJob.title || '')}</h3>
+                            <p class="text-xs font-semibold text-slate-700">${escapeHtml(activeJob.company || '')} <span class="text-slate-300 mx-1">|</span> <span class="text-slate-500 font-medium">${escapeHtml(locText)}</span></p>
                             <div class="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-700">
-                                <span class="bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">${escapeHtml(salaryText)}</span>
+                                <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-md">${escapeHtml(salaryText)}</span>
                                 <span class="bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">${escapeHtml(meta.employment_type)}</span>
                                 <span class="bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">${escapeHtml(activeJob.work_mode || 'Remote')}</span>
                             </div>
-                            <div class="pt-2 flex items-center gap-2">
+                            <div class="pt-2.5 flex items-center gap-2.5">
                                 <button onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs !py-2.5 !px-5 cursor-pointer">
                                     <i class="fa-solid fa-paper-plane"></i> Apply Now
                                 </button>
-                                <button onclick="openJobDetail('${safeIdJs}')" class="nav-btn-secondary">
-                                    View Details
+                                <button onclick="openJobDetail('${safeIdJs}')" class="saas-action-btn !py-2.5 !px-4">
+                                    Full Details
                                 </button>
                             </div>
                         </div>
-                        <div class="space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
-                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Job Overview & Requirements</h4>
+                        <div class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
+                            <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Job Overview &amp; Requirements</h4>
                             <div class="text-xs sm:text-sm jd-content">${cleanDesc}</div>
                         </div>
                     </div>
@@ -2693,9 +2957,12 @@
             const totalCount = allJobsData.length;
 
             document.getElementById('count-folder-open').innerText = openCount;
+            const openMenuCountEl = document.getElementById('count-folder-open-menu');
+            if (openMenuCountEl) openMenuCountEl.innerText = openCount;
             document.getElementById('count-folder-paused').innerText = pausedCount;
             document.getElementById('count-folder-closed').innerText = closedCount;
             document.getElementById('count-folder-all').innerText = totalCount;
+            syncStatusSplitButtonUI(currentFolder, { Open: openCount, Paused: pausedCount, Closed: closedCount, All: totalCount });
 
             const kpiActive = document.getElementById('kpi-active-count');
             const kpiApplicants = document.getElementById('kpi-applicants-count');
@@ -2756,7 +3023,9 @@
                 const meta = parseSalaryMeta(job);
                 let salaryText = '';
                 if (meta.salary_min) {
-                    salaryText = `• ${meta.symbol}${meta.salary_min}${meta.salary_max ? ' - ' + meta.symbol + meta.salary_max : ''} / ${meta.pay_rate}`;
+                    const cleanMin = String(meta.salary_min).replace(/^[\$€£₹]+/, '');
+                    const cleanMax = String(meta.salary_max || '').replace(/^[\$€£₹]+/, '').replace(/^-+/, '').trim();
+                    salaryText = `• ${meta.symbol}${cleanMin}${cleanMax ? ' - ' + meta.symbol + cleanMax : ''} / ${meta.pay_rate}`;
                 }
 
                 const locText = formatJobLocation(job);
@@ -2781,7 +3050,7 @@
 
                 const actionButtonHtml = `
                     <div class="flex items-center gap-2 flex-wrap justify-start sm:justify-end">
-                        <button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1">
+                        <button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="saas-action-btn">
                             <i class="fa-solid fa-users text-[11px] text-blue-700"></i> Applicants (${seenAppsCount})
                         </button>
                         ${unreadApplicants > 0 ? `
@@ -2791,7 +3060,7 @@
                         ` : ''}
                         
                         <div class="relative inline-block text-left">
-                            <button type="button" onclick="toggleActionDropdown('${safeIdJs}')" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer">
+                            <button type="button" onclick="toggleActionDropdown('${safeIdJs}')" class="saas-action-btn !px-2.5">
                                 <i class="fa-solid fa-ellipsis-vertical"></i> Actions
                             </button>
                             <div id="action-dropdown-${escapeHtml(String(job.id))}" class="hidden origin-top-right absolute right-0 mt-1 w-36 rounded-lg border border-slate-200 bg-white z-30 divide-y divide-slate-100">
@@ -2808,22 +3077,25 @@
                 `;
 
                 return `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3.5">
-                        <div class="space-y-1.5 flex-grow">
+                    <div class="saas-job-row-card px-4 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div class="space-y-1 flex-grow min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight cursor-pointer hover:text-blue-700 transition mr-1" onclick="openJobDetail('${safeIdJs}')">${safeTitleHtml}</h4>
-                                <div class="inline-flex items-center gap-2.5 flex-wrap">
-                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">${safeEmpTypeHtml}</span>
-                                    ${statusBadgeHtml}
-                                </div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-[15px] tracking-tight cursor-pointer transition" onclick="openJobDetail('${safeIdJs}')">${safeTitleHtml}</h4>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${safeEmpTypeHtml}</span>
+                                ${statusBadgeHtml}
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap text-xs">
-                                <span class="font-bold text-slate-700">${safeCompanyHtml}</span>
-                                <span class="text-slate-300">•</span>
-                                <span class="text-slate-500 font-medium">${safeLocHtml} • ${safeWorkModeHtml} ${safeSalaryHtml} • ${escapeHtml(timeAgoText)}</span>
+                            <div class="flex items-center gap-2 flex-wrap text-xs text-slate-500">
+                                <span class="font-semibold text-slate-800">${safeCompanyHtml}</span>
+                                <span class="text-slate-300">|</span>
+                                <span>${safeLocHtml}</span>
+                                <span class="text-slate-300">|</span>
+                                <span>${safeWorkModeHtml}</span>
+                                ${safeSalaryHtml ? `<span class="text-slate-300">|</span><span class="font-semibold text-slate-700">${escapeHtml(safeSalaryHtml.replace(/^•\s*/, ''))}</span>` : ''}
+                                <span class="text-slate-300">|</span>
+                                <span class="text-slate-400">${escapeHtml(timeAgoText)}</span>
                             </div>
                         </div>
-                        <div class="w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">${actionButtonHtml}</div>
+                        <div class="w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">${actionButtonHtml}</div>
                     </div>
                 `;
             }).join('');
@@ -2843,6 +3115,9 @@
             if (!e.target.closest('[id^="action-dropdown-"]') && !e.target.closest('button[onclick^="toggleActionDropdown"]')) {
                 document.querySelectorAll('[id^="action-dropdown-"]').forEach(el => el.classList.add('hidden'));
             }
+            if (!e.target.closest('#status-split-container')) {
+                closeStatusSplitMenu();
+            }
         });
 
         function changePage(newPage) {
@@ -2851,19 +3126,71 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function closeStatusSplitMenu() {
+            const menu = document.getElementById('status-split-menu');
+            const arrowBtn = document.getElementById('status-split-arrow-btn');
+            if (menu) menu.classList.remove('open');
+            if (arrowBtn) arrowBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleStatusSplitMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('status-split-menu');
+            const arrowBtn = document.getElementById('status-split-arrow-btn');
+            if (!menu) return;
+            const willOpen = !menu.classList.contains('open');
+            menu.classList.toggle('open', willOpen);
+            if (arrowBtn) arrowBtn.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function selectStatusFromSplit(folder) {
+            closeStatusSplitMenu();
+            switchJobFolder(folder);
+        }
+
+        function syncStatusSplitButtonUI(folder, counts = null) {
+            const openCount = counts ? counts.Open : (document.getElementById('count-folder-open')?.innerText || '0');
+            const pausedCount = counts ? counts.Paused : (document.getElementById('count-folder-paused')?.innerText || '0');
+            const closedCount = counts ? counts.Closed : (document.getElementById('count-folder-closed')?.innerText || '0');
+            const allCount = counts ? counts.All : (document.getElementById('count-folder-all')?.innerText || '0');
+
+            const countMap = { Open: openCount, Paused: pausedCount, Closed: closedCount, All: allCount };
+            const colorMap = {
+                Open: { text: '#047857', dot: '#059669' },
+                Paused: { text: '#b45309', dot: '#f59e0b' },
+                Closed: { text: '#b91c1c', dot: '#dc2626' },
+                All: { text: '#1d4ed8', dot: '#1d4ed8' }
+            };
+
+            const tabBar = document.getElementById('folder-tab-bar');
+            const sortRow = tabBar ? tabBar.parentElement : null;
+            if (sortRow) {
+                const isHidden = tabBar.classList.contains('hidden');
+                sortRow.style.justifyContent = isHidden ? 'flex-end' : 'space-between';
+            }
+            const mainBtn = document.getElementById('folder-btn-Open');
+            if (mainBtn) {
+                const styleCfg = colorMap[folder] || colorMap.Open;
+                const val = countMap[folder] ?? openCount;
+                const prefix = folder === 'All' ? '📁 ' : `<span class="w-2 h-2 rounded-full" style="background-color: ${styleCfg.dot};"></span> `;
+                mainBtn.style.color = styleCfg.text;
+                mainBtn.innerHTML = `${prefix}${escapeHtml(folder)} (<span id="count-folder-open">${escapeHtml(String(val))}</span>)`;
+            }
+
+            ['Open', 'Paused', 'Closed', 'All'].forEach(f => {
+                const optId = f === 'Open' ? 'folder-btn-Open-opt' : `folder-btn-${f}`;
+                const optEl = document.getElementById(optId);
+                if (optEl) {
+                    optEl.classList.toggle('is-active', f === folder);
+                }
+            });
+        }
+
         function switchJobFolder(folder) {
             currentFolder = folder;
             currentPage = 1;
-            ['Open', 'Paused', 'Closed', 'All'].forEach(f => {
-                const btn = document.getElementById(`folder-btn-${f}`);
-                if (btn) {
-                    if (f === folder) {
-                        btn.className = "px-3 py-1.5 rounded-md bg-white text-emerald-700 transition flex items-center gap-1.5 border border-slate-200 cursor-pointer";
-                    } else {
-                        btn.className = "px-3 py-1.5 rounded-md text-slate-600 transition flex items-center gap-1.5 hover:text-slate-900 cursor-pointer";
-                    }
-                }
-            });
+            closeStatusSplitMenu();
+            syncStatusSplitButtonUI(folder);
             renderJobsUI();
         }
 
@@ -2879,11 +3206,24 @@
 
         function renderActiveFilterChips() {
             const bar = document.getElementById('active-filter-chips-bar');
-            if (!bar) return;
             const country = document.getElementById('search-country')?.value || '';
             const title = (document.getElementById('search-title')?.value || '').trim();
             const loc = (document.getElementById('search-location')?.value || '').trim();
             const industry = document.getElementById('search-industry')?.value || '';
+
+            const clearTitleBtn = document.getElementById('clear-search-title-btn');
+            const clearLocBtn = document.getElementById('clear-search-location-btn');
+            if (clearTitleBtn) clearTitleBtn.classList.toggle('hidden', !title);
+            if (clearLocBtn) clearLocBtn.classList.toggle('hidden', !loc);
+
+            document.querySelectorAll('#dashboard-quick-filters-group .saas-quick-chip').forEach(chip => {
+                const qfType = chip.getAttribute('data-qf-type');
+                const qfInd = chip.getAttribute('data-qf-industry');
+                const isActive = (qfType === 'remote' && title.toLowerCase() === 'remote') || (qfInd && industry === qfInd);
+                chip.classList.toggle('active-chip', Boolean(isActive));
+            });
+
+            if (!bar) return;
 
             const chips = [];
             if (country) chips.push({ label: `Country: ${country}`, clear: "document.getElementById('search-country').value=''; filterJobs();" });
@@ -2900,12 +3240,21 @@
 
             bar.classList.remove('hidden');
             bar.classList.add('flex');
-            bar.innerHTML = `<span class="font-bold text-slate-400 mr-1">Active:</span>` + chips.map(c => `
-                <button type="button" onclick="${c.clear}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-bold hover:bg-blue-100 cursor-pointer">
+            const chipsHtml = chips.map(c => `
+                <button type="button" onclick="${c.clear}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-bold hover:bg-blue-100 cursor-pointer transition">
                     <span>${escapeHtml(c.label)}</span>
                     <i class="fa-solid fa-xmark text-[10px]"></i>
                 </button>
             `).join('');
+            bar.innerHTML = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-slate-500 mr-1">Active filters:</span>
+                    ${chipsHtml}
+                </div>
+                <button type="button" onclick="resetJobFilters()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-bold text-blue-700 hover:bg-blue-50 hover:border-blue-200 cursor-pointer inline-flex items-center gap-1 transition">
+                    <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
+                </button>
+            `;
         }
 
         function updateEditorStats() {
