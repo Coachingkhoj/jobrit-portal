@@ -43,16 +43,28 @@ export default async function handler(req, res) {
 
         const jobs = await response.json();
         const baseUrl = 'https://jobrit-portal.vercel.app';
+        const today = new Date().toISOString().split('T')[0];
+
+        const staticPages = [
+            { path: '/', changefreq: 'daily', priority: '1.0', lastmod: today },
+            { path: '/about', changefreq: 'monthly', priority: '0.6', lastmod: today },
+            { path: '/contact', changefreq: 'monthly', priority: '0.5', lastmod: today },
+            { path: '/privacy-policy', changefreq: 'monthly', priority: '0.4', lastmod: today },
+            { path: '/terms', changefreq: 'monthly', priority: '0.4', lastmod: today }
+        ];
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
         xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
-        // Homepage entry
-        xml += `  <url>\n`;
-        xml += `    <loc>${escapeXml(`${baseUrl}/`)}</loc>\n`;
-        xml += `    <changefreq>daily</changefreq>\n`;
-        xml += `    <priority>1.0</priority>\n`;
-        xml += `  </url>\n`;
+        // Static & trust pages
+        for (const page of staticPages) {
+            xml += `  <url>\n`;
+            xml += `    <loc>${escapeXml(`${baseUrl}${page.path}`)}</loc>\n`;
+            xml += `    <lastmod>${escapeXml(page.lastmod)}</lastmod>\n`;
+            xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
+            xml += `    <priority>${page.priority}</priority>\n`;
+            xml += `  </url>\n`;
+        }
 
         // Sirf Open jobs ke /job/<slug> URLs add karein
         if (Array.isArray(jobs) && jobs.length > 0) {
