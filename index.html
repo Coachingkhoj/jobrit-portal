@@ -1476,185 +1476,177 @@
         </div>
     </div>
 
-    <!-- Dedicated Recruiter Sign Up & Sign In View (v16 - Compact Above-the-Fold + Clear Hints + Balanced Pipeline Card) -->
+    <!-- Dedicated Recruiter Sign Up & Sign In View (Clean Modern SaaS Polish) -->
     <div id="recruiter-auth-view" class="hidden flex-grow flex flex-col bg-slate-50">
         <!-- Royal Blue Hero Header Matching Jobrit Pro Landing Page -->
-        <div class="w-full text-white" style="background: linear-gradient(135deg, #003a9b 0%, #0a4ec2 60%, #1d4ed8 100%);">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 sm:pt-6 sm:pb-11 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-1">
-                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-blue-200">
-                        JOBRIT PRO • RECRUITER WORKSPACE
-                    </p>
-                    <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">
-                        Hire top talent <span class="italic text-yellow-300">faster</span> with Jobrit Pro
+        <div class="w-full text-white" style="background: linear-gradient(132deg, #072359 0%, #0b3991 54%, #164ec9 100%);">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8 sm:pb-20 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <span class="saas-hero-pill">
+                        <i class="fa-solid fa-bolt text-yellow-300 text-[10px]"></i> JOBRIT PRO • RECRUITER WORKSPACE
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                        Hire top talent <span class="text-yellow-300">faster</span> with Jobrit Pro
                     </h2>
-                    <p class="text-xs text-blue-100 max-w-xl">
-                        Publish unlimited requisitions, track candidate resumes in one pipeline, and manage local or global hiring effortlessly.
+                    <p class="text-xs sm:text-sm text-blue-100 max-w-2xl leading-relaxed">
+                        Publish unlimited requisitions, track candidate resumes in one pipeline, and manage local, national, and global hiring effortlessly.
                     </p>
                 </div>
-                <button type="button" onclick="closeRecruiterAuthModal()" class="btn-hero-white !py-2 !px-3.5 text-xs cursor-pointer">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Portal
+                <button type="button" onclick="closeRecruiterAuthModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-white transition cursor-pointer" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24);">
+                    <i class="fa-solid fa-arrow-left text-[11px]"></i> Back to Portal
                 </button>
             </div>
         </div>
 
         <!-- Overlapping Split Card -->
-        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-6 pb-7 relative z-20 flex-grow">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-                <!-- Left Column: Sign Up / Sign In Form -->
-                <div class="lg:col-span-6 p-5 sm:p-6 flex items-center justify-center bg-white">
-                    <div class="w-full max-w-sm space-y-3">
-                        <div class="space-y-0.5">
-                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
-                                Employer &amp; Agency Access
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-6 pb-10 relative z-20 flex-grow">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left Column: Clean Sign Up / Sign In Form -->
+                <div class="lg:col-span-6 p-6 sm:p-8 flex items-center justify-center bg-white">
+                    <div class="w-full max-w-sm space-y-4">
+                        <div class="space-y-1">
+                            <span class="saas-pill-badge">
+                                EMPLOYER &amp; AGENCY ACCESS
                             </span>
-                            <h3 id="auth-modal-title" class="text-xl font-black text-slate-900 tracking-tight pt-0.5">Sign Up</h3>
-                            <p id="auth-modal-subtitle" class="text-[11px] text-slate-500 font-medium">Create your account to post jobs &amp; manage candidates</p>
+                            <h3 id="auth-modal-title" class="text-2xl font-black text-slate-900 tracking-tight pt-1">Sign Up</h3>
+                            <p id="auth-modal-subtitle" class="text-xs text-slate-500 font-medium">Create your account to post jobs &amp; manage candidates</p>
                         </div>
 
-                        <!-- Mode Switcher Tabs -->
-                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                            <button type="button" id="auth-tab-signup" onclick="setRecruiterAuthMode('signup')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5">
+                        <!-- Single Clean Mode Switcher Tabs -->
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button type="button" id="auth-tab-signup" onclick="setRecruiterAuthMode('signup')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-active flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-user-plus text-xs"></i> Sign Up
                             </button>
-                            <button type="button" id="auth-tab-signin" onclick="setRecruiterAuthMode('signin')" class="py-1.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5">
+                            <button type="button" id="auth-tab-signin" onclick="setRecruiterAuthMode('signin')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer auth-mode-btn-inactive flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-right-to-bracket text-xs"></i> Sign In
                             </button>
                         </div>
 
                         <!-- Sign Up Form -->
-                        <form id="recruiter-signup-form" onsubmit="handleRecruiterSignUp(event)" class="space-y-2.5" autocomplete="off">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <form id="recruiter-signup-form" onsubmit="handleRecruiterSignUp(event)" class="space-y-3" autocomplete="off">
+                            <div class="grid grid-cols-1 gap-3">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Full Name *</label>
-                                    <input type="text" id="signup-name" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Full name">
+                                    <input type="text" id="signup-name" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Full name">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Company / Agency *</label>
-                                    <input type="text" id="signup-company" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Company name">
+                                    <input type="text" id="signup-company" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Company name">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Email *</label>
-                                <input type="email" id="signup-email" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="name@company.com">
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="block text-[11px] font-bold text-slate-700">Password *</label>
-                                    <span class="text-[10px] font-semibold text-slate-400">Min 4 characters</span>
-                                </div>
-                                <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Create password (min 4 chars)">
-                            </div>
-                            <div class="pt-0.5">
-                                <button type="submit" id="recruiter-signup-submit-btn" class="w-full btn-hero-gold text-xs !py-2 cursor-pointer">
-                                    Create Recruiter Account <i class="fa-solid fa-arrow-right text-xs"></i>
-                                </button>
-                            </div>
-                            <p class="text-center text-xs text-slate-600">
-                                Already have account?
-                                <button type="button" onclick="setRecruiterAuthMode('signin')" class="text-blue-800 font-bold hover:underline cursor-pointer">Login</button>
-                            </p>
-                        </form>
-
-                        <!-- Sign In Form -->
-                        <form id="recruiter-signin-form" onsubmit="handleRecruiterSignIn(event)" class="space-y-2.5 hidden">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Email *</label>
-                                <input type="email" id="signin-email" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="name@company.com">
+                                <input type="email" id="signup-email" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="name@company.com">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
-                                <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800" placeholder="Enter password">
+                                <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Create password">
+                                <p class="text-[10px] font-medium text-slate-400 mt-1">Minimum 4 characters required.</p>
                             </div>
-                            <div class="pt-0.5">
-                                <button type="submit" class="w-full btn-hero-gold text-xs !py-2 cursor-pointer">
+                            <div class="pt-1">
+                                <button type="submit" id="recruiter-signup-submit-btn" class="w-full btn-hero-gold text-xs !py-2.5 cursor-pointer">
+                                    Create Recruiter Account <i class="fa-solid fa-arrow-right text-xs"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Sign In Form -->
+                        <form id="recruiter-signin-form" onsubmit="handleRecruiterSignIn(event)" class="space-y-3 hidden">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Work Email *</label>
+                                <input type="email" id="signin-email" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="name@company.com">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
+                                <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Enter password">
+                            </div>
+                            <div class="pt-1">
+                                <button type="submit" class="w-full btn-hero-gold text-xs !py-2.5 cursor-pointer">
                                     Sign In to Dashboard <i class="fa-solid fa-arrow-right text-xs"></i>
                                 </button>
                             </div>
-                            <p class="text-center text-xs text-slate-600">
-                                New recruiter?
-                                <button type="button" onclick="setRecruiterAuthMode('signup')" class="text-blue-800 font-bold hover:underline cursor-pointer">Create Account</button>
-                            </p>
                         </form>
 
-                        <p class="text-center text-[10px] text-slate-400 leading-snug">
+                        <p class="text-center text-[10px] text-slate-400 leading-relaxed pt-1">
                             By creating an account on Jobrit Pro, you agree to publish accurate roles and manage candidate applications responsibly.
                         </p>
                     </div>
                 </div>
 
-                <!-- Right Column: Balanced Recruitment Pipeline Preview Card -->
-                <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-3.5 border-t lg:border-t-0 lg:border-l border-slate-200" style="background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 60%, #ecfdf5 100%);">
-                    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+                <!-- Right Column: Spacious Recruitment Pipeline Preview Card -->
+                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-50">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
                         <!-- Mini Header -->
-                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Active Hiring Pipeline
                             </span>
                             <span class="linkedin-open-status">Live ATS</span>
                         </div>
 
                         <!-- Hiring Stage Row -->
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="rounded-lg bg-blue-50 border border-blue-200 p-2">
-                                <p class="text-[10px] font-bold text-blue-800 uppercase">1. Publish</p>
-                                <p class="text-xs font-extrabold text-slate-900 mt-0.5">Open Roles</p>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="rounded-xl bg-blue-50 border border-blue-200 p-3">
+                                <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">1. Publish</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Open Roles</p>
                             </div>
-                            <div class="rounded-lg bg-slate-50 border border-slate-200 p-2">
-                                <p class="text-[10px] font-bold text-slate-600 uppercase">2. Review</p>
-                                <p class="text-xs font-extrabold text-slate-900 mt-0.5">Resumes</p>
+                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                                <p class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">2. Review</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Resumes</p>
                             </div>
-                            <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-2">
-                                <p class="text-[10px] font-bold text-emerald-800 uppercase">3. Hire</p>
-                                <p class="text-xs font-extrabold text-slate-900 mt-0.5">Shortlist</p>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                                <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">3. Hire</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Shortlist</p>
                             </div>
                         </div>
 
                         <!-- Key Recruiter Highlights -->
-                        <ul class="space-y-1.5 text-[11px] font-medium text-slate-700 pt-0.5">
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs"></i>
+                        <ul class="space-y-2 text-xs font-medium text-slate-700 pt-1">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs mt-0.5"></i>
                                 <span>Pause, resume, or close roles anytime with instant status folders</span>
                             </li>
-                            <li class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs"></i>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-700 text-xs mt-0.5"></i>
                                 <span>Track seen vs. new applicants and open resumes in one click</span>
                             </li>
                         </ul>
 
                         <!-- Recruiter Quote -->
-                        <p class="text-xs font-medium leading-relaxed text-slate-700 pt-1 border-t border-slate-100">
-                            “Thanks to Jobrit Pro, our hiring team publishes open roles faster, reviews candidate resumes cleanly, and closes positions without clutter.”
-                        </p>
+                        <div class="pt-3 border-t border-slate-100 space-y-3">
+                            <p class="text-xs font-medium leading-relaxed text-slate-600">
+                                “Thanks to Jobrit Pro, our hiring team publishes open roles faster, reviews candidate resumes cleanly, and closes positions without clutter.”
+                            </p>
 
-                        <!-- Author Footer -->
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-blue-900 text-white text-[11px] font-black flex items-center justify-center flex-shrink-0">
-                                    RV
-                                </span>
-                                <div>
-                                    <p class="text-xs font-extrabold text-slate-900">Rohan Verma</p>
-                                    <p class="text-[10px] font-semibold text-blue-800">Talent Acquisition Lead</p>
+                            <!-- Author Footer -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-full bg-blue-900 text-white text-[11px] font-black flex items-center justify-center flex-shrink-0">
+                                        RV
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-slate-900">Rohan Verma</p>
+                                        <p class="text-[11px] font-medium text-slate-500">Talent Acquisition Lead</p>
+                                    </div>
                                 </div>
+                                <span class="text-[11px] font-bold text-blue-800 bg-blue-50 px-2.5 py-1 rounded-full">Agency &amp; In-House</span>
                             </div>
-                            <span class="text-[11px] font-bold text-blue-800">Agency &amp; In-House</span>
                         </div>
                     </div>
 
                     <!-- Recruitment Value Strip -->
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
                             <p class="text-sm font-black text-blue-800">0 ₹</p>
-                            <p class="text-[10px] font-bold text-slate-500 mt-0.5">Job Posting Fee</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Job Posting Fee</p>
                         </div>
-                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
                             <p class="text-sm font-black text-emerald-700">Real-Time</p>
-                            <p class="text-[10px] font-bold text-slate-500 mt-0.5">Applicant Inbox</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Applicant Inbox</p>
                         </div>
-                        <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-center">
-                            <p class="text-sm font-black text-slate-900">Global</p>
-                            <p class="text-[10px] font-bold text-slate-500 mt-0.5">Local &amp; Remote</p>
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 text-center">
+                            <p class="text-sm font-black text-slate-900">Worldwide</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Local &amp; National</p>
                         </div>
                     </div>
                 </div>
