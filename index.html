@@ -202,11 +202,13 @@
         .w-full { width: 100%; }
         .w-2 { width: 0.5rem; }
         .w-5 { width: 1.25rem; }
+        .w-6 { width: 1.5rem; }
         .w-7 { width: 1.75rem; }
         .w-8 { width: 2rem; }
         .w-36 { width: 9rem; }
         .h-2 { height: 0.5rem; }
         .h-5 { height: 1.25rem; }
+        .h-6 { height: 1.5rem; }
         .h-7 { height: 1.75rem; }
         .h-8 { height: 2rem; }
         .h-44 { height: 11rem; }
@@ -220,6 +222,7 @@
         .max-w-xl { max-width: 36rem; }
         .max-w-2xl { max-width: 42rem; }
         .max-w-3xl { max-width: 48rem; }
+        .max-w-4xl { max-width: 56rem; }
         .max-w-5xl { max-width: 64rem; }
         .max-w-6xl { max-width: 72rem; }
         .max-w-\[260px\] { max-width: 260px; }
@@ -1457,9 +1460,9 @@
 
     <!-- Post / Edit Job View (Modern SaaS Publishing Studio) -->
     <div id="job-post-full-view" class="hidden flex-grow flex flex-col bg-slate-50 py-6 px-4 sm:px-6">
-        <div class="max-w-5xl mx-auto w-full space-y-5">
+        <div class="max-w-4xl mx-auto w-full space-y-5">
             <!-- Clean SaaS Studio Header & Stepper Card -->
-            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                 <div class="px-5 py-4 sm:px-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4 bg-white">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -1472,7 +1475,7 @@
                             Publish Position (Local or Global)
                         </h3>
                         <p class="text-xs text-slate-500 font-medium">
-                            Set role details, compensation, and location filters, then add structured requirements.
+                            Complete the 3 clean sections below, then add your role description.
                         </p>
                     </div>
                     <button type="button" onclick="closePostView()" class="saas-action-btn">
@@ -1482,15 +1485,15 @@
 
                 <!-- Stepper Bar -->
                 <div class="p-3.5 sm:px-6 bg-slate-50 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div id="stepper-tab-1" class="border border-blue-700 bg-white p-3 rounded-lg flex items-center gap-3 transition">
-                        <div class="w-7 h-7 rounded-md bg-blue-700 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">1</div>
+                    <div id="stepper-tab-1" class="border-2 border-blue-700 bg-blue-50 p-3 rounded-xl flex items-center gap-3 transition">
+                        <div class="w-7 h-7 rounded-lg bg-blue-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0">1</div>
                         <div>
                             <p class="text-xs font-bold text-slate-900">Role Setup, Pay &amp; Location</p>
                             <p class="text-[11px] text-slate-500 font-medium">Title, work mode, compensation &amp; region</p>
                         </div>
                     </div>
-                    <div id="stepper-tab-2" class="border border-slate-200 bg-slate-50 p-3 rounded-lg flex items-center gap-3 transition">
-                        <div class="w-7 h-7 rounded-md bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center flex-shrink-0">2</div>
+                    <div id="stepper-tab-2" class="border border-slate-200 bg-white p-3 rounded-xl flex items-center gap-3 transition">
+                        <div class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 font-black text-xs flex items-center justify-center flex-shrink-0">2</div>
                         <div>
                             <p class="text-xs font-semibold text-slate-700">Role Description &amp; Requirements</p>
                             <p class="text-[11px] text-slate-500 font-medium">Responsibilities, skills &amp; qualifications</p>
@@ -1502,216 +1505,244 @@
             <p id="wizard-step-indicator" class="hidden">Step 1 of 2: Basic Info & Compensation</p>
 
             <!-- Main SaaS Form Canvas -->
-            <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-                <form id="job-form" onsubmit="handleJobFormSubmit(event)" class="space-y-6">
-                    <input type="hidden" id="edit-job-id">
+            <form id="job-form" onsubmit="handleJobFormSubmit(event)" class="space-y-5">
+                <input type="hidden" id="edit-job-id">
 
-                    <!-- Step 1 -->
-                    <div id="wizard-step-1" class="space-y-6">
-                        <!-- Section 1: Role Identity -->
-                        <div class="space-y-3.5">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold inline-flex items-center justify-center">1</span>
-                                    Role Identity &amp; Work Setup
-                                </h4>
-                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Displayed on job listings &amp; preview</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Step 1: 3 Clean Structured Cards (No Clutter / No Mixed Grid Counts) -->
+                <div id="wizard-step-1" class="space-y-5">
+                    
+                    <!-- Card 1: Role Identity & Work Setup -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-blue-700 text-white text-xs font-extrabold inline-flex items-center justify-center flex-shrink-0 leading-none">1</span>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title <span class="text-red-600">*</span></label>
-                                    <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Senior Frontend Engineer or QA Lead">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Hiring Organization <span class="text-red-600">*</span></label>
-                                    <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Acme Cloud Labs">
+                                    <h4 class="text-sm font-bold text-slate-900">Role Identity &amp; Work Setup</h4>
+                                    <p class="text-[11px] text-slate-500">Core job details shown on job cards and search results</p>
                                 </div>
                             </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Industry <span class="text-red-600">*</span></label>
-                                    <select id="job-category-input" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
-                                        <optgroup label="Information Technology (IT) & Engineering">
-                                            <option value="IT & Software Services">IT & Software Services</option>
-                                            <option value="Aerospace & Defense">Aerospace & Defense</option>
-                                            <option value="Manufacturing & Industrial">Manufacturing & Industrial</option>
-                                        </optgroup>
-                                        <optgroup label="Healthcare & Sciences">
-                                            <option value="Healthcare & Medical">Healthcare & Medical</option>
-                                            <option value="Pharmaceuticals & Biotech">Pharmaceuticals & Biotech</option>
-                                        </optgroup>
-                                        <optgroup label="Business, Sales & Support">
-                                            <option value="Sales & Business Development">Sales & Business Development</option>
-                                            <option value="Customer Support & Operations">Customer Support & Operations</option>
-                                            <option value="Human Resources & Staffing">Human Resources & Staffing</option>
-                                        </optgroup>
-                                        <optgroup label="Supply Chain & Services">
-                                            <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
-                                            <option value="Finance & Banking">Finance & Banking</option>
-                                            <option value="Construction & Real Estate">Construction & Real Estate</option>
-                                            <option value="Education & EdTech">Education & EdTech</option>
-                                        </optgroup>
-                                        <option value="Other / General">🌍 Other / General</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Employment Type *</label>
-                                    <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
-                                        <option value="Full-time">Full-time</option>
-                                        <option value="Contract">Contract</option>
-                                        <option value="Part-time">Part-time</option>
-                                        <option value="Internship">Internship</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Work Mode *</label>
-                                    <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
-                                        <option value="Remote">Fully Remote</option>
-                                        <option value="Hybrid">Hybrid</option>
-                                        <option value="In-person">In-person (Onsite)</option>
-                                    </select>
-                                </div>
-                            </div>
+                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Required</span>
                         </div>
 
-                        <!-- Section 2: Transparent Compensation -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold inline-flex items-center justify-center">
-                                        <i class="fa-solid fa-dollar-sign"></i>
-                                    </span>
-                                    Compensation Range
-                                </h4>
-                                <span class="text-[11px] font-medium text-slate-500">Optional — displayed clearly to applicants</span>
-                            </div>
-
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Currency</label>
-                                    <select id="job-currency" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
-                                        <option value="USD">USD ($)</option>
-                                        <option value="INR">INR (₹)</option>
-                                        <option value="EUR">EUR (€)</option>
-                                        <option value="GBP">GBP (£)</option>
-                                        <option value="CAD">CAD ($)</option>
-                                        <option value="AUD">AUD ($)</option>
-                                        <option value="SGD">SGD ($)</option>
-                                        <option value="AED">AED (د.إ)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pay Cycle</label>
-                                    <select id="job-pay-rate" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
-                                        <option value="Yearly">Yearly (per annum)</option>
-                                        <option value="Monthly">Monthly</option>
-                                        <option value="Weekly">Weekly</option>
-                                        <option value="Hourly">Hourly</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Minimum Pay</label>
-                                    <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 65000">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Maximum Pay</label>
-                                    <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 95000">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Section 3: Location & Market Reach -->
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-bold inline-flex items-center justify-center">3</span>
-                                    Location &amp; Market
-                                </h4>
-                                <span class="text-[11px] font-medium text-slate-400 hidden sm:inline">Used for country, city &amp; state filtering</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Country / Region <span class="text-red-600">*</span></label>
-                                    <select id="job-country-input" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer">
-                                        <option value="Worldwide Remote">✈️ Worldwide Remote</option>
-                                        <optgroup label="North America">
-                                            <option value="United States" selected>United States</option>
-                                            <option value="Canada">Canada</option>
-                                            <option value="Mexico">Mexico</option>
-                                        </optgroup>
-                                        <optgroup label="Europe & UK">
-                                            <option value="United Kingdom">United Kingdom</option>
-                                            <option value="Germany">Germany</option>
-                                            <option value="France">France</option>
-                                            <option value="Netherlands">Netherlands</option>
-                                            <option value="Ireland">Ireland</option>
-                                        </optgroup>
-                                        <optgroup label="Asia-Pacific (APAC)">
-                                            <option value="India">India</option>
-                                            <option value="Singapore">Singapore</option>
-                                            <option value="Australia">Australia</option>
-                                            <option value="Japan">Japan</option>
-                                            <option value="Philippines">Philippines</option>
-                                        </optgroup>
-                                        <optgroup label="Middle East (GCC)">
-                                            <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
-                                            <option value="Saudi Arabia">Saudi Arabia</option>
-                                        </optgroup>
-                                        <option value="Other">🌍 Other / International</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">State / Province</label>
-                                    <input type="text" id="job-state" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. TX or UP">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">City</label>
-                                    <input type="text" id="job-city" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. Austin or Noida">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Postal / ZIP</label>
-                                    <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none" placeholder="e.g. 78701">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Step 2 -->
-                    <div id="wizard-step-2" class="space-y-3.5 hidden">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                        <!-- Row 1: 2 Equal Columns -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Role Description, Key Responsibilities &amp; Qualifications *</h4>
-                                <p class="text-[11px] text-slate-500 font-medium mt-0.5">Paint a clear picture of day-to-day impact, must-have skills, and team culture.</p>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Job Title <span class="text-red-600">*</span></label>
+                                <input type="text" id="job-title-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Senior Frontend Engineer or QA Lead">
                             </div>
-                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Rich Formatting Supported</span>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Company / Hiring Organization <span class="text-red-600">*</span></label>
+                                <input type="text" id="job-company" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-900 focus:border-blue-700 outline-none transition" placeholder="e.g. Acme Cloud Labs">
+                            </div>
                         </div>
-                        <div>
-                            <div class="saas-editor-toolbar">
-                                <button type="button" onclick="formatEditorCmd('bold')" class="saas-editor-btn" title="Bold"><i class="fa-solid fa-bold"></i></button>
-                                <button type="button" onclick="formatEditorCmd('italic')" class="saas-editor-btn" title="Italic"><i class="fa-solid fa-italic"></i></button>
-                                <button type="button" onclick="formatEditorCmd('insertUnorderedList')" class="saas-editor-btn" title="Bullet List"><i class="fa-solid fa-list-ul"></i></button>
-                                <button type="button" onclick="insertJdTemplate()" class="saas-editor-btn !text-blue-800 !bg-blue-50 !border-blue-200 ml-auto">
-                                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Insert Role Structure
-                                </button>
-                                <button type="button" onclick="clearRichEditor()" class="saas-editor-btn !text-red-700 !bg-red-50 !border-red-200">
-                                    <i class="fa-solid fa-trash-can mr-1"></i> Clear
-                                </button>
+
+                        <!-- Row 2: 2 Equal Columns (Industry + Employment Type) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Industry <span class="text-red-600">*</span></label>
+                                <select id="job-category-input" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <optgroup label="Information Technology (IT) & Engineering">
+                                        <option value="IT & Software Services">IT & Software Services</option>
+                                        <option value="Aerospace & Defense">Aerospace & Defense</option>
+                                        <option value="Manufacturing & Industrial">Manufacturing & Industrial</option>
+                                    </optgroup>
+                                    <optgroup label="Healthcare & Sciences">
+                                        <option value="Healthcare & Medical">Healthcare & Medical</option>
+                                        <option value="Pharmaceuticals & Biotech">Pharmaceuticals & Biotech</option>
+                                    </optgroup>
+                                    <optgroup label="Business, Sales & Support">
+                                        <option value="Sales & Business Development">Sales & Business Development</option>
+                                        <option value="Customer Support & Operations">Customer Support & Operations</option>
+                                        <option value="Human Resources & Staffing">Human Resources & Staffing</option>
+                                    </optgroup>
+                                    <optgroup label="Supply Chain & Services">
+                                        <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
+                                        <option value="Finance & Banking">Finance & Banking</option>
+                                        <option value="Construction & Real Estate">Construction & Real Estate</option>
+                                        <option value="Education & EdTech">Education & EdTech</option>
+                                    </optgroup>
+                                    <option value="Other / General">🌍 Other / General</option>
+                                </select>
                             </div>
-                            <div id="rich-editor" contenteditable="true" oninput="updateEditorStats()" class="w-full border border-slate-300 rounded-xl saas-editor-attached p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" data-placeholder="Describe what the hire will build or own, core qualifications, experience level, and standout benefits..."></div>
-                            <div id="rich-editor-stats" class="flex items-center justify-between text-[11px] font-semibold text-slate-500 pt-1.5">
-                                <span>Tip: Clear structure &amp; bulleted qualifications improve applicant match quality.</span>
-                                <span id="editor-word-char-count">0 words • 0 chars</span>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Employment Type <span class="text-red-600">*</span></label>
+                                <select id="job-employment-type-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <option value="Full-time">Full-time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Part-time">Part-time</option>
+                                    <option value="Internship">Internship</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Clean Work Mode Selector -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Work Mode <span class="text-red-600">*</span></label>
+                                <select id="job-work-mode-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <option value="Remote">Fully Remote</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                    <option value="In-person">In-person (Onsite)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <div class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] text-slate-600 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-info text-blue-700"></i>
+                                    <span>Remote roles automatically get Google <strong>TELECOMMUTE</strong> schema indexing.</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </form>
-            </div>
+
+                    <!-- Card 2: Compensation Range -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-extrabold inline-flex items-center justify-center flex-shrink-0 leading-none">2</span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900">Compensation Range</h4>
+                                    <p class="text-[11px] text-slate-500">Transparent pay boosts candidate apply rate and Google Jobs visibility</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">Optional</span>
+                        </div>
+
+                        <!-- Row 1: Currency & Pay Cycle (2 Equal Columns) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Currency</label>
+                                <select id="job-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <option value="USD">USD ($)</option>
+                                    <option value="INR">INR (₹)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="GBP">GBP (£)</option>
+                                    <option value="CAD">CAD ($)</option>
+                                    <option value="AUD">AUD ($)</option>
+                                    <option value="SGD">SGD ($)</option>
+                                    <option value="AED">AED (د.إ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pay Cycle</label>
+                                <select id="job-pay-rate" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <option value="Yearly">Yearly (per annum)</option>
+                                    <option value="Monthly">Monthly</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Hourly">Hourly</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Min Pay & Max Pay (2 Equal Columns) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Minimum Pay</label>
+                                <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 65000">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Maximum Pay</label>
+                                <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 95000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Location & Market Reach -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold inline-flex items-center justify-center flex-shrink-0 leading-none">3</span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900">Location &amp; Market</h4>
+                                    <p class="text-[11px] text-slate-500">Used for country, state, and city search filtering</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Country Required</span>
+                        </div>
+
+                        <!-- Row 1: Country & State (2 Equal Columns) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Country / Region <span class="text-red-600">*</span></label>
+                                <select id="job-country-input" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium bg-white text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                    <option value="Worldwide Remote">✈️ Worldwide Remote</option>
+                                    <optgroup label="North America">
+                                        <option value="United States" selected>United States</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Mexico">Mexico</option>
+                                    </optgroup>
+                                    <optgroup label="Europe & UK">
+                                        <option value="United Kingdom">United Kingdom</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="France">France</option>
+                                        <option value="Netherlands">Netherlands</option>
+                                        <option value="Ireland">Ireland</option>
+                                    </optgroup>
+                                    <optgroup label="Asia-Pacific (APAC)">
+                                        <option value="India">India</option>
+                                        <option value="Singapore">Singapore</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="Japan">Japan</option>
+                                        <option value="Philippines">Philippines</option>
+                                    </optgroup>
+                                    <optgroup label="Middle East (GCC)">
+                                        <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
+                                        <option value="Saudi Arabia">Saudi Arabia</option>
+                                    </optgroup>
+                                    <option value="Other">🌍 Other / International</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">State / Province</label>
+                                <input type="text" id="job-state" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. TX or Uttar Pradesh">
+                            </div>
+                        </div>
+
+                        <!-- Row 2: City & Postal/ZIP (2 Equal Columns) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">City</label>
+                                <input type="text" id="job-city" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. Austin or Noida">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Postal / ZIP Code</label>
+                                <input type="text" id="job-zip" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 78701 or 201301">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="wizard-step-2" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-sm hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900">Role Description, Responsibilities &amp; Qualifications <span class="text-red-600">*</span></h4>
+                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">Paint a clear picture of day-to-day impact, must-have skills, and team culture.</p>
+                        </div>
+                        <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Rich Formatting Supported</span>
+                    </div>
+                    <div>
+                        <div class="saas-editor-toolbar">
+                            <button type="button" onclick="formatEditorCmd('bold')" class="saas-editor-btn" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                            <button type="button" onclick="formatEditorCmd('italic')" class="saas-editor-btn" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                            <button type="button" onclick="formatEditorCmd('insertUnorderedList')" class="saas-editor-btn" title="Bullet List"><i class="fa-solid fa-list-ul"></i></button>
+                            <button type="button" onclick="insertJdTemplate()" class="saas-editor-btn !text-blue-800 !bg-blue-50 !border-blue-200 ml-auto">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Insert Role Structure
+                            </button>
+                            <button type="button" onclick="clearRichEditor()" class="saas-editor-btn !text-red-700 !bg-red-50 !border-red-200">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Clear
+                            </button>
+                        </div>
+                        <div id="rich-editor" contenteditable="true" oninput="updateEditorStats()" class="w-full border border-slate-300 rounded-xl saas-editor-attached p-4 text-xs sm:text-sm bg-slate-50 jd-content text-slate-800 focus:bg-white focus:border-blue-700 transition" data-placeholder="Describe what the hire will build or own, core qualifications, experience level, and standout benefits..."></div>
+                        <div id="rich-editor-stats" class="flex items-center justify-between text-[11px] font-semibold text-slate-500 pt-2">
+                            <span>Tip: Clear structure &amp; bulleted qualifications improve applicant match quality.</span>
+                            <span id="editor-word-char-count">0 words • 0 chars</span>
+                        </div>
+                    </div>
+                </div>
+            </form>
 
             <!-- Sticky Action Footer -->
-            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white px-4 py-3 sm:px-5 rounded-xl border border-slate-200">
+            <div class="sticky bottom-4 z-30 flex justify-between items-center bg-white px-5 py-3.5 rounded-2xl border border-slate-200 shadow-sm">
                 <button type="button" onclick="closePostView()" class="saas-action-btn !py-2 !px-4">Cancel</button>
                 <div class="flex gap-2.5 items-center">
                     <button type="button" id="wizard-prev-btn" onclick="switchWizardStep(1)" style="display: none;" class="saas-action-btn !py-2 !px-4 items-center gap-1.5">
