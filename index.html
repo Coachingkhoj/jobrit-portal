@@ -2172,10 +2172,10 @@
         const jobsPerPage = 10;
 
         function executeHeroSearch() {
-            const countryVal = document.getElementById('hero-country')?.value || '';
-            const titleVal = (document.getElementById('hero-title')?.value || '').trim();
-            const locationVal = (document.getElementById('hero-location')?.value || '').trim();
-            const industryVal = document.getElementById('hero-industry')?.value || '';
+            const countryVal = document.getElementById('hero-country')?.value || document.getElementById('search-country')?.value || '';
+            const titleVal = (document.getElementById('hero-title')?.value || document.getElementById('search-title')?.value || '').trim();
+            const locationVal = (document.getElementById('hero-location')?.value || document.getElementById('search-location')?.value || '').trim();
+            const industryVal = document.getElementById('hero-industry')?.value || document.getElementById('search-industry')?.value || '';
             
             setAppRole('seeker');
             
