@@ -2171,6 +2171,36 @@
         let currentPage = 1;
         const jobsPerPage = 10;
 
+        function setPostViewPersisted(active) {
+            try {
+                if (active) {
+                    sessionStorage.setItem('jobrit_post_view_active', '1');
+                } else {
+                    sessionStorage.removeItem('jobrit_post_view_active');
+                }
+            } catch (e) {}
+            if (window.location.protocol !== 'file:') {
+                try {
+                    const cleanUrl = window.location.pathname + window.location.search;
+                    if (active) {
+                        if (window.location.hash !== '#post-job') {
+                            history.replaceState(history.state, '', cleanUrl + '#post-job');
+                        }
+                    } else if (window.location.hash === '#post-job') {
+                        history.replaceState(history.state, '', cleanUrl);
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function isPostViewPersisted() {
+            try {
+                return sessionStorage.getItem('jobrit_post_view_active') === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
         function executeHeroSearch() {
             const countryVal = document.getElementById('hero-country')?.value || document.getElementById('search-country')?.value || '';
             const titleVal = (document.getElementById('hero-title')?.value || document.getElementById('search-title')?.value || '').trim();
@@ -2202,6 +2232,7 @@
             if (step === 2) {
                 if (!currentRecruiter) {
                     pendingPostAfterAuth = true;
+                    setPostViewPersisted(true);
                     openRecruiterAuthModal('signup');
                     showToast('Please sign up or sign in first!', 'error');
                     return;
@@ -2221,6 +2252,7 @@
                     return;
                 }
 
+                currentWizardStep = 2;
                 step1.style.display = 'none';
                 step2.style.display = 'block';
                 if(indicator) indicator.innerText = 'Step 2 of 2: Description';
@@ -2236,6 +2268,7 @@
                     stepperTab2.querySelector('div').className = "w-7 h-7 rounded-lg bg-blue-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0";
                 }
             } else {
+                currentWizardStep = 1;
                 step2.style.display = 'none';
                 step1.style.display = 'block';
                 if(indicator) indicator.innerText = 'Step 1 of 2: Basic Info & Compensation';
@@ -2409,6 +2442,13 @@
 
             if (isJobRoute()) {
                 await handleURLRouting();
+            } else if (isPostViewPersisted()) {
+                if (!currentRecruiter) {
+                    pendingPostAfterAuth = true;
+                    openRecruiterAuthModal('signup');
+                } else {
+                    openPostView();
+                }
             } else if (queryAction === 'post') {
                 openPostView();
             } else if (queryRole === 'seeker' || queryRole === 'employer') {
@@ -2514,6 +2554,7 @@
 
         function closeRecruiterAuthModal() {
             pendingPostAfterAuth = false;
+            setPostViewPersisted(false);
             document.getElementById('recruiter-auth-view').classList.add('hidden');
             if (currentRole) {
                 document.getElementById('active-dashboard-wrapper').classList.remove('hidden');
@@ -2629,6 +2670,7 @@
 
         function handleRecruiterLogout() {
             safeStorageRemove('jobrit_current_recruiter');
+            setPostViewPersisted(false);
             currentRecruiter = null;
             pendingPostAfterAuth = false;
             updateAuthNavUI();
@@ -2839,6 +2881,7 @@
         }
 
         function setAppRole(role, persist = true) {
+            setPostViewPersisted(false);
             currentRole = role;
             selectedPreviewJobId = null;
             clearJobPostingSchema();
@@ -2880,6 +2923,7 @@
         }
 
         function goHomeLanding() {
+            setPostViewPersisted(false);
             safeStorageRemove('jobrit_current_role');
             currentRole = '';
             selectedPreviewJobId = null;
@@ -3668,6 +3712,7 @@
         }
 
         async function openJobDetail(jobId, updateRoute = true) {
+            setPostViewPersisted(false);
             let job = allJobsData.find(j => String(j.id).toLowerCase() === String(jobId).toLowerCase());
             let fetchFailed = false;
             
@@ -3776,10 +3821,13 @@
         function openPostView() {
             if (!currentRecruiter) {
                 pendingPostAfterAuth = true;
+                setPostViewPersisted(true);
                 openRecruiterAuthModal('signup');
                 showToast('Sign up or sign in to publish a position.', 'success');
                 return;
             }
+
+            setPostViewPersisted(true);
 
             document.getElementById('job-form').reset();
             document.getElementById('rich-editor').innerHTML = '';
@@ -3839,6 +3887,7 @@
         }
 
         function closePostView() {
+            setPostViewPersisted(false);
             document.getElementById('job-post-full-view').classList.add('hidden');
             if (currentRole) {
                 document.getElementById('active-dashboard-wrapper').classList.remove('hidden');
@@ -4122,6 +4171,7 @@
             event.preventDefault();
             if (!currentRecruiter) {
                 pendingPostAfterAuth = true;
+                setPostViewPersisted(true);
                 openRecruiterAuthModal('signup');
                 showToast('Sign up or sign in first!', 'error');
                 return;
