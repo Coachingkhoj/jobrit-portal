@@ -3142,7 +3142,10 @@
             const closedCount = allJobsData.filter(j => (j.status || '') === 'Closed').length;
             const totalCount = allJobsData.length;
 
-            document.getElementById('count-folder-open').innerText = openCount;
+            const openSpanEl = document.getElementById('count-folder-open');
+            if (openSpanEl) openSpanEl.innerText = openCount;
+            const activeSpanEl = document.getElementById('count-folder-active');
+            if (activeSpanEl && currentFolder === 'Open') activeSpanEl.innerText = openCount;
             const openMenuCountEl = document.getElementById('count-folder-open-menu');
             if (openMenuCountEl) openMenuCountEl.innerText = openCount;
             document.getElementById('count-folder-paused').innerText = pausedCount;
@@ -3391,7 +3394,7 @@
         }
 
         function syncStatusSplitButtonUI(folder, counts = null) {
-            const openCount = counts ? counts.Open : (document.getElementById('count-folder-open')?.innerText || '0');
+            const openCount = counts ? counts.Open : (document.getElementById('count-folder-open-menu')?.innerText || document.getElementById('count-folder-open')?.innerText || '0');
             const pausedCount = counts ? counts.Paused : (document.getElementById('count-folder-paused')?.innerText || '0');
             const closedCount = counts ? counts.Closed : (document.getElementById('count-folder-closed')?.innerText || '0');
             const allCount = counts ? counts.All : (document.getElementById('count-folder-all')?.innerText || '0');
@@ -3416,8 +3419,17 @@
                 const val = countMap[folder] ?? openCount;
                 const prefix = folder === 'All' ? '📁 ' : `<span class="w-2 h-2 rounded-full" style="background-color: ${styleCfg.dot};"></span> `;
                 mainBtn.style.color = styleCfg.text;
-                mainBtn.innerHTML = `${prefix}${escapeHtml(folder)} (<span id="count-folder-open">${escapeHtml(String(val))}</span>)`;
+                mainBtn.innerHTML = `${prefix}${escapeHtml(folder)} (<span id="count-folder-active">${escapeHtml(String(val))}</span>)`;
             }
+
+            const menuOpenEl = document.getElementById('count-folder-open-menu');
+            if (menuOpenEl) menuOpenEl.innerText = String(openCount);
+            const menuPausedEl = document.getElementById('count-folder-paused');
+            if (menuPausedEl) menuPausedEl.innerText = String(pausedCount);
+            const menuClosedEl = document.getElementById('count-folder-closed');
+            if (menuClosedEl) menuClosedEl.innerText = String(closedCount);
+            const menuAllEl = document.getElementById('count-folder-all');
+            if (menuAllEl) menuAllEl.innerText = String(allCount);
 
             ['Open', 'Paused', 'Closed', 'All'].forEach(f => {
                 const optId = f === 'Open' ? 'folder-btn-Open-opt' : `folder-btn-${f}`;
@@ -3638,9 +3650,10 @@
             try {
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Database connection unavailable');
-                await client.from('jobs').update({ status: newStatus }).eq('id', jobId);
+                const { error } = await client.from('jobs').update({ status: newStatus }).eq('id', jobId);
+                if (error) throw error;
                 showToast(`Job status updated to ${newStatus}!`, 'success');
-                const job = allJobsData.find(j => j.id == jobId);
+                const job = allJobsData.find(j => String(j.id) === String(jobId));
                 if (job) {
                     job.status = newStatus;
                     if (isJobRoute() && String(getJobSlugFromURL()).endsWith('-' + String(job.id))) {
@@ -3650,7 +3663,7 @@
                 }
                 renderJobsUI();
             } catch (err) {
-                showToast('Failed to update status', 'error');
+                showToast('Failed to update status: ' + (err.message || 'Unknown error'), 'error');
             }
         }
 
@@ -3787,8 +3800,12 @@
         }
 
         function openEditView(jobId) {
-            const job = allJobsData.find(j => j.id == jobId);
+            const job = allJobsData.find(j => String(j.id) === String(jobId));
             if (!job) return;
+            if (currentRecruiter && job.recruiter_id && String(job.recruiter_id) !== String(currentRecruiter.id)) {
+                showToast('You do not have permission to edit this position.', 'error');
+                return;
+            }
 
             document.getElementById('job-post-view-title').innerText = "Edit Position Details";
             switchWizardStep(1);
@@ -4088,14 +4105,16 @@
                 showToast('Submitting application...', 'success');
                 const fileExt = uploadedResumeFile.name.split('.').pop();
                 const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-                await client.storage.from('resumes').upload(fileName, uploadedResumeFile);
+                const { error: uploadError } = await client.storage.from('resumes').upload(fileName, uploadedResumeFile);
+                if (uploadError) throw uploadError;
                 const { data: urlData } = client.storage.from('resumes').getPublicUrl(fileName);
-                await client.from('applications').insert([{ job_id: jobId, name, email, phone, resume_link: urlData.publicUrl, status: 'Pending' }]);
+                const { error: insertError } = await client.from('applications').insert([{ job_id: jobId, name, email, phone, resume_link: urlData.publicUrl, status: 'Pending' }]);
+                if (insertError) throw insertError;
                 showToast('Applied successfully!', 'success');
                 closeApplyModal();
                 fetchApplicationsFeed();
             } catch (err) {
-                showToast('Error: ' + err.message, 'error');
+                showToast('Error: ' + (err.message || 'Unable to submit application'), 'error');
             }
         }
 
@@ -4131,24 +4150,28 @@
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Database connection unavailable. Please check network/SSL.');
                 const recId = currentRecruiter.id;
+                const existingJob = editId ? allJobsData.find(j => String(j.id) === String(editId)) : null;
+                const nextStatus = editId ? (existingJob?.status || 'Open') : 'Open';
 
                 let jobPayload = { 
                     title, company, category, country, work_mode, 
-                    salary_min, salary_max, currency, pay_rate, pay_type: pay_rate, state, city, zip, description, recruiter_id: recId, status: 'Open' 
+                    salary_min, salary_max, currency, pay_rate, pay_type: pay_rate, state, city, zip, description, recruiter_id: recId, status: nextStatus 
                 };
 
                 if (editId) {
-                    await client.from('jobs').update(jobPayload).eq('id', editId);
+                    const { error: updateError } = await client.from('jobs').update(jobPayload).eq('id', editId);
+                    if (updateError) throw updateError;
                 } else {
-                    await client.from('jobs').insert([jobPayload]);
+                    const { error: insertError } = await client.from('jobs').insert([jobPayload]);
+                    if (insertError) throw insertError;
                 }
 
-                showToast('Position Published Successfully! 🚀', 'success');
+                showToast(editId ? 'Position Updated Successfully!' : 'Position Published Successfully! 🚀', 'success');
                 closePostView();
                 setAppRole('employer');
                 await fetchJobsFeed();
             } catch (err) {
-                showToast('Error saving position: ' + err.message, 'error');
+                showToast('Error saving position: ' + (err.message || 'Unknown error'), 'error');
             }
         }
     </script>
