@@ -6,7 +6,7 @@
     <title>Jobrit Pro | Universal Cloud ATS & Job Board Platform</title>
     
     <meta id="meta-title" name="title" content="Jobrit Pro | Universal Cloud ATS & Job Board Platform">
-    <meta id="meta-description" name="description" content="Publish unlimited local, national, and international positions across IT, Healthcare, Logistics, Sales, Engineering, and Finance, manage candidate pipelines in real-time, and hire top talent instantly.">
+    <meta id="meta-description" name="description" content="Publish local, national, and global jobs across top industries, manage candidate pipelines in real time, and apply in one click on Jobrit Pro.">
     <meta id="og-title" property="og:title" content="Jobrit Pro | Universal Cloud ATS & Job Board">
     <meta id="og-description" property="og:description" content="Explore verified local, national, and global opportunities and manage candidate pipelines.">
     <meta id="og-type" property="og:type" content="website">
@@ -2257,11 +2257,30 @@
             return parts[parts.length - 1];
         }
 
+        function buildCleanMetaDescription(title, company, location, category, description) {
+            const fallback = `Apply for ${title} at ${company} (${location}) in ${category || 'General'}. Explore role requirements, pay details, and submit your application on Jobrit Pro.`;
+            const rawText = (description || '')
+                .replace(/<!--SALARY_META:(.*?)-->/g, '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            let base = rawText.length >= 115
+                ? rawText
+                : `${rawText ? rawText + ' — ' : ''}${fallback}`;
+
+            if (base.length > 156) {
+                const cut = base.slice(0, 153);
+                const lastSpace = cut.lastIndexOf(' ');
+                base = (lastSpace > 110 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+            }
+            return base;
+        }
+
         function updateSEOMetaTags(title, company, location, category, description) {
             const pageTitle = `${title} at ${company} (${location}) | Jobrit Pro`;
             document.title = pageTitle;
-            const plainDesc = (description || '').replace(/<!--SALARY_META:(.*?)-->/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
-                || `Apply for ${title} at ${company} (${location}) on Jobrit Pro.`;
+            const plainDesc = buildCleanMetaDescription(title, company, location, category, description);
             const metaTitle = document.getElementById('meta-title');
             const metaDesc = document.getElementById('meta-description');
             const ogTitle = document.getElementById('og-title');
@@ -2274,7 +2293,7 @@
 
         function resetSEOMetaTags() {
             const defaultTitle = "Jobrit Pro | Universal Cloud ATS & Job Board Platform";
-            const defaultDesc = "Publish unlimited local, national, and international positions across IT, Healthcare, Logistics, Sales, Engineering, and Finance, manage candidate pipelines in real-time, and hire top talent instantly.";
+            const defaultDesc = "Publish local, national, and global jobs across top industries, manage candidate pipelines in real time, and apply in one click on Jobrit Pro.";
             document.title = defaultTitle;
             const metaTitle = document.getElementById('meta-title');
             const metaDesc = document.getElementById('meta-description');
@@ -2325,6 +2344,9 @@
         async function handleURLRouting() {
             if (isJobRoute()) {
                 const slug = getJobSlugFromURL();
+                if (slug) {
+                    updateCanonicalUrl(`https://jobrit-portal.vercel.app/job/${slug}`);
+                }
                 const jobId = extractJobIdFromSlug(slug);
                 if (jobId) {
                     updateAuthNavUI();
@@ -2350,6 +2372,16 @@
         function safeStorageRemove(key) {
             try { localStorage.removeItem(key); } catch (e) {}
         }
+
+        (function syncInitialCanonical() {
+            if (window.location.pathname.startsWith('/job/')) {
+                const cleanPath = window.location.pathname.replace(/\/+$/, '');
+                const linkEl = document.getElementById('canonical-url-link');
+                if (linkEl && cleanPath) {
+                    linkEl.setAttribute('href', `https://jobrit-portal.vercel.app${cleanPath}`);
+                }
+            }
+        })();
 
         window.addEventListener('DOMContentLoaded', async () => {
             const savedRecruiter = safeStorageGet('jobrit_current_recruiter');
