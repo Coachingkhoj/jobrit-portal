@@ -2027,7 +2027,7 @@
                         <i class="fa-solid fa-cloud-arrow-up text-2xl text-blue-700 mb-1.5"></i>
                         <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Upload Resume (PDF / DOC / DOCX)</h4>
                         <p class="text-[11px] text-slate-600 mt-1">We extract your starter profile so you can review and apply fast.</p>
-                        <input type="file" id="applicant-resume-file" accept=".pdf,.doc,.docx" onchange="handleResumeUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" required>
+                        <input type="file" id="applicant-resume-file" accept=".pdf,.doc,.docx" onchange="handleResumeUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
                     </div>
                     <div id="parsing-loader" class="hidden text-center py-2 text-xs font-bold text-blue-700 animate-pulse">Reading resume...</div>
                 </div>
@@ -2147,6 +2147,38 @@
                 .replace(/\r?\n/g, ' ');
         }
 
+        function sanitizeJobHtml(html = '') {
+            const raw = String(html || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
+            const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DIV', 'SPAN', 'BLOCKQUOTE']);
+            const template = document.createElement('template');
+            template.innerHTML = raw;
+
+            function cleanNode(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    return document.createTextNode(node.textContent || '');
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) {
+                    return document.createDocumentFragment();
+                }
+                const tag = node.tagName.toUpperCase();
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+                    return document.createDocumentFragment();
+                }
+                const frag = document.createDocumentFragment();
+                Array.from(node.childNodes).forEach(child => frag.appendChild(cleanNode(child)));
+                if (allowedTags.has(tag)) {
+                    const cleanEl = document.createElement(tag.toLowerCase());
+                    cleanEl.appendChild(frag);
+                    return cleanEl;
+                }
+                return frag;
+            }
+
+            const out = document.createElement('div');
+            Array.from(template.content.childNodes).forEach(child => out.appendChild(cleanNode(child)));
+            return out.innerHTML;
+        }
+
         function formatJobLocation(job) {
             const parts = [job.city, job.state, job.country]
                 .map(v => String(v || '').trim())
@@ -2172,20 +2204,18 @@
         const jobsPerPage = 10;
 
         function executeHeroSearch() {
-            const countryVal = document.getElementById('hero-country')?.value || '';
-            const titleVal = (document.getElementById('hero-title')?.value || '').trim();
-            const locationVal = (document.getElementById('hero-location')?.value || '').trim();
-            const industryVal = document.getElementById('hero-industry')?.value || '';
-            
+            const countryVal = document.getElementById('hero-country')?.value || document.getElementById('search-country')?.value || '';
+            const titleVal = (document.getElementById('hero-title')?.value || document.getElementById('search-title')?.value || '').trim();
+            const locationVal = (document.getElementById('hero-location')?.value || document.getElementById('search-location')?.value || '').trim();
+            const industryVal = document.getElementById('hero-industry')?.value || document.getElementById('search-industry')?.value || '';
+
             setAppRole('seeker');
-            
-            setTimeout(() => {
-                if (document.getElementById('search-country')) document.getElementById('search-country').value = countryVal;
-                if (document.getElementById('search-title')) document.getElementById('search-title').value = titleVal;
-                if (document.getElementById('search-location')) document.getElementById('search-location').value = locationVal;
-                if (document.getElementById('search-industry')) document.getElementById('search-industry').value = industryVal;
-                filterJobs();
-            }, 100);
+
+            if (document.getElementById('search-country')) document.getElementById('search-country').value = countryVal;
+            if (document.getElementById('search-title')) document.getElementById('search-title').value = titleVal;
+            if (document.getElementById('search-location')) document.getElementById('search-location').value = locationVal;
+            if (document.getElementById('search-industry')) document.getElementById('search-industry').value = industryVal;
+            filterJobs();
         }
 
         function switchWizardStep(step) {
@@ -3416,7 +3446,7 @@
                 const val = countMap[folder] ?? openCount;
                 const prefix = folder === 'All' ? '📁 ' : `<span class="w-2 h-2 rounded-full" style="background-color: ${styleCfg.dot};"></span> `;
                 mainBtn.style.color = styleCfg.text;
-                mainBtn.innerHTML = `${prefix}${escapeHtml(folder)} (<span id="count-folder-open">${escapeHtml(String(val))}</span>)`;
+                mainBtn.innerHTML = `${prefix}${escapeHtml(folder)} (<span class="js-active-folder-count">${escapeHtml(String(val))}</span>)`;
             }
 
             ['Open', 'Paused', 'Closed', 'All'].forEach(f => {
@@ -3719,7 +3749,7 @@
             document.getElementById('detail-employment-type-text').innerText = meta.employment_type;
             document.getElementById('detail-salary-text').innerText = meta.salary_min ? `${meta.symbol}${meta.salary_min}` + (meta.salary_max ? ` - ${meta.symbol}${meta.salary_max}` : '') + ` / ${meta.pay_rate}` : 'Competitive';
             
-            let cleanDesc = (job.description || 'No description provided for this role.').replace(/<!--SALARY_META:(.*?)-->/g, '');
+            let cleanDesc = sanitizeJobHtml(job.description || '<p>No description provided for this role.</p>');
             document.getElementById('detail-description').innerHTML = cleanDesc;
             document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${escapeJsSingleQuote(job.id)}', '${escapeJsSingleQuote(job.title || '')}')`);
 
@@ -3810,7 +3840,7 @@
             document.getElementById('job-city').value = job.city || '';
             document.getElementById('job-zip').value = job.zip || '';
             
-            let cleanDesc = (job.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
+            let cleanDesc = sanitizeJobHtml(job.description || '');
             document.getElementById('rich-editor').innerHTML = cleanDesc;
             updateEditorStats();
             
@@ -3955,15 +3985,13 @@
 
         function applyQuickFilter(workModeQuery = '', industryVal = '') {
             setAppRole('seeker');
-            setTimeout(() => {
-                if (industryVal && document.getElementById('search-industry')) {
-                    document.getElementById('search-industry').value = industryVal;
-                }
-                if (workModeQuery && document.getElementById('search-title')) {
-                    document.getElementById('search-title').value = workModeQuery;
-                }
-                filterJobs();
-            }, 80);
+            if (industryVal && document.getElementById('search-industry')) {
+                document.getElementById('search-industry').value = industryVal;
+            }
+            if (workModeQuery && document.getElementById('search-title')) {
+                document.getElementById('search-title').value = workModeQuery;
+            }
+            filterJobs();
         }
 
         function applyDashboardQuickFilter(workModeQuery = '', industryVal = '') {
