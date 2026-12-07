@@ -13,16 +13,16 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script id="job-posting-schema" type="application/ld+json"></script>
-    <link id="canonical-url-link" rel="canonical" href="https://jobrit-portal.vercel.app/">
     <script>
         (function () {
             var path = window.location.pathname || '/';
             var cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : '/';
-            var canonicalHref = 'https://jobrit-portal.vercel.app' + (cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath);
-            var link = document.getElementById('canonical-url-link');
-            if (link) {
-                link.setAttribute('href', canonicalHref);
-            }
+            var canonicalHref = 'https://jobrit-portal.vercel.app' + (cleanPath.charAt(0) === '/' ? cleanPath : '/' + cleanPath);
+            var link = document.createElement('link');
+            link.id = 'canonical-url-link';
+            link.rel = 'canonical';
+            link.href = canonicalHref;
+            document.head.appendChild(link);
         })();
     </script>
     
