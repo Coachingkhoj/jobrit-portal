@@ -39,12 +39,15 @@ export default async function handler(req, res) {
 
   const today = new Date().toISOString().split('T')[0];
   const xmlEntries = [
-    ...staticUrls.map((path) => `  <url>
-    <loc>${baseUrl}${path === '/' ? '' : path}</loc>
+    ...staticUrls.map((path) => {
+      const fullLoc = path === '/' ? `${baseUrl}/` : `${baseUrl}${path}`;
+      return `  <url>
+    <loc>${fullLoc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${path === '/' ? 'daily' : 'monthly'}</changefreq>
     <priority>${path === '/' ? '1.0' : '0.6'}</priority>
-  </url>`),
+  </url>`;
+    }),
     ...jobUrls.map((entry) => `  <url>
     <loc>${entry.loc}</loc>
     <lastmod>${entry.lastmod}</lastmod>
