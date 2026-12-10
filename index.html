@@ -4240,8 +4240,8 @@
                 <p class="text-[11px] text-slate-500">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</p>
             </div>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <button type="button" onclick="setAppRole('seeker')" class="saas-footer-link cursor-pointer">Browse Jobs</button>
-                <button type="button" onclick="openPostView()" class="saas-footer-link cursor-pointer">Post a Job</button>
+                <a href="/?role=seeker" onclick="event.preventDefault(); setAppRole('seeker');" class="saas-footer-link">Browse Jobs</a>
+                <a href="/?action=post" onclick="event.preventDefault(); openPostView();" class="saas-footer-link">Post a Job</a>
                 <a href="/about" class="saas-footer-link">About</a>
                 <a href="/contact" class="saas-footer-link">Contact</a>
                 <a href="/privacy-policy" class="saas-footer-link">Privacy Policy</a>
