@@ -2430,6 +2430,9 @@
             const queryAction = urlParams.get('action');
 
             if (isJobRoute()) {
+                if (savedRole === 'employer' || savedRole === 'seeker') {
+                    currentRole = savedRole;
+                }
                 await handleURLRouting();
             } else if (isPostViewPersisted()) {
                 if (!currentRecruiter) {
@@ -3754,7 +3757,11 @@
 
             const applyCardEl = document.getElementById('detail-apply-card');
             if (applyCardEl) {
-                const isEmployerContext = currentRole === 'employer';
+                const isExplicitSeeker = currentRole === 'seeker';
+                const isOwnJobWithoutSeekerMode = !isExplicitSeeker && Boolean(
+                    currentRecruiter && job.recruiter_id && String(job.recruiter_id) === String(currentRecruiter.id)
+                );
+                const isEmployerContext = currentRole === 'employer' || isOwnJobWithoutSeekerMode;
                 const isJobClosedOrPaused = String(job.status || 'Open').toLowerCase() !== 'open';
                 if (isEmployerContext || isJobClosedOrPaused) {
                     applyCardEl.classList.add('hidden');
