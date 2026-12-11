@@ -1465,7 +1465,7 @@
                 </div>
 
                 <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
-                    <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+                    <div id="detail-apply-card" class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                         <div class="space-y-1">
                             <h4 class="font-bold text-slate-900 text-sm">Ready to Apply?</h4>
                             <p class="text-xs text-slate-500 font-medium">Submit your application in seconds with 1-Click Apply.</p>
@@ -3817,6 +3817,17 @@
             let cleanDesc = (job.description || 'No description provided for this role.').replace(/<!--SALARY_META:(.*?)-->/g, '');
             document.getElementById('detail-description').innerHTML = cleanDesc;
             document.getElementById('detail-view-action-btn').setAttribute('onclick', `openApplyModal('${escapeJsSingleQuote(job.id)}', '${escapeJsSingleQuote(job.title || '')}')`);
+
+            const applyCardEl = document.getElementById('detail-apply-card');
+            if (applyCardEl) {
+                const isEmployerContext = currentRole === 'employer';
+                const isJobClosedOrPaused = String(job.status || 'Open').toLowerCase() !== 'open';
+                if (isEmployerContext || isJobClosedOrPaused) {
+                    applyCardEl.classList.add('hidden');
+                } else {
+                    applyCardEl.classList.remove('hidden');
+                }
+            }
 
             const bcCatEl = document.getElementById('detail-breadcrumb-category');
             const bcTitleEl = document.getElementById('detail-breadcrumb-title');
