@@ -1452,16 +1452,6 @@
                         </h4>
                         <div id="detail-description" class="bg-slate-50 border border-slate-200 rounded-lg p-5 text-xs sm:text-sm jd-content"></div>
                     </div>
-
-                    <div id="related-jobs-section" class="space-y-3 pt-2 border-t border-slate-100 hidden">
-                        <div class="flex items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-briefcase text-blue-700"></i> Similar Open Positions
-                            </h4>
-                            <a href="/?role=seeker" onclick="event.preventDefault(); setAppRole('seeker');" class="text-xs font-bold text-blue-700 hover:underline">View All Jobs</a>
-                        </div>
-                        <div id="related-jobs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                    </div>
                 </div>
 
                 <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
@@ -2996,11 +2986,6 @@
                 }
                 renderLandingLatestJobs();
                 renderJobsUI();
-                if (isJobRoute()) {
-                    const slug = getJobSlugFromURL();
-                    const jId = extractJobIdFromSlug(slug);
-                    if (jId) renderRelatedJobs(jId);
-                }
             } catch (e) { renderJobsUI(); }
         }
 
@@ -3671,57 +3656,6 @@
             }).join('');
         }
 
-        async function renderRelatedJobs(currentId, category = '', country = '') {
-            const section = document.getElementById('related-jobs-section');
-            const listEl = document.getElementById('related-jobs-list');
-            if (!section || !listEl) return;
-
-            if (allJobsData.length === 0) {
-                try {
-                    const client = await ensureSupabaseClient();
-                    if (client) {
-                        const { data } = await client
-                            .from('jobs')
-                            .select('*')
-                            .eq('status', 'Open')
-                            .order('created_at', { ascending: false })
-                            .limit(25);
-                        if (data) allJobsData = data;
-                    }
-                } catch (e) {}
-            }
-
-            const openOthers = allJobsData.filter(j =>
-                String(j.status || 'Open').toLowerCase() === 'open' &&
-                String(j.id) !== String(currentId)
-            );
-
-            if (openOthers.length === 0) {
-                section.classList.add('hidden');
-                return;
-            }
-
-            const sameCat = openOthers.filter(j => category && String(j.category || '').toLowerCase() === String(category).toLowerCase());
-            const rest = openOthers.filter(j => !sameCat.some(s => String(s.id) === String(j.id)));
-            const related = [...sameCat, ...rest].slice(0, 4);
-
-            listEl.innerHTML = related.map(job => {
-                const slug = createJobSlug(job.title, job.id);
-                const jobHref = `/job/${encodeURIComponent(slug)}`;
-                const safeIdJs = escapeJsSingleQuote(job.id);
-                const locText = formatJobLocation(job);
-                return `
-                    <a href="${jobHref}" onclick="event.preventDefault(); openJobDetail('${safeIdJs}');" class="saas-job-row-card p-3.5 block space-y-1">
-                        <h5 class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${escapeHtml(job.title || '')}</h5>
-                        <p class="text-[11px] font-semibold text-slate-600">${escapeHtml(job.company || '')}</p>
-                        <p class="text-[11px] text-slate-500">${escapeHtml(locText)} • ${escapeHtml(job.work_mode || 'Remote')}</p>
-                    </a>
-                `;
-            }).join('');
-
-            section.classList.remove('hidden');
-        }
-
         function filterJobs() { 
             currentPage = 1; 
             renderJobsUI(); 
@@ -3836,8 +3770,6 @@
                 bcCatEl.setAttribute('onclick', `event.preventDefault(); closeJobDetailView(true); setTimeout(() => applyQuickFilter('', '${escapeJsSingleQuote(jobCategory)}'), 40);`);
             }
             if (bcTitleEl) bcTitleEl.innerText = job.title || 'Role';
-
-            renderRelatedJobs(job.id, jobCategory, job.country);
 
             updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
             updateCanonicalUrl(`https://jobrit-portal.vercel.app/job/${slug}`);
