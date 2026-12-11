@@ -1095,6 +1095,130 @@
             border-radius: 6px;
         }
 
+
+        /* Global SaaS Brand Mark & Home Navigation Control */
+        .site-sticky-header .max-w-6xl {
+            min-height: 58px;
+        }
+        .brand-cluster {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .brand-mark-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 0;
+            padding: 4px 2px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            flex-shrink: 0;
+            line-height: 1;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .brand-mark-btn:hover {
+            opacity: 0.95;
+        }
+        .brand-mark-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .brand-mark-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #092c6e 0%, #1d4ed8 60%, #2563eb 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px -4px rgba(29, 78, 216, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            flex-shrink: 0;
+        }
+        .brand-wordmark-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            line-height: 1;
+        }
+        .brand-wordmark-text {
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            color: #092c6e;
+            line-height: 1;
+            display: inline-block;
+        }
+        @media (min-width: 640px) {
+            .brand-wordmark-text {
+                font-size: 1.375rem;
+            }
+        }
+        .brand-pro-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #1d4ed8;
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 9999px;
+            padding: 4px 8px;
+            line-height: 1;
+        }
+        .brand-divider {
+            width: 1px;
+            height: 20px;
+            background-color: #e2e8f0;
+            flex-shrink: 0;
+        }
+        .brand-home-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .brand-home-icon-btn:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+            box-shadow: 0 2px 6px -2px rgba(29, 78, 216, 0.16);
+        }
+        .brand-home-icon-btn:active {
+            transform: translateY(0.5px);
+        }
+        .brand-home-icon-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+        .brand-home-label {
+            display: none;
+            line-height: 1;
+        }
+        @media (min-width: 640px) {
+            .brand-home-label {
+                display: inline-block;
+            }
+        }
     </style>
 </head>
 <body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col justify-between antialiased">
@@ -1102,10 +1226,29 @@
     <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 2147483647; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 
     <header class="site-sticky-header">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2 shrink-0" style="color: #092c6e;" onclick="goHomeLanding()">
-                <i class="fa-solid fa-bolt text-blue-700"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-200">Pro</span>
-            </h1>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+            <div class="brand-cluster">
+                <h1 class="m-0 flex items-center shrink-0 leading-none">
+                    <button type="button" onclick="goHomeLanding()" class="brand-mark-btn" aria-label="Jobrit Pro Home">
+                        <span class="brand-mark-badge" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13.5 2L5 13H11.5L10.5 22L19 11H12.5L13.5 2Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="brand-wordmark-group">
+                            <span class="brand-wordmark-text">Jobrit</span>
+                            <span class="brand-pro-pill">Pro</span>
+                        </span>
+                    </button>
+                </h1>
+                <span class="brand-divider" aria-hidden="true"></span>
+                <button type="button" id="brand-home-btn" onclick="goHomeLanding()" title="Home" aria-label="Go to Home" class="brand-home-icon-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4a1 1 0 0 1-1-1v-9.5z"/>
+                    </svg>
+                    <span class="brand-home-label">Home</span>
+                </button>
+            </div>
             <div id="header-actions-container" class="flex items-center gap-2 shrink-0">
                 <div id="auth-nav-container" class="flex items-center gap-2"></div>
             </div>
