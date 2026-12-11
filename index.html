@@ -1102,27 +1102,11 @@
     <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 2147483647; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 
     <header class="site-sticky-header">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-6 sm:gap-8">
-                <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2" style="color: #092c6e;" onclick="goHomeLanding()">
-                    <i class="fa-solid fa-bolt text-blue-700"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-200">Pro</span>
-                </h1>
-                <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-                    <button type="button" onclick="setAppRole('seeker')" class="saas-nav-link">Find Jobs</button>
-                    <button type="button" id="nav-post-job-link" onclick="openPostView()" class="saas-nav-link">For Employers</button>
-                </nav>
-                <div class="flex md:hidden items-center gap-3 text-xs font-semibold text-slate-700">
-                    <button type="button" onclick="setAppRole('seeker')" class="saas-nav-link">Jobs</button>
-                    <button type="button" id="mobile-nav-post-job-link" onclick="openPostView()" class="saas-nav-link">Employers</button>
-                </div>
-            </div>
-            <div id="header-actions-container" class="flex items-center gap-2.5 flex-wrap">
-                <button type="button" onclick="goHomeLanding()" class="nav-btn-secondary">
-                    <i class="fa-solid fa-house text-blue-700 text-xs"></i> Home
-                </button>
-                <button type="button" id="header-post-job-btn" onclick="openPostView()" class="btn-post-job">
-                    <i class="fa-solid fa-plus text-xs"></i> Post a Job
-                </button>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight cursor-pointer flex items-center gap-2 shrink-0" style="color: #092c6e;" onclick="goHomeLanding()">
+                <i class="fa-solid fa-bolt text-blue-700"></i> Jobrit <span class="text-[10px] bg-blue-50 text-blue-800 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-200">Pro</span>
+            </h1>
+            <div id="header-actions-container" class="flex items-center gap-2 shrink-0">
                 <div id="auth-nav-container" class="flex items-center gap-2"></div>
             </div>
         </div>
@@ -2461,44 +2445,32 @@
 
         function updateAuthNavUI() {
             const navContainer = document.getElementById('auth-nav-container');
-            const postJobBtn = document.getElementById('header-post-job-btn');
-            const navPostLink = document.getElementById('nav-post-job-link');
             if (!navContainer) return;
 
-            const isSeekerView = currentRole === 'seeker';
+            const postViewEl = document.getElementById('job-post-full-view');
+            const authViewEl = document.getElementById('recruiter-auth-view');
+            const detailViewEl = document.getElementById('job-detail-full-view');
 
-            if (postJobBtn) {
-                if (isSeekerView) {
-                    postJobBtn.classList.add('hidden');
-                } else {
-                    postJobBtn.classList.remove('hidden');
-                    postJobBtn.innerHTML = currentRecruiter
-                        ? `<i class="fa-solid fa-plus text-xs"></i> Post Job`
-                        : `<i class="fa-solid fa-plus text-xs"></i> Post a Job`;
-                }
-            }
-
-            const mobilePostLink = document.getElementById('mobile-nav-post-job-link');
-            if (navPostLink) {
-                if (isSeekerView) navPostLink.classList.add('hidden');
-                else navPostLink.classList.remove('hidden');
-            }
-            if (mobilePostLink) {
-                if (isSeekerView) mobilePostLink.classList.add('hidden');
-                else mobilePostLink.classList.remove('hidden');
-            }
+            const isPostViewOpen = Boolean(postViewEl && !postViewEl.classList.contains('hidden')) || isPostViewPersisted();
+            const isAuthViewOpen = Boolean(authViewEl && !authViewEl.classList.contains('hidden'));
+            const isDetailViewOpen = Boolean(detailViewEl && !detailViewEl.classList.contains('hidden'));
+            const isDashboardView = Boolean(currentRecruiter) && currentRole === 'employer' && !isPostViewOpen && !isAuthViewOpen && !isDetailViewOpen;
 
             if (currentRecruiter) {
-                if (isSeekerView) {
+                if (isDashboardView) {
                     navContainer.innerHTML = `
-                        <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
-                        <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
+                        <button type="button" onclick="handleRecruiterLogout()" class="nav-btn-secondary">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-slate-500 text-xs"></i> Logout
+                        </button>
                     `;
                 } else {
                     navContainer.innerHTML = `
-                        <button onclick="setAppRole('employer')" class="nav-btn-secondary !bg-blue-50 !text-blue-700 !border-blue-200">My Dashboard</button>
-                        <div class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hidden sm:flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span><span>HQ:</span><span class="font-bold text-slate-900">${escapeHtml(currentRecruiter.company_name || '')}</span></div>
-                        <button onclick="handleRecruiterLogout()" class="nav-btn-secondary !bg-red-50 !text-red-700 !border-red-200">Logout</button>
+                        <button type="button" onclick="setAppRole('employer')" class="nav-btn-secondary">
+                            <i class="fa-solid fa-table-columns text-blue-700 text-xs"></i> Dashboard
+                        </button>
+                        <button type="button" onclick="handleRecruiterLogout()" class="nav-btn-secondary">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-slate-500 text-xs"></i> Logout
+                        </button>
                     `;
                 }
             } else {
@@ -2541,6 +2513,7 @@
             document.getElementById('job-detail-full-view').classList.add('hidden');
             document.getElementById('job-post-full-view').classList.add('hidden');
             document.getElementById('recruiter-auth-view').classList.remove('hidden');
+            updateAuthNavUI();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2553,6 +2526,7 @@
             } else {
                 document.getElementById('landing-hero-section').classList.remove('hidden');
             }
+            updateAuthNavUI();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -3831,6 +3805,7 @@
             document.getElementById('active-dashboard-wrapper').classList.add('hidden');
             document.getElementById('job-detail-full-view').classList.add('hidden');
             document.getElementById('job-post-full-view').classList.remove('hidden');
+            updateAuthNavUI();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -3881,6 +3856,7 @@
             } else {
                 document.getElementById('landing-hero-section').classList.remove('hidden');
             }
+            updateAuthNavUI();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
