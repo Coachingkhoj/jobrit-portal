@@ -14,16 +14,58 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script id="job-posting-schema" type="application/ld+json"></script>
+    <script id="initial-jobs-data" type="application/json">[]</script>
     <script>
         (function () {
-            var path = window.location.pathname || '/';
-            var cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : '/';
-            var canonicalHref = 'https://jobrit-portal.vercel.app' + (cleanPath.charAt(0) === '/' ? cleanPath : '/' + cleanPath);
-            var link = document.createElement('link');
-            link.id = 'canonical-url-link';
-            link.rel = 'canonical';
-            link.href = canonicalHref;
-            document.head.appendChild(link);
+            window.__JOBRIT_INITIAL_JOBS__ = [];
+            try {
+                var raw = document.getElementById('initial-jobs-data');
+                if (raw && raw.textContent) {
+                    var parsed = JSON.parse(raw.textContent);
+                    if (Array.isArray(parsed)) window.__JOBRIT_INITIAL_JOBS__ = parsed;
+                }
+            } catch (e) {}
+
+            function getSlugFromLocation() {
+                var p = window.location.pathname || '/';
+                if (p.indexOf('/job/') === 0) {
+                    return decodeURIComponent(p.slice(5).replace(/\/+$/, ''));
+                }
+                var h = window.location.hash || '';
+                if (h.indexOf('#/job/') === 0) {
+                    return decodeURIComponent(h.slice(6).replace(/\/+$/, ''));
+                }
+                return '';
+            }
+
+            function extractId(slug) {
+                if (!slug) return '';
+                var u = slug.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+                if (u) return u[0];
+                var j = slug.match(/job_[a-zA-Z0-9_-]+$/);
+                if (j) return j[0];
+                var parts = slug.split('-');
+                return parts[parts.length - 1] || '';
+            }
+
+            window.__JOBRIT_ACTIVE_SLUG__ = getSlugFromLocation();
+            window.__JOBRIT_ACTIVE_JOB_ID__ = extractId(window.__JOBRIT_ACTIVE_SLUG__);
+
+            var link = document.getElementById('canonical-url-link');
+            if (!link) {
+                link = document.createElement('link');
+                link.id = 'canonical-url-link';
+                link.rel = 'canonical';
+                document.head.appendChild(link);
+            }
+            if (window.__JOBRIT_ACTIVE_SLUG__) {
+                link.href = 'https://jobrit-portal.vercel.app/job/' + encodeURI(window.__JOBRIT_ACTIVE_SLUG__);
+            } else {
+                var cleanPath = (window.location.pathname || '/').length > 1
+                    ? (window.location.pathname || '/').replace(/\/+$/, '')
+                    : '/';
+                link.href = 'https://jobrit-portal.vercel.app' + (cleanPath.charAt(0) === '/' ? cleanPath : '/' + cleanPath);
+            }
         })();
     </script>
     
@@ -1389,7 +1431,7 @@
                 </div>
                 <div id="landing-latest-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div class="col-span-full text-center py-6 text-xs font-semibold text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
-                        Loading open positions...
+                        Explore verified local, national, and global job openings on Jobrit Pro.
                     </div>
                 </div>
             </div>
@@ -2302,7 +2344,7 @@
 
         let currentRole = '';
         let currentFolder = 'Open';
-        let allJobsData = [];
+        let allJobsData = Array.isArray(window.__JOBRIT_INITIAL_JOBS__) ? window.__JOBRIT_INITIAL_JOBS__.slice() : [];
         let allApplicationsData = [];
         let currentRecruiter = null;
         let pendingPostAfterAuth = false;
@@ -2531,22 +2573,76 @@
         window.addEventListener('hashchange', handleURLRouting);
         window.addEventListener('popstate', handleURLRouting);
 
+        function humanizeJobSlug(slug = '') {
+            const raw = String(slug || '')
+                .replace(/-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, '')
+                .replace(/-job_[a-zA-Z0-9_-]+$/i, '')
+                .replace(/-[a-z0-9]{6,16}$/i, '')
+                .replace(/[-_]+/g, ' ')
+                .trim();
+            if (!raw) return 'Open Position';
+            return raw.replace(/\b\w/g, ch => ch.toUpperCase());
+        }
+
+        function hydrateSkeletonJobDetailFromSlug(slug, jobId) {
+            const readableTitle = humanizeJobSlug(slug);
+            const fullUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+            updateCanonicalUrl(fullUrl);
+            const titleEl = document.getElementById('detail-title');
+            const compLocEl = document.getElementById('detail-company-location');
+            const descEl = document.getElementById('detail-description');
+            const bcTitleEl = document.getElementById('detail-breadcrumb-title');
+            if (titleEl && (!titleEl.innerText || titleEl.innerText === 'Job Title')) {
+                titleEl.innerText = readableTitle;
+            }
+            if (bcTitleEl) bcTitleEl.innerText = readableTitle;
+            if (compLocEl && (!compLocEl.innerText || compLocEl.innerText === 'Company • Location')) {
+                compLocEl.innerText = 'Jobrit Pro Verified Listing • Loading location...';
+            }
+            if (descEl && !descEl.innerHTML.trim()) {
+                descEl.innerHTML = `<p><strong>${escapeHtml(readableTitle)}</strong> — Full role specifications, responsibilities, and qualifications for this position on Jobrit Pro.</p>`;
+            }
+            updateSEOMetaTags(readableTitle, 'Jobrit Pro', 'Global / Location Specified', 'Opportunities', `${readableTitle} job posting on Jobrit Pro.`);
+            const schemaEl = document.getElementById('job-posting-schema');
+            if (schemaEl && (!schemaEl.textContent || !schemaEl.textContent.trim())) {
+                const nowIso = new Date().toISOString();
+                schemaEl.textContent = JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'JobPosting',
+                    'title': readableTitle,
+                    'description': `${readableTitle} opportunity listed on Jobrit Pro.`,
+                    'datePosted': nowIso,
+                    'validThrough': computeValidThrough30Days(nowIso),
+                    'employmentType': 'FULL_TIME',
+                    'url': fullUrl,
+                    'hiringOrganization': {
+                        '@type': 'Organization',
+                        'name': 'Jobrit Pro'
+                    },
+                    'identifier': {
+                        '@type': 'PropertyValue',
+                        'name': 'Jobrit Pro',
+                        'value': String(jobId || slug)
+                    }
+                });
+            }
+        }
+
         async function handleURLRouting() {
             if (isJobRoute()) {
                 const slug = getJobSlugFromURL();
-                if (slug) {
-                    updateCanonicalUrl(`https://jobrit-portal.vercel.app/job/${slug}`);
-                }
                 const jobId = extractJobIdFromSlug(slug);
-                if (jobId) {
+                if (slug) {
                     updateAuthNavUI();
                     document.getElementById('landing-hero-section').classList.add('hidden');
                     document.getElementById('active-dashboard-wrapper').classList.add('hidden');
                     document.getElementById('job-post-full-view').classList.add('hidden');
                     document.getElementById('recruiter-auth-view').classList.add('hidden');
                     document.getElementById('job-detail-full-view').classList.remove('hidden');
-                    
-                    await openJobDetail(jobId, false);
+                    hydrateSkeletonJobDetailFromSlug(slug, jobId);
+                    if (jobId) {
+                        await openJobDetail(jobId, false);
+                    }
                 }
             } else {
                 closeJobDetailView(false);
@@ -2574,6 +2670,9 @@
         })();
 
         window.addEventListener('DOMContentLoaded', async () => {
+            if (allJobsData.length > 0) {
+                renderLandingLatestJobs();
+            }
             const savedRecruiter = safeStorageGet('jobrit_current_recruiter');
             if (savedRecruiter) {
                 try { currentRecruiter = JSON.parse(savedRecruiter); } catch(e) { currentRecruiter = null; }
@@ -3897,16 +3996,23 @@
             }
 
             if (!job) {
+                const currentSlug = getJobSlugFromURL();
+                if (isJobRoute() && currentSlug) {
+                    hydrateSkeletonJobDetailFromSlug(currentSlug, jobId);
+                    document.getElementById('landing-hero-section').classList.add('hidden');
+                    document.getElementById('active-dashboard-wrapper').classList.add('hidden');
+                    document.getElementById('job-post-full-view').classList.add('hidden');
+                    document.getElementById('recruiter-auth-view').classList.add('hidden');
+                    document.getElementById('job-detail-full-view').classList.remove('hidden');
+                    if (fetchFailed) {
+                        showToast('Retrying live job load...', 'success');
+                    }
+                    return;
+                }
                 clearJobPostingSchema();
                 if (fetchFailed) {
                     showToast('Unable to load job details right now. Please refresh or try again.', 'error');
                     return;
-                }
-                if (isJobRoute()) {
-                    safeHistoryUpdate('replace', {}, document.title, '/');
-                    resetSEOMetaTags();
-                    document.getElementById('job-detail-full-view').classList.add('hidden');
-                    document.getElementById('landing-hero-section').classList.remove('hidden');
                 }
                 return;
             }
