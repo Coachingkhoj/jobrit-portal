@@ -301,6 +301,9 @@
         .pb-10 { padding-bottom: 2.5rem; }
         .pb-16 { padding-bottom: 4rem; }
         .pr-1 { padding-right: 0.25rem; }
+        .pl-3\.5 { padding-left: 0.875rem; }
+        .pr-10 { padding-right: 2.5rem; }
+        .inset-y-0 { top: 0; bottom: 0; }
 
         /* Typography */
         .font-sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -2004,7 +2007,12 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
-                                <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Create password">
+                                <div class="relative">
+                                    <input type="password" id="signup-password" required minlength="4" class="w-full border border-slate-300 rounded-xl pl-3.5 pr-10 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Create password">
+                                    <button type="button" onclick="togglePasswordVisibility('signup-password', this)" aria-label="Show password" title="Show password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer focus:outline-none">
+                                        <i class="fa-regular fa-eye text-xs"></i>
+                                    </button>
+                                </div>
                                 <p class="text-[10px] font-medium text-slate-400 mt-1">Minimum 4 characters required.</p>
                             </div>
                             <div class="pt-1">
@@ -2022,7 +2030,12 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Password *</label>
-                                <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Enter password">
+                                <div class="relative">
+                                    <input type="password" id="signin-password" required class="w-full border border-slate-300 rounded-xl pl-3.5 pr-10 py-2 text-xs outline-none bg-slate-50 focus:bg-white focus:border-blue-700 font-medium text-slate-800 transition" placeholder="Enter password">
+                                    <button type="button" onclick="togglePasswordVisibility('signin-password', this)" aria-label="Show password" title="Show password" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer focus:outline-none">
+                                        <i class="fa-regular fa-eye text-xs"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="pt-1">
                                 <button type="submit" class="w-full btn-hero-gold text-xs !py-2.5 cursor-pointer">
@@ -2645,7 +2658,37 @@
             }
         }
 
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input || !btnEl) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            const icon = btnEl.querySelector('i');
+            if (icon) {
+                icon.className = isHidden ? 'fa-regular fa-eye-slash text-xs' : 'fa-regular fa-eye text-xs';
+            }
+            const label = isHidden ? 'Hide password' : 'Show password';
+            btnEl.setAttribute('aria-label', label);
+            btnEl.setAttribute('title', label);
+        }
+
+        function resetPasswordVisibilityFields() {
+            ['signup-password', 'signin-password'].forEach(id => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                input.type = 'password';
+                const btn = input.parentElement ? input.parentElement.querySelector('button') : null;
+                if (btn) {
+                    const icon = btn.querySelector('i');
+                    if (icon) icon.className = 'fa-regular fa-eye text-xs';
+                    btn.setAttribute('aria-label', 'Show password');
+                    btn.setAttribute('title', 'Show password');
+                }
+            });
+        }
+
         function setRecruiterAuthMode(mode = 'signup') {
+            resetPasswordVisibilityFields();
             const isSignup = mode === 'signup';
             const signupForm = document.getElementById('recruiter-signup-form');
             const signinForm = document.getElementById('recruiter-signin-form');
