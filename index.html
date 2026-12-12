@@ -2597,35 +2597,14 @@
             }
             if (bcTitleEl) bcTitleEl.innerText = readableTitle;
             if (compLocEl && (!compLocEl.innerText || compLocEl.innerText === 'Company • Location')) {
-                compLocEl.innerText = 'Jobrit Pro Verified Listing • Loading location...';
+                compLocEl.innerText = 'Jobrit Pro Verified Listing • Loading details...';
             }
             if (descEl && !descEl.innerHTML.trim()) {
-                descEl.innerHTML = `<p><strong>${escapeHtml(readableTitle)}</strong> — Full role specifications, responsibilities, and qualifications for this position on Jobrit Pro.</p>`;
+                descEl.innerHTML = `<p><strong>${escapeHtml(readableTitle)}</strong> — Loading full role specifications, location, and qualifications from Jobrit Pro...</p>`;
             }
-            updateSEOMetaTags(readableTitle, 'Jobrit Pro', 'Global / Location Specified', 'Opportunities', `${readableTitle} job posting on Jobrit Pro.`);
-            const schemaEl = document.getElementById('job-posting-schema');
-            if (schemaEl && (!schemaEl.textContent || !schemaEl.textContent.trim())) {
-                const nowIso = new Date().toISOString();
-                schemaEl.textContent = JSON.stringify({
-                    '@context': 'https://schema.org',
-                    '@type': 'JobPosting',
-                    'title': readableTitle,
-                    'description': `${readableTitle} opportunity listed on Jobrit Pro.`,
-                    'datePosted': nowIso,
-                    'validThrough': computeValidThrough30Days(nowIso),
-                    'employmentType': 'FULL_TIME',
-                    'url': fullUrl,
-                    'hiringOrganization': {
-                        '@type': 'Organization',
-                        'name': 'Jobrit Pro'
-                    },
-                    'identifier': {
-                        '@type': 'PropertyValue',
-                        'name': 'Jobrit Pro',
-                        'value': String(jobId || slug)
-                    }
-                });
-            }
+            updateSEOMetaTags(readableTitle, 'Jobrit Pro', 'Verified Opportunity', 'Opportunities', `${readableTitle} job posting on Jobrit Pro.`);
+            // Do NOT emit an incomplete/skeleton JobPosting JSON-LD before full job & location data are resolved
+            clearJobPostingSchema();
         }
 
         async function handleURLRouting() {
@@ -3021,10 +3000,15 @@
         }
 
         function buildJobPostingSchema(job) {
+            if (!job || typeof job !== 'object') return null;
             const status = String(job.status || 'Open').toLowerCase();
             if (status !== 'open') return null;
 
-            const slug = createJobSlug(job.title, job.id);
+            const title = String(job.title || '').trim();
+            const company = String(job.company || '').trim();
+            if (!title || !company) return null;
+
+            const slug = createJobSlug(title, job.id);
             const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
 
             const cleanDescriptionText = (job.description || '')
@@ -3043,6 +3027,40 @@
                 .replace(/\n\s*\n+/g, '\n\n')
                 .trim();
 
+            if (!cleanDescriptionText) return null;
+
+            const address = { '@type': 'PostalAddress' };
+            const cityVal = String(job.city || '').trim();
+            const stateVal = String(job.state || '').trim();
+            const zipVal = String(job.zip || '').trim();
+            const countryRaw = String(job.country || '').trim();
+            const isWorldwideRemote = countryRaw === 'Worldwide Remote';
+            const countryVal = (!isWorldwideRemote && countryRaw) ? countryRaw : '';
+
+            if (cityVal) address.addressLocality = cityVal;
+            if (stateVal) address.addressRegion = stateVal;
+            if (zipVal) address.postalCode = zipVal;
+            if (countryVal) address.addressCountry = countryVal;
+
+            const hasAddressFields = Boolean(
+                address.addressLocality || address.addressRegion || address.postalCode || address.addressCountry
+            );
+
+            const workModeLower = String(job.work_mode || '').toLowerCase();
+            const isRemote = workModeLower.includes('remote') || isWorldwideRemote;
+
+            // Require a valid location signal (jobLocation or remote role) so incomplete/skeleton schema is never emitted
+            if (!hasAddressFields && !isRemote) {
+                return null;
+            }
+
+            if (hasAddressFields && !address.streetAddress) {
+                const streetFallback = [cityVal, stateVal, countryVal].filter(Boolean).join(', ');
+                if (streetFallback) {
+                    address.streetAddress = streetFallback;
+                }
+            }
+
             const datePostedIso = job.created_at && !Number.isNaN(new Date(job.created_at).getTime())
                 ? new Date(job.created_at).toISOString()
                 : new Date().toISOString();
@@ -3053,58 +3071,35 @@
             const schemaObj = {
                 '@context': 'https://schema.org',
                 '@type': 'JobPosting',
-                'title': job.title || 'Job Opportunity',
-                'description': cleanDescriptionText || `${job.title || 'Role'} at ${job.company || 'Company'}`,
+                'title': title,
+                'description': cleanDescriptionText,
                 'datePosted': datePostedIso,
                 'validThrough': validThroughIso,
                 'employmentType': mapSchemaEmploymentType(meta.employment_type),
                 'url': jobUrl,
                 'hiringOrganization': {
                     '@type': 'Organization',
-                    'name': job.company || 'Hiring Organization'
+                    'name': company
                 },
                 'identifier': {
                     '@type': 'PropertyValue',
-                    'name': job.company || 'Jobrit Pro',
+                    'name': company,
                     'value': String(job.id)
                 }
             };
-
-            const address = { '@type': 'PostalAddress' };
-            if (job.city && String(job.city).trim()) {
-                address.addressLocality = String(job.city).trim();
-            }
-            if (job.state && String(job.state).trim()) {
-                address.addressRegion = String(job.state).trim();
-            }
-            if (job.zip && String(job.zip).trim()) {
-                address.postalCode = String(job.zip).trim();
-            }
-            if (job.country && String(job.country).trim() && String(job.country).trim() !== 'Worldwide Remote') {
-                address.addressCountry = String(job.country).trim();
-            }
-
-            const hasAddressFields = Boolean(
-                address.addressLocality || address.addressRegion || address.postalCode || address.addressCountry
-            );
-
-            if (hasAddressFields && !address.streetAddress) {
-                const streetFallback = [job.city, job.state, job.country]
-                    .map(v => String(v || '').trim())
-                    .filter(Boolean)
-                    .join(', ');
-                if (streetFallback) {
-                    address.streetAddress = streetFallback;
-                }
-            }
-
-            const workModeLower = String(job.work_mode || '').toLowerCase();
-            const isRemote = workModeLower.includes('remote') || String(job.country || '').trim() === 'Worldwide Remote';
 
             if (hasAddressFields) {
                 schemaObj.jobLocation = {
                     '@type': 'Place',
                     'address': address
+                };
+            } else if (isRemote) {
+                schemaObj.jobLocation = {
+                    '@type': 'Place',
+                    'address': {
+                        '@type': 'PostalAddress',
+                        'addressCountry': 'US'
+                    }
                 };
             }
 
@@ -3996,6 +3991,7 @@
             }
 
             if (!job) {
+                clearJobPostingSchema();
                 const currentSlug = getJobSlugFromURL();
                 if (isJobRoute() && currentSlug) {
                     hydrateSkeletonJobDetailFromSlug(currentSlug, jobId);
