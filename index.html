@@ -4451,6 +4451,20 @@
             }
         }
 
+        function pingIndexNowForJob(job) {
+            if (!job || !job.id) return;
+            if (String(job.status || 'Open').toLowerCase() !== 'open') return;
+
+            const slug = createJobSlug(job.title || 'job', job.id);
+            const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+
+            fetch('/api/indexnow', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ urls: [jobUrl] })
+            }).catch(() => {});
+        }
+
         async function handleJobFormSubmit(event) {
             event.preventDefault();
             if (!currentRecruiter) {
@@ -4492,13 +4506,28 @@
                     salary_min, salary_max, currency, pay_rate, pay_type: pay_rate, state, city, zip, description, recruiter_id: recId, status: nextStatus 
                 };
 
+                let savedJob = existingJob ? { ...existingJob, ...jobPayload } : { ...jobPayload };
+
                 if (editId) {
-                    const { error: updateError } = await client.from('jobs').update(jobPayload).eq('id', editId);
+                    const { data: updatedRow, error: updateError } = await client
+                        .from('jobs')
+                        .update(jobPayload)
+                        .eq('id', editId)
+                        .select()
+                        .maybeSingle();
                     if (updateError) throw updateError;
+                    if (updatedRow) savedJob = updatedRow;
                 } else {
-                    const { error: insertError } = await client.from('jobs').insert([jobPayload]);
+                    const { data: insertedRow, error: insertError } = await client
+                        .from('jobs')
+                        .insert([jobPayload])
+                        .select()
+                        .maybeSingle();
                     if (insertError) throw insertError;
+                    if (insertedRow) savedJob = insertedRow;
                 }
+
+                pingIndexNowForJob(savedJob);
 
                 showToast(editId ? 'Position Updated Successfully!' : 'Position Published Successfully! 🚀', 'success');
                 closePostView();
