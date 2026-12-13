@@ -23,6 +23,10 @@
   ],
   "rewrites": [
     {
+      "source": "/0c05c09c554f41f4b629cd084fae2cbb.txt",
+      "destination": "/api/indexnow-key"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
