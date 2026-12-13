@@ -4465,6 +4465,41 @@
             }).catch(() => {});
         }
 
+        async function saveJobViaRestFallback(editId, jobPayload) {
+            const baseRestUrl = `${SUPABASE_URL}/rest/v1/jobs`;
+            const targetUrl = editId
+                ? `${baseRestUrl}?id=eq.${encodeURIComponent(String(editId))}`
+                : baseRestUrl;
+            const method = editId ? 'PATCH' : 'POST';
+
+            const response = await fetch(targetUrl, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                    'Prefer': 'return=representation'
+                },
+                body: JSON.stringify(editId ? jobPayload : [jobPayload])
+            });
+
+            if (!response.ok) {
+                let errDetail = '';
+                try {
+                    const errBody = await response.json();
+                    errDetail = errBody?.message || errBody?.error || JSON.stringify(errBody);
+                } catch (e) {
+                    try { errDetail = await response.text(); } catch (e2) {}
+                }
+                throw new Error(errDetail || `REST request failed with status ${response.status}`);
+            }
+
+            const rows = await response.json();
+            if (Array.isArray(rows) && rows.length > 0) return rows[0];
+            if (rows && typeof rows === 'object' && !Array.isArray(rows)) return rows;
+            return null;
+        }
+
         async function handleJobFormSubmit(event) {
             event.preventDefault();
             if (!currentRecruiter) {
@@ -4495,8 +4530,6 @@
             const description = rawDesc.replace(/<!--SALARY_META:(.*?)-->/g, '') + metaTag;
 
             try {
-                const client = await ensureSupabaseClient();
-                if (!client) throw new Error('Database connection unavailable. Please check network/SSL.');
                 const recId = currentRecruiter.id;
                 const existingJob = editId ? allJobsData.find(j => String(j.id) === String(editId)) : null;
                 const nextStatus = editId ? (existingJob?.status || 'Open') : 'Open';
@@ -4507,24 +4540,34 @@
                 };
 
                 let savedJob = existingJob ? { ...existingJob, ...jobPayload } : { ...jobPayload };
+                const client = await ensureSupabaseClient();
 
-                if (editId) {
-                    const { data: updatedRow, error: updateError } = await client
-                        .from('jobs')
-                        .update(jobPayload)
-                        .eq('id', editId)
-                        .select()
-                        .maybeSingle();
-                    if (updateError) throw updateError;
-                    if (updatedRow) savedJob = updatedRow;
+                if (client) {
+                    if (editId) {
+                        const { data: updatedRow, error: updateError } = await client
+                            .from('jobs')
+                            .update(jobPayload)
+                            .eq('id', editId)
+                            .select()
+                            .maybeSingle();
+                        if (updateError) throw updateError;
+                        if (updatedRow) savedJob = updatedRow;
+                    } else {
+                        const { data: insertedRow, error: insertError } = await client
+                            .from('jobs')
+                            .insert([jobPayload])
+                            .select()
+                            .maybeSingle();
+                        if (insertError) throw insertError;
+                        if (insertedRow) savedJob = insertedRow;
+                    }
                 } else {
-                    const { data: insertedRow, error: insertError } = await client
-                        .from('jobs')
-                        .insert([jobPayload])
-                        .select()
-                        .maybeSingle();
-                    if (insertError) throw insertError;
-                    if (insertedRow) savedJob = insertedRow;
+                    const restRow = await saveJobViaRestFallback(editId, jobPayload);
+                    if (restRow) {
+                        savedJob = restRow;
+                    } else if (!editId) {
+                        throw new Error('Job saved without returned record ID.');
+                    }
                 }
 
                 pingIndexNowForJob(savedJob);
