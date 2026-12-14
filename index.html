@@ -3248,34 +3248,101 @@
             return lastResult;
         }
 
-        async function fetchJobsFeed() {
-            try {
-                const { data, error } = await executeSupabaseQueryWithRetry((client) => {
-                    let query = client.from('jobs').select('*');
-                    if (currentRole === 'employer' && currentRecruiter) {
-                        query = query.eq('recruiter_id', currentRecruiter.id);
-                    }
-                    return query.order('created_at', { ascending: false });
-                }, 2, 450);
+        const MAX_CLIENT_JOBS_CACHE = 10000;
+        const SUPABASE_FETCH_CHUNK_SIZE = 1000;
+        let activeJobsFetchToken = 0;
 
-                if (error && (!data || data.length === 0)) {
-                    renderJobsUI();
-                    return;
+        async function fetchJobsFeed() {
+            const fetchToken = ++activeJobsFetchToken;
+            try {
+                const collectedJobs = [];
+                const isEmployerScoped = currentRole === 'employer' && Boolean(currentRecruiter?.id);
+
+                for (let offset = 0; offset < MAX_CLIENT_JOBS_CACHE; offset += SUPABASE_FETCH_CHUNK_SIZE) {
+                    if (fetchToken !== activeJobsFetchToken) return;
+
+                    const rangeEnd = Math.min(offset + SUPABASE_FETCH_CHUNK_SIZE - 1, MAX_CLIENT_JOBS_CACHE - 1);
+                    const { data, error } = await executeSupabaseQueryWithRetry((client) => {
+                        let query = client.from('jobs').select('*');
+                        if (isEmployerScoped) {
+                            query = query.eq('recruiter_id', currentRecruiter.id);
+                        } else {
+                            query = query.eq('status', 'Open');
+                        }
+                        return query
+                            .order('created_at', { ascending: false })
+                            .range(offset, rangeEnd);
+                    }, 2, 450);
+
+                    if (fetchToken !== activeJobsFetchToken) return;
+
+                    if (error) {
+                        if (collectedJobs.length === 0) {
+                            renderJobsUI();
+                            return;
+                        }
+                        break;
+                    }
+
+                    if (!Array.isArray(data) || data.length === 0) {
+                        break;
+                    }
+
+                    collectedJobs.push(...data);
+
+                    // Render first chunk immediately so 10,000-job feeds feel instant
+                    if (offset === 0) {
+                        allJobsData = collectedJobs.slice();
+                        renderLandingLatestJobs();
+                        renderJobsUI();
+                    }
+
+                    if (data.length < SUPABASE_FETCH_CHUNK_SIZE) {
+                        break;
+                    }
                 }
-                if (Array.isArray(data)) {
-                    allJobsData = data;
-                }
+
+                if (fetchToken !== activeJobsFetchToken) return;
+                allJobsData = collectedJobs;
                 renderLandingLatestJobs();
                 renderJobsUI();
-            } catch (e) { renderJobsUI(); }
+            } catch (e) {
+                renderJobsUI();
+            }
         }
 
         async function fetchApplicationsFeed() {
             try {
+                if (currentRole !== 'employer' || !currentRecruiter?.id) {
+                    allApplicationsData = [];
+                    return;
+                }
                 const client = await ensureSupabaseClient();
                 if (!client) return;
-                const { data } = await client.from('applications').select('*');
-                allApplicationsData = data || [];
+
+                const jobIds = allJobsData.map(j => j.id).filter(Boolean);
+                if (jobIds.length === 0) {
+                    allApplicationsData = [];
+                    renderJobsUI();
+                    return;
+                }
+
+                const collectedApps = [];
+                const idChunkSize = 200;
+                for (let i = 0; i < jobIds.length; i += idChunkSize) {
+                    const idSlice = jobIds.slice(i, i + idChunkSize);
+                    const { data, error } = await client
+                        .from('applications')
+                        .select('*')
+                        .in('job_id', idSlice)
+                        .order('created_at', { ascending: false })
+                        .limit(5000);
+                    if (!error && Array.isArray(data)) {
+                        collectedApps.push(...data);
+                    }
+                }
+
+                allApplicationsData = collectedApps;
                 renderJobsUI();
             } catch (e) {}
         }
@@ -4451,19 +4518,145 @@
             }
         }
 
-        function pingIndexNowForJob(job) {
-            if (!job || !job.id) return;
-            if (String(job.status || 'Open').toLowerCase() !== 'open') return;
+        const INDEXNOW_CLIENT_BATCH_SIZE = 500;
+        const SUPABASE_WRITE_BATCH_SIZE = 250;
+        const indexNowPendingUrlSet = new Set();
+        let indexNowFlushTimer = null;
 
-            const slug = createJobSlug(job.title || 'job', job.id);
-            const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
-
-            fetch('/api/indexnow', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ urls: [jobUrl] })
-            }).catch(() => {});
+        function chunkList(items, size) {
+            const chunks = [];
+            for (let i = 0; i < items.length; i += size) {
+                chunks.push(items.slice(i, i + size));
+            }
+            return chunks;
         }
+
+        async function flushIndexNowQueue() {
+            if (indexNowFlushTimer) {
+                clearTimeout(indexNowFlushTimer);
+                indexNowFlushTimer = null;
+            }
+            if (indexNowPendingUrlSet.size === 0) return;
+
+            const urlsToSubmit = Array.from(indexNowPendingUrlSet);
+            indexNowPendingUrlSet.clear();
+
+            const batches = chunkList(urlsToSubmit, INDEXNOW_CLIENT_BATCH_SIZE);
+            for (const batch of batches) {
+                try {
+                    await fetch('/api/indexnow', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        keepalive: true,
+                        body: JSON.stringify({ urls: batch })
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function queueIndexNowUrls(urls = [], immediate = false) {
+            for (const u of urls) {
+                const trimmed = String(u || '').trim();
+                if (trimmed) indexNowPendingUrlSet.add(trimmed);
+            }
+            if (indexNowPendingUrlSet.size === 0) return;
+
+            if (immediate || indexNowPendingUrlSet.size >= INDEXNOW_CLIENT_BATCH_SIZE) {
+                flushIndexNowQueue();
+                return;
+            }
+            if (!indexNowFlushTimer) {
+                indexNowFlushTimer = setTimeout(() => {
+                    flushIndexNowQueue();
+                }, 400);
+            }
+        }
+
+        function pingIndexNowForJobs(jobs = []) {
+            const list = Array.isArray(jobs) ? jobs : [jobs];
+            const urls = [];
+            for (const job of list) {
+                if (!job || !job.id) continue;
+                if (String(job.status || 'Open').toLowerCase() !== 'open') continue;
+                const slug = createJobSlug(job.title || 'job', job.id);
+                urls.push(`https://jobrit-portal.vercel.app/job/${slug}`);
+            }
+            if (urls.length > 0) {
+                queueIndexNowUrls(urls, true);
+            }
+        }
+
+        function pingIndexNowForJob(job) {
+            pingIndexNowForJobs([job]);
+        }
+
+        // High-volume bulk job ingestion helper (supports up to 10,000 jobs in 250-row DB chunks + 500-URL IndexNow batches)
+        window.bulkPublishJobs = async function bulkPublishJobs(rawJobs = []) {
+            if (!currentRecruiter || !currentRecruiter.id) {
+                throw new Error('Recruiter sign-in is required before bulk publishing jobs.');
+            }
+            if (!Array.isArray(rawJobs) || rawJobs.length === 0) {
+                throw new Error('Provide a non-empty array of jobs.');
+            }
+            if (rawJobs.length > 10000) {
+                throw new Error('Maximum 10,000 jobs allowed per bulk upload.');
+            }
+
+            const client = await ensureSupabaseClient();
+            if (!client) throw new Error('Database connection unavailable.');
+
+            const normalizedPayloads = rawJobs.map((item) => {
+                const currency = item.currency || 'USD';
+                const pay_rate = item.pay_rate || 'Yearly';
+                const salary_min = item.salary_min || '';
+                const salary_max = item.salary_max || '';
+                const employment_type = item.employment_type || 'Full-time';
+                const metaTag = `<!--SALARY_META:${JSON.stringify({ currency, pay_rate, salary_min, salary_max, employment_type })}-->`;
+                const cleanRawDesc = String(item.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
+
+                return {
+                    title: String(item.title || '').trim(),
+                    company: String(item.company || currentRecruiter.company_name || '').trim(),
+                    category: String(item.category || 'Other / General').trim(),
+                    country: String(item.country || 'United States').trim(),
+                    work_mode: String(item.work_mode || 'Remote').trim(),
+                    salary_min,
+                    salary_max,
+                    currency,
+                    pay_rate,
+                    pay_type: pay_rate,
+                    state: String(item.state || '').trim(),
+                    city: String(item.city || '').trim(),
+                    zip: String(item.zip || '').trim(),
+                    description: cleanRawDesc + metaTag,
+                    recruiter_id: currentRecruiter.id,
+                    status: item.status || 'Open'
+                };
+            }).filter(p => p.title && p.company);
+
+            const writeBatches = chunkList(normalizedPayloads, SUPABASE_WRITE_BATCH_SIZE);
+            const insertedAll = [];
+
+            for (const batch of writeBatches) {
+                const { data, error } = await client
+                    .from('jobs')
+                    .insert(batch)
+                    .select();
+                if (error) throw error;
+                if (Array.isArray(data) && data.length > 0) {
+                    insertedAll.push(...data);
+                    // Non-blocking IndexNow batch trigger per chunk
+                    pingIndexNowForJobs(data);
+                }
+            }
+
+            await fetchJobsFeed();
+            return {
+                ok: true,
+                insertedCount: insertedAll.length,
+                jobs: insertedAll
+            };
+        };
 
         async function saveJobViaRestFallback(editId, jobPayload) {
             const baseRestUrl = `${SUPABASE_URL}/rest/v1/jobs`;
@@ -4575,7 +4768,6 @@
                 showToast(editId ? 'Position Updated Successfully!' : 'Position Published Successfully! 🚀', 'success');
                 closePostView();
                 setAppRole('employer');
-                await fetchJobsFeed();
             } catch (err) {
                 showToast('Error saving position: ' + (err.message || 'Unknown error'), 'error');
             }
