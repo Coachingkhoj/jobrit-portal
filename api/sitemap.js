@@ -59,7 +59,7 @@ async function fetchOpenJobsRange(supabaseUrl, supabaseKey, startOffset, maxRows
   for (let offset = startOffset; offset < targetEnd; offset += PAGE_SIZE) {
     const chunkLimit = Math.min(PAGE_SIZE, targetEnd - offset);
     const endpoint =
-      `${supabaseUrl}/rest/v1/jobs?select=id,title,created_at,updated_at,status` +
+      `${supabaseUrl}/rest/v1/jobs?select=id,title,created_at,status` +
       `&status=eq.Open&order=created_at.desc&limit=${chunkLimit}&offset=${offset}`;
 
     const response = await fetchWithTimeout(endpoint, {
@@ -106,7 +106,7 @@ function buildUrlSetXml(baseUrl, staticUrls, jobs, includeStatic, today) {
   const jobEntries = jobs.map((job) => {
     const slug = createJobSlug(job.title, job.id);
     const loc = `${baseUrl}/job/${encodeURIComponent(slug)}`;
-    const rawDate = job.updated_at || job.created_at;
+    const rawDate = job.created_at;
     const parsedDate =
       rawDate && !Number.isNaN(new Date(rawDate).getTime())
         ? new Date(rawDate).toISOString().split('T')[0]
