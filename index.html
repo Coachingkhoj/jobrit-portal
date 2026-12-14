@@ -3335,7 +3335,7 @@
                         .from('applications')
                         .select('*')
                         .in('job_id', idSlice)
-                        .order('created_at', { ascending: false })
+                        .order('applied_at', { ascending: false })
                         .limit(5000);
                     if (!error && Array.isArray(data)) {
                         collectedApps.push(...data);
