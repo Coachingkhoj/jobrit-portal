@@ -1,5 +1,6 @@
 const BATCH_SIZE = 500;
 const MAX_URLS_PER_REQUEST = 10000;
+const BATCH_TIMEOUT_MS = 8000;
 
 function chunkArray(items, size) {
   const chunks = [];
@@ -14,12 +15,12 @@ function normalizeAndFilterUrls(rawUrls, expectedHost) {
   const validUrls = [];
 
   for (const raw of rawUrls) {
-    const trimmed = String(raw ?? "").trim();
+    const trimmed = String(raw ?? '').trim();
     if (!trimmed) continue;
 
     try {
       const parsed = new URL(trimmed);
-      const isValidProtocol = parsed.protocol === "https:" || parsed.protocol === "http:";
+      const isValidProtocol = parsed.protocol === 'https:' || parsed.protocol === 'http:';
       if (!isValidProtocol || parsed.hostname !== expectedHost) {
         continue;
       }
@@ -36,32 +37,49 @@ function normalizeAndFilterUrls(rawUrls, expectedHost) {
   return validUrls;
 }
 
+async function postIndexNowBatch(payload, timeoutMs = BATCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8'
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const key = process.env.INDEXNOW_KEY || "0c05c09c554f41f4b629cd084fae2cbb";
-  const host = (process.env.SITE_HOST || "jobrit-portal.vercel.app").trim();
+  const key = process.env.INDEXNOW_KEY || '0c05c09c554f41f4b629cd084fae2cbb';
+  const host = (process.env.SITE_HOST || 'jobrit-portal.vercel.app').trim();
   const keyLocation = `https://${host}/${key}.txt`;
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
 
     if (!Array.isArray(body?.urls) || body.urls.length === 0) {
-      return res.status(400).json({ error: "urls array is required" });
+      return res.status(400).json({ error: 'urls array is required' });
     }
 
     if (body.urls.length > MAX_URLS_PER_REQUEST) {
       return res.status(413).json({
-        error: `Too many URLs in one call. Maximum allowed is ${MAX_URLS_PER_REQUEST}.`,
+        error: `Too many URLs in one call. Maximum allowed is ${MAX_URLS_PER_REQUEST}.`
       });
     }
 
     const urlList = normalizeAndFilterUrls(body.urls, host);
     if (!urlList.length) {
       return res.status(400).json({
-        error: `No valid URLs found matching host ${host}`,
+        error: `No valid URLs found matching host ${host}`
       });
     }
 
@@ -72,17 +90,11 @@ export default async function handler(req, res) {
       const batch = batches[i];
 
       try {
-        const response = await fetch("https://api.indexnow.org/indexnow", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-          },
-          body: JSON.stringify({
-            host,
-            key,
-            keyLocation,
-            urlList: batch,
-          }),
+        const response = await postIndexNowBatch({
+          host,
+          key,
+          keyLocation,
+          urlList: batch
         });
 
         const text = await response.text();
@@ -91,15 +103,18 @@ export default async function handler(req, res) {
           ok: response.ok,
           status: response.status,
           count: batch.length,
-          message: text || (response.ok ? "Submitted to IndexNow" : "IndexNow batch error"),
+          message: text || (response.ok ? 'Submitted to IndexNow' : 'IndexNow batch error')
         });
       } catch (batchErr) {
+        const isTimeout = batchErr?.name === 'AbortError';
         batchResults.push({
           batchIndex: i,
           ok: false,
-          status: 502,
+          status: isTimeout ? 504 : 502,
           count: batch.length,
-          message: batchErr?.message || "Network error during IndexNow batch",
+          message: isTimeout
+            ? 'IndexNow batch request timed out'
+            : batchErr?.message || 'Network error during IndexNow batch'
         });
       }
     }
@@ -122,9 +137,9 @@ export default async function handler(req, res) {
       submittedCount,
       batchCount: batches.length,
       failedBatchCount: failedBatches.length,
-      batches: batchResults,
+      batches: batchResults
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || "IndexNow request failed" });
+    return res.status(500).json({ error: err.message || 'IndexNow request failed' });
   }
 }
