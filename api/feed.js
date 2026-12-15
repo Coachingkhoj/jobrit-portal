@@ -15,13 +15,13 @@ export default async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
     return res.status(500).json({
       error:
-        'Missing Supabase environment variables in Vercel. Set SUPABASE_URL and SUPABASE_ANON_KEY (or VITE_ / NEXT_PUBLIC_ equivalents) and redeploy.',
+        'Missing Supabase environment variables in Vercel. Set SUPABASE_URL and SUPABASE_ANON_KEY and redeploy.',
     });
   }
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/jobs?select=id,title,company,location,employment_type,description,created_at,country,state,city,zip,category,work_mode,status,salary_min,salary_max,currency,show_salary,pay_rate,pay_type&status=ilike.active&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/jobs?select=id,title,company,location,employment_type,description,created_at,country,state,city,zip,category,work_mode,status,salary_min,salary_max,currency,show_salary,pay_rate,pay_type&status=ilike.open&order=created_at.desc`,
       {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -36,25 +36,46 @@ export default async function handler(req, res) {
 
     const jobs = await response.json();
 
+    const extractSalaryMeta = (job) => {
+      let currency = job.currency || 'USD';
+      let payRate = job.pay_rate || job.pay_type || 'Yearly';
+      let salaryMin = job.salary_min || '';
+      let salaryMax = job.salary_max || '';
+      let employmentType = job.employment_type || 'Full-time';
+
+      if (job.description && job.description.includes('<!--SALARY_META:')) {
+        try {
+          const match = job.description.match(/<!--SALARY_META:(.*?)-->/);
+          if (match && match[1]) {
+            const parsed = JSON.parse(match[1]);
+            if (parsed.currency) currency = parsed.currency;
+            if (parsed.pay_rate) payRate = parsed.pay_rate;
+            if (parsed.salary_min) salaryMin = parsed.salary_min;
+            if (parsed.salary_max) salaryMax = parsed.salary_max;
+            if (parsed.employment_type) employmentType = parsed.employment_type;
+          }
+        } catch (e) {}
+      }
+
+      return { currency, payRate, salaryMin, salaryMax, employmentType };
+    };
+
     const buildSlug = (title, id) => {
       const cleanTitle = (title || 'job')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
-      return `${cleanTitle}-${id}`;
+      return `${cleanTitle || 'job'}-${id}`;
     };
 
-    const formatSalary = (job) => {
+    const formatSalary = (job, meta) => {
       if (job.show_salary === false) return '';
-      const curr = job.currency || 'USD';
-      if (job.salary_min && job.salary_max) {
-        return `${curr} ${job.salary_min} - ${job.salary_max}`;
+      const curr = meta.currency || 'USD';
+      if (meta.salaryMin && meta.salaryMax) {
+        return `${curr} ${meta.salaryMin} - ${meta.salaryMax} / ${meta.payRate}`;
       }
-      if (job.salary_min) {
-        return `${curr} ${job.salary_min}`;
-      }
-      if (job.pay_rate) {
-        return `${curr} ${job.pay_rate}${job.pay_type ? ` / ${job.pay_type}` : ''}`;
+      if (meta.salaryMin) {
+        return `${curr} ${meta.salaryMin} / ${meta.payRate}`;
       }
       return '';
     };
@@ -82,10 +103,12 @@ export default async function handler(req, res) {
 
     const xmlItems = jobs
       .map((job) => {
+        const meta = extractSalaryMeta(job);
+        const cleanDesc = String(job.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
         const slug = buildSlug(job.title, job.id);
         const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
         const region = formatLocation(job);
-        const salary = formatSalary(job);
+        const salary = formatSalary(job, meta);
         const pubDate = formatDate(job.created_at);
 
         return `
@@ -97,11 +120,11 @@ export default async function handler(req, res) {
     <city><![CDATA[${job.city || ''}]]></city>
     <zip><![CDATA[${job.zip || ''}]]></zip>
     <salary><![CDATA[${salary}]]></salary>
-    <description><![CDATA[${job.description || ''}]]></description>
+    <description><![CDATA[${cleanDesc}]]></description>
     <company><![CDATA[${job.company || 'Confidential'}]]></company>
     <pubdate>${pubDate}</pubdate>
     <updated>${pubDate}</updated>
-    <jobtype><![CDATA[${job.employment_type || 'Full-time'}]]></jobtype>
+    <jobtype><![CDATA[${meta.employmentType}]]></jobtype>
     <category><![CDATA[${job.category || ''}]]></category>
     <workmode><![CDATA[${job.work_mode || ''}]]></workmode>
   </job>`;
