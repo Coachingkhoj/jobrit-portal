@@ -65,6 +65,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/api/feed.xml",
+      "destination": "/api/feed"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },
