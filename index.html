@@ -1251,23 +1251,66 @@
             t.innerText = message; c.appendChild(t); setTimeout(() => t.remove(), 3000);
         }
 
+        async function fetchJobsRestFallback() {
+            try {
+                const params = new URLSearchParams();
+                params.set('select', '*');
+                params.set('order', 'created_at.desc');
+                params.set('limit', '1000');
+                if (currentRole === 'employer' && currentRecruiter?.id) {
+                    params.set('recruiter_id', `eq.${currentRecruiter.id}`);
+                } else {
+                    params.set('status', 'ilike.open');
+                }
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/jobs?${params.toString()}`, {
+                    headers: {
+                        apikey: SUPABASE_ANON_KEY,
+                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                return Array.isArray(data) ? data : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
         async function fetchJobsFeed() {
             try {
-                const client = await ensureSupabaseClient(); if (!client) return;
-                let query = client.from('jobs').select('*');
-                if (currentRole === 'employer' && currentRecruiter?.id) query = query.eq('recruiter_id', currentRecruiter.id);
-                else query = query.eq('status', 'Open');
-                const { data, error } = await query.order('created_at', { ascending: false }).limit(1000);
-                if (!error && Array.isArray(data)) { allJobsData = data; renderLandingLatestJobs(); renderJobsUI(); }
+                const client = await ensureSupabaseClient();
+                if (client) {
+                    let query = client.from('jobs').select('*');
+                    if (currentRole === 'employer' && currentRecruiter?.id) query = query.eq('recruiter_id', currentRecruiter.id);
+                    else query = query.ilike('status', 'open');
+                    const { data, error } = await query.order('created_at', { ascending: false }).limit(1000);
+                    if (!error && Array.isArray(data)) { allJobsData = data; renderLandingLatestJobs(); renderJobsUI(); return; }
+                }
+                const restData = await fetchJobsRestFallback();
+                if (Array.isArray(restData)) { allJobsData = restData; renderLandingLatestJobs(); renderJobsUI(); }
             } catch (e) {}
         }
         async function fetchApplicationsFeed() {
             try {
                 if (currentRole !== 'employer' || !currentRecruiter?.id) { allApplicationsData = []; return; }
-                const client = await ensureSupabaseClient(); if (!client) return;
-                const jobIds = allJobsData.map(j => j.id).filter(Boolean); if (!jobIds.length) { allApplicationsData = []; renderJobsUI(); return; }
-                const { data, error } = await client.from('applications').select('*').in('job_id', jobIds).order('applied_at', { ascending: false }).limit(5000);
-                if (!error && Array.isArray(data)) { allApplicationsData = data; renderJobsUI(); }
+                const jobIds = allJobsData.map(j => j.id).filter(Boolean);
+                if (!jobIds.length) { allApplicationsData = []; renderJobsUI(); return; }
+                const client = await ensureSupabaseClient();
+                if (client) {
+                    const { data, error } = await client.from('applications').select('*').in('job_id', jobIds).order('applied_at', { ascending: false }).limit(5000);
+                    if (!error && Array.isArray(data)) { allApplicationsData = data; renderJobsUI(); return; }
+                }
+                const encodedIds = jobIds.map(id => encodeURIComponent(id)).join(',');
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/applications?select=*&job_id=in.(${encodedIds})&order=applied_at.desc&limit=5000`, {
+                    headers: {
+                        apikey: SUPABASE_ANON_KEY,
+                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) { allApplicationsData = data; renderJobsUI(); }
+                }
             } catch (e) {}
         }
 
