@@ -1037,7 +1037,8 @@
                 setAppRole(savedRole, false);
             }
             ensureSupabaseClient().then((client) => {
-                if (client) { fetchJobsFeed(); if (currentRole) fetchApplicationsFeed(); }
+                fetchJobsFeed();
+                if (currentRole) fetchApplicationsFeed();
             });
         });
 
@@ -1336,10 +1337,11 @@
                     if (currentRole === 'employer' && currentRecruiter?.id) query = query.eq('recruiter_id', currentRecruiter.id);
                     else query = query.ilike('status', 'open');
                     const { data, error } = await query.order('created_at', { ascending: false }).limit(1000);
-                    if (!error && Array.isArray(data)) { allJobsData = data; renderLandingLatestJobs(); renderJobsUI(); return; }
+                    if (!error && Array.isArray(data) && data.length > 0) { allJobsData = data; renderLandingLatestJobs(); renderJobsUI(); return; }
                 }
                 const restData = await fetchJobsRestFallback();
-                if (Array.isArray(restData)) { allJobsData = restData; renderLandingLatestJobs(); renderJobsUI(); }
+                if (Array.isArray(restData) && restData.length > 0) { allJobsData = restData; renderLandingLatestJobs(); renderJobsUI(); return; }
+                if (Array.isArray(restData) && allJobsData.length === 0) { allJobsData = restData; renderLandingLatestJobs(); renderJobsUI(); }
             } catch (e) {}
         }
         async function fetchApplicationsFeed() {
@@ -1640,4 +1642,3 @@
     </footer>
 </body>
 </html>
-
