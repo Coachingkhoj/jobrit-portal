@@ -36,11 +36,27 @@ export default async function handler(req, res) {
 
     const jobs = await response.json();
 
+    const cleanNumericPay = (val) => {
+      if (val === null || val === undefined) return '';
+      const raw = String(val).trim();
+      if (!raw) return '';
+      const cleaned = raw.replace(/[^0-9.,-]/g, '').trim();
+      return cleaned;
+    };
+
+    const normalizePayRate = (rate) => {
+      const r = String(rate || 'Yearly').trim().toLowerCase();
+      if (r.includes('hour')) return 'Hourly';
+      if (r.includes('week')) return 'Weekly';
+      if (r.includes('month')) return 'Monthly';
+      return 'Yearly';
+    };
+
     const extractSalaryMeta = (job) => {
       let currency = job.currency || 'USD';
       let payRate = job.pay_rate || job.pay_type || 'Yearly';
-      let salaryMin = job.salary_min || '';
-      let salaryMax = job.salary_max || '';
+      let salaryMin = job.salary_min ?? '';
+      let salaryMax = job.salary_max ?? '';
       let employmentType = job.employment_type || 'Full-time';
 
       if (job.description && job.description.includes('<!--SALARY_META:')) {
@@ -50,14 +66,24 @@ export default async function handler(req, res) {
             const parsed = JSON.parse(match[1]);
             if (parsed.currency) currency = parsed.currency;
             if (parsed.pay_rate) payRate = parsed.pay_rate;
-            if (parsed.salary_min) salaryMin = parsed.salary_min;
-            if (parsed.salary_max) salaryMax = parsed.salary_max;
+            if (parsed.salary_min !== undefined && parsed.salary_min !== null && parsed.salary_min !== '') {
+              salaryMin = parsed.salary_min;
+            }
+            if (parsed.salary_max !== undefined && parsed.salary_max !== null && parsed.salary_max !== '') {
+              salaryMax = parsed.salary_max;
+            }
             if (parsed.employment_type) employmentType = parsed.employment_type;
           }
         } catch (e) {}
       }
 
-      return { currency, payRate, salaryMin, salaryMax, employmentType };
+      return {
+        currency: String(currency || 'USD').trim().toUpperCase(),
+        payRate: normalizePayRate(payRate),
+        salaryMin: cleanNumericPay(salaryMin),
+        salaryMax: cleanNumericPay(salaryMax),
+        employmentType: String(employmentType || 'Full-time').trim(),
+      };
     };
 
     const buildSlug = (title, id) => {
@@ -71,23 +97,52 @@ export default async function handler(req, res) {
     const formatSalary = (job, meta) => {
       if (job.show_salary === false) return '';
       const curr = meta.currency || 'USD';
-      if (meta.salaryMin && meta.salaryMax) {
-        return `${curr} ${meta.salaryMin} - ${meta.salaryMax} / ${meta.payRate}`;
+      const minNum = Number(String(meta.salaryMin || '').replace(/,/g, ''));
+      const maxNum = Number(String(meta.salaryMax || '').replace(/,/g, ''));
+      const hasMin = Number.isFinite(minNum) && minNum > 0;
+      const hasMax = Number.isFinite(maxNum) && maxNum > 0;
+
+      if (hasMin && hasMax && minNum !== maxNum) {
+        const low = Math.min(minNum, maxNum);
+        const high = Math.max(minNum, maxNum);
+        return `${curr} ${low} - ${high} / ${meta.payRate}`;
       }
-      if (meta.salaryMin) {
-        return `${curr} ${meta.salaryMin} / ${meta.payRate}`;
+      if (hasMin || hasMax) {
+        const single = hasMin ? minNum : maxNum;
+        return `${curr} ${single} / ${meta.payRate}`;
       }
       return '';
     };
 
+    const cleanDescription = (rawDesc) => {
+      const withoutMeta = String(rawDesc || '').replace(/<!--SALARY_META:[\s\S]*?-->/g, '');
+      return withoutMeta
+        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<\/(p|div|li|h[1-6]|tr|br)>/gi, '\n')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\n\s*\n+/g, '\n\n')
+        .trim();
+    };
+
     const formatLocation = (job) => {
-      if (job.location && job.location.trim() !== '') return job.location.trim();
-      const parts = [job.city, job.state, job.country].filter(Boolean);
+      if (job.location && String(job.location).trim() !== '') return String(job.location).trim();
+      const parts = [job.city, job.state, job.country]
+        .map((v) => String(v || '').trim())
+        .filter(Boolean);
       return parts.length > 0 ? parts.join(', ') : (job.work_mode || 'Remote');
     };
 
     const formatDate = (dateStr) => {
       const d = dateStr ? new Date(dateStr) : new Date();
+      if (Number.isNaN(d.getTime())) return '';
       const day = String(d.getDate()).padStart(2, '0');
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const year = d.getFullYear();
@@ -101,10 +156,12 @@ export default async function handler(req, res) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-    const xmlItems = jobs
+    const escapeCdata = (str) => String(str || '').replace(/]]>/g, ']]]]><![CDATA[>');
+
+    const xmlItems = (Array.isArray(jobs) ? jobs : [])
       .map((job) => {
         const meta = extractSalaryMeta(job);
-        const cleanDesc = String(job.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
+        const descText = cleanDescription(job.description);
         const slug = buildSlug(job.title, job.id);
         const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
         const region = formatLocation(job);
@@ -113,20 +170,20 @@ export default async function handler(req, res) {
 
         return `
   <job id="${escapeAttr(job.id)}">
-    <link><![CDATA[${jobUrl}]]></link>
-    <name><![CDATA[${job.title || ''}]]></name>
-    <region><![CDATA[${region}]]></region>
-    <country><![CDATA[${job.country || ''}]]></country>
-    <city><![CDATA[${job.city || ''}]]></city>
-    <zip><![CDATA[${job.zip || ''}]]></zip>
-    <salary><![CDATA[${salary}]]></salary>
-    <description><![CDATA[${cleanDesc}]]></description>
-    <company><![CDATA[${job.company || 'Confidential'}]]></company>
+    <link><![CDATA[${escapeCdata(jobUrl)}]]></link>
+    <name><![CDATA[${escapeCdata(job.title || '')}]]></name>
+    <region><![CDATA[${escapeCdata(region)}]]></region>
+    <country><![CDATA[${escapeCdata(job.country || '')}]]></country>
+    <city><![CDATA[${escapeCdata(job.city || '')}]]></city>
+    <zip><![CDATA[${escapeCdata(job.zip || '')}]]></zip>
+    <salary><![CDATA[${escapeCdata(salary)}]]></salary>
+    <description><![CDATA[${escapeCdata(descText)}]]></description>
+    <company><![CDATA[${escapeCdata(job.company || 'Confidential')}]]></company>
     <pubdate>${pubDate}</pubdate>
     <updated>${pubDate}</updated>
-    <jobtype><![CDATA[${meta.employmentType}]]></jobtype>
-    <category><![CDATA[${job.category || ''}]]></category>
-    <workmode><![CDATA[${job.work_mode || ''}]]></workmode>
+    <jobtype><![CDATA[${escapeCdata(meta.employmentType)}]]></jobtype>
+    <category><![CDATA[${escapeCdata(job.category || '')}]]></category>
+    <workmode><![CDATA[${escapeCdata(job.work_mode || '')}]]></workmode>
   </job>`;
       })
       .join('');
@@ -136,7 +193,7 @@ export default async function handler(req, res) {
 </jobs>`;
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate');
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
     return res.status(200).send(xmlFeed);
   } catch (error) {
     return res.status(500).json({ error: error.message });
