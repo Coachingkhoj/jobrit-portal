@@ -1086,38 +1086,90 @@
             const email = document.getElementById('signup-email').value.trim().toLowerCase();
             const password = document.getElementById('signup-password').value.trim();
             try {
+                let existingRec = null;
                 const client = await ensureSupabaseClient();
-                if (!client) throw new Error('Connection unavailable.');
-                const { data: existingRec } = await client.from('recruiters').select('*').eq('email', email).maybeSingle();
+                if (client) {
+                    const res = await client.from('recruiters').select('*').eq('email', email).maybeSingle();
+                    existingRec = res.data;
+                } else {
+                    const rows = await supabaseRestFetch(`recruiters?select=*&email=eq.${encodeURIComponent(email)}&limit=1`);
+                    existingRec = Array.isArray(rows) && rows.length ? rows[0] : null;
+                }
+
                 if (existingRec) {
                     if (existingRec.password && existingRec.password !== password) throw new Error('Account already exists. Please use Sign In.');
                     currentRecruiter = existingRec;
-                } else {
+                } else if (client) {
                     const { data: newRec, error } = await client.from('recruiters').insert([{ name, email, password, hiring_type: 'Agency', company_name: companyName }]).select().single();
                     if (error) throw error;
                     currentRecruiter = newRec;
+                } else {
+                    const rows = await supabaseRestFetch('recruiters', {
+                        method: 'POST',
+                        prefer: 'return=representation',
+                        body: [{ name, email, password, hiring_type: 'Agency', company_name: companyName }]
+                    });
+                    currentRecruiter = Array.isArray(rows) && rows.length ? rows[0] : null;
+                    if (!currentRecruiter) throw new Error('Unable to create recruiter account.');
                 }
                 safeStorageSet('jobrit_current_recruiter', JSON.stringify(currentRecruiter));
                 const shouldOpenPost = pendingPostAfterAuth; pendingPostAfterAuth = false;
                 document.getElementById('recruiter-auth-view').classList.add('hidden'); updateAuthNavUI();
                 if (shouldOpenPost) openPostView(); else setAppRole('employer');
-            } catch (err) { showToast(err.message, 'error'); }
+            } catch (err) { showToast(err.message || 'Sign up failed.', 'error'); }
         }
+        async function supabaseRestFetch(path, { method = 'GET', body = null, prefer = null } = {}) {
+            const headers = {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            };
+            if (prefer) headers['Prefer'] = prefer;
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+                method,
+                headers,
+                body: body ? JSON.stringify(body) : undefined
+            });
+            const text = await res.text();
+            let json = null;
+            try { json = text ? JSON.parse(text) : null; } catch (e) {}
+            if (!res.ok) {
+                const msg = (json && (json.message || json.error_description || json.hint)) || text || `HTTP ${res.status}`;
+                const err = new Error(msg);
+                err.status = res.status;
+                throw err;
+            }
+            return json;
+        }
+
         async function handleRecruiterSignIn(event) {
             event.preventDefault();
             const email = document.getElementById('signin-email').value.trim().toLowerCase();
             const password = document.getElementById('signin-password').value.trim();
             try {
+                let data = null;
+                let sdkError = null;
                 const client = await ensureSupabaseClient();
-                if (!client) throw new Error('Connection unavailable.');
-                const { data, error } = await client.from('recruiters').select('*').eq('email', email).single();
-                if (error || !data) throw new Error('Account not found. Please Sign Up first!');
-                if (data.password !== password) throw new Error('Incorrect Password!');
-                currentRecruiter = data; safeStorageSet('jobrit_current_recruiter', JSON.stringify(data));
+                if (client) {
+                    const res = await client.from('recruiters').select('*').eq('email', email).maybeSingle();
+                    data = res.data;
+                    sdkError = res.error;
+                }
+                if (!data && (!client || sdkError)) {
+                    const rows = await supabaseRestFetch(`recruiters?select=*&email=eq.${encodeURIComponent(email)}&limit=1`);
+                    data = Array.isArray(rows) && rows.length ? rows[0] : null;
+                }
+                if (!data) throw new Error('Account not found. Please Sign Up first!');
+                if (data.password && data.password !== password) throw new Error('Incorrect Password!');
+                currentRecruiter = data;
+                safeStorageSet('jobrit_current_recruiter', JSON.stringify(data));
                 const shouldOpenPost = pendingPostAfterAuth; pendingPostAfterAuth = false;
                 document.getElementById('recruiter-auth-view').classList.add('hidden'); updateAuthNavUI();
                 if (shouldOpenPost) openPostView(); else setAppRole('employer');
-            } catch (err) { showToast(err.message, 'error'); }
+            } catch (err) {
+                const msg = err && err.message ? err.message : 'Unable to sign in.';
+                showToast(msg, 'error');
+            }
         }
         function handleRecruiterLogout() {
             safeStorageRemove('jobrit_current_recruiter'); setPostViewPersisted(false); currentRecruiter = null; pendingPostAfterAuth = false; updateAuthNavUI(); showToast('Logged out', 'success'); goHomeLanding();
@@ -1588,3 +1640,4 @@
     </footer>
 </body>
 </html>
+
