@@ -108,6 +108,16 @@
     </script>
 
     <style>
+        .edit-split-group { position: relative; display: inline-flex; align-items: stretch; border-radius: 8px; background-color: #ffffff; border: 1px solid #dbe2ea; overflow: visible; }
+        .edit-split-main { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; font-size: 12px; font-weight: 600; color: #1e293b; background-color: #ffffff; border: 0; border-top-left-radius: 8px; border-bottom-left-radius: 8px; cursor: pointer; white-space: nowrap; }
+        .edit-split-main:hover { background-color: #f8fafc; }
+        .edit-split-arrow { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; font-size: 10px; color: #475569; background-color: #f8fafc; border: 0; border-left: 1px solid #e2e8f0; border-top-right-radius: 8px; border-bottom-right-radius: 8px; cursor: pointer; }
+        .edit-split-arrow:hover { background-color: #eff6ff; color: #1d4ed8; }
+        .edit-split-menu { display: none; position: absolute; top: calc(100% + 5px); right: 0; min-width: 148px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.18); padding: 4px; z-index: 50; }
+        .edit-split-menu.open { display: block; }
+        .edit-split-option { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; color: #334155; background: transparent; border: 0; border-radius: 7px; cursor: pointer; text-align: left; }
+        .edit-split-option:hover { background-color: #eff6ff; color: #1d4ed8; }
+
         /* Split Status Filter Button (Open default + arrow dropdown for Paused, Closed, All) */
         .status-split-wrapper { position: relative; display: inline-flex; align-items: stretch; border-radius: 8px; background-color: #f8fafc; padding: 2px; border: 1px solid #e2e8f0; }
         .status-split-group { display: inline-flex; align-items: stretch; border-radius: 6px; background-color: #ffffff; border: 1px solid #dbe2ea; overflow: hidden; }
@@ -319,6 +329,273 @@
         .brand-home-icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid #e2e8f0; background-color: #f8fafc; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer; }
         .brand-home-label { display: none; }
         @media (min-width: 640px) { .brand-home-label { display: inline-block; } .brand-wordmark-text { font-size: 1.5rem; } }
+    
+        /* SaaS Layout & Alignment Polish (Non-destructive) */
+        :root {
+            --saas-container-max: 92vw;
+            --saas-container-cap: 1560px;
+            --saas-surface-tint: #f6f8fb;
+        }
+        .site-sticky-header > div,
+        #landing-hero-section .indeed-hero-blue-curve > div,
+        #landing-hero-section > div.max-w-6xl,
+        #active-dashboard-wrapper .max-w-6xl,
+        #job-detail-full-view .max-w-6xl,
+        #recruiter-auth-view .max-w-6xl,
+        footer > div {
+            max-width: min(var(--saas-container-max), var(--saas-container-cap)) !important;
+            width: 100%;
+        }
+        @media (min-width: 1280px) {
+            .site-sticky-header > div,
+            #landing-hero-section .indeed-hero-blue-curve > div,
+            #landing-hero-section > div.max-w-6xl,
+            #active-dashboard-wrapper .max-w-6xl,
+            #job-detail-full-view .max-w-6xl,
+            #recruiter-auth-view .max-w-6xl,
+            footer > div {
+                padding-left: 2rem !important;
+                padding-right: 2rem !important;
+            }
+        }
+        #landing-hero-section {
+            background-color: var(--saas-surface-tint);
+        }
+        .indeed-hero-blue-curve {
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 12px 28px -18px rgba(9, 44, 110, 0.35);
+        }
+        .hero-photo-frame {
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 18px 36px -14px rgba(4, 16, 44, 0.45);
+        }
+        .saas-step-card {
+            border-radius: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .saas-step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.14);
+        }
+        #landing-latest-jobs-grid .saas-job-row-card {
+            border-radius: 12px;
+        }
+        #landing-latest-jobs-grid .saas-job-row-card h4 {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        footer.bg-white {
+            background-color: #ffffff;
+        }
+        /* Recruiter Auth View Polish (v10) */
+        #recruiter-auth-view .auth-hero-band {
+            padding-top: 1.75rem;
+            padding-bottom: 4.5rem;
+        }
+        #recruiter-auth-view .auth-card-overlap {
+            margin-top: -2.75rem;
+            padding-bottom: 1.5rem;
+        }
+        #recruiter-auth-view .auth-pipeline-card {
+            padding: 1.5rem;
+            gap: 1.125rem;
+        }
+        #recruiter-auth-view .auth-pipeline-step {
+            padding: 0.875rem;
+            border-radius: 0.875rem;
+        }
+        @media (min-width: 640px) {
+            #recruiter-auth-view .auth-hero-band {
+                padding-top: 2.25rem;
+                padding-bottom: 5.25rem;
+            }
+            #recruiter-auth-view .auth-card-overlap {
+                margin-top: -3.25rem;
+                padding-bottom: 2rem;
+            }
+        }
+        #recruiter-auth-view + footer.bg-white {
+            margin-top: 0 !important;
+        }
+
+        /* Dashboard SaaS Visual Polish (No feature additions) */
+        footer.bg-white {
+            position: relative;
+            z-index: 10;
+            clear: both;
+            overflow: visible;
+            margin-top: 3.5rem !important;
+            border-top: 1px solid #e2e8f0;
+            background-color: #ffffff;
+        }
+        footer.bg-white > div {
+            min-width: 0;
+            padding-top: 2rem !important;
+            padding-bottom: 2rem !important;
+        }
+        footer.bg-white > div > div {
+            min-width: 0;
+            flex-shrink: 0;
+        }
+        .site-sticky-header {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(12px) saturate(140%);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        }
+        #active-dashboard-wrapper .saas-workspace-header {
+            background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        #dashboard-hero-title {
+            letter-spacing: -0.025em;
+            color: #0f172a;
+        }
+        #active-dashboard-wrapper .saas-search-command-bar {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+        #active-dashboard-wrapper .saas-search-field {
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #active-dashboard-wrapper .saas-search-field:focus-within {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.10);
+        }
+        #active-dashboard-wrapper .saas-pipeline-surface {
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 32px -22px rgba(15, 23, 42, 0.18);
+        }
+        #active-dashboard-wrapper .saas-job-row-card {
+            border-radius: 12px;
+            border: 1px solid #e6eaf0;
+            background-color: #ffffff;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        #active-dashboard-wrapper .saas-job-row-card:hover {
+            border-color: #cbd5e1;
+            background-color: #fcfdff;
+            box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.16);
+        }
+        #active-dashboard-wrapper .saas-action-btn,
+        #active-dashboard-wrapper .edit-split-group {
+            border-color: #dbe2ea;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #active-dashboard-wrapper .saas-action-btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        #active-dashboard-wrapper .status-split-wrapper {
+            border-radius: 10px;
+            background-color: #f1f5f9;
+            border-color: #e2e8f0;
+        }
+        #unified-job-list > div:last-child {
+            border-top-color: #eef2f6;
+        }
+
+        /* Next-level SaaS Polish (Zero feature additions) */
+        ::selection {
+            background-color: #dbeafe;
+            color: #0f172a;
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: #94a3b8;
+            opacity: 1;
+        }
+        #active-dashboard-wrapper .status-split-main,
+        #active-dashboard-wrapper .status-split-option,
+        #active-dashboard-wrapper #sort-jobs-select,
+        #unified-job-list .text-slate-800 {
+            font-variant-numeric: tabular-nums;
+        }
+        #active-dashboard-wrapper .saas-action-btn:active,
+        #active-dashboard-wrapper .edit-split-main:active,
+        #active-dashboard-wrapper .edit-split-arrow:active,
+        #active-dashboard-wrapper .status-split-main:active,
+        #active-dashboard-wrapper .status-split-arrow:active {
+            transform: scale(0.985);
+        }
+        #active-dashboard-wrapper .edit-split-menu,
+        #active-dashboard-wrapper .status-split-menu {
+            transform-origin: top right;
+            animation: saasMenuPop 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes saasMenuPop {
+            from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #active-dashboard-wrapper .saas-workspace-header {
+            padding-top: 1.05rem !important;
+            padding-bottom: 1.05rem !important;
+        }
+        #active-dashboard-wrapper main.max-w-6xl {
+            padding-top: 1.1rem !important;
+        }
+        #active-dashboard-wrapper .saas-job-row-card .text-slate-300 {
+            color: #cbd5e1;
+            opacity: 0.7;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Browse Page Polish */
+        .browse-filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .browse-filter-chip:hover {
+            background-color: #dbeafe;
+        }
+        .browse-skeleton-row {
+            height: 76px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: browseShimmer 1.3s ease-in-out infinite;
+        }
+        @keyframes browseShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @media (max-width: 639px) {
+            #active-dashboard-wrapper .saas-job-row-card .saas-action-btn,
+            #active-dashboard-wrapper .saas-job-row-card .btn-primary-action {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+        }
+
     </style>
 </head>
 <body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col justify-between antialiased">
@@ -370,7 +647,7 @@
 
     <!-- Landing Hero -->
     <section id="landing-hero-section" class="bg-white">
-        <div class="indeed-hero-blue-curve pt-12 pb-14 sm:pt-16 sm:pb-16 px-4 sm:px-6">
+        <div class="indeed-hero-blue-curve pt-12 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-6 space-y-5 text-left text-white">
                     <span class="saas-hero-pill">
@@ -399,7 +676,7 @@
             </div>
         </div>
 
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
             <div class="text-center max-w-2xl mx-auto space-y-2.5">
                 <span class="saas-pill-badge">HOW JOBRIT PRO WORKS</span>
                 <h3 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Built for Fast Hiring &amp; Effortless Job Search</h3>
@@ -432,7 +709,7 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 space-y-5">
+            <div class="pt-6 border-t border-slate-200/80 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="space-y-1">
                         <span class="saas-pill-badge">LIVE OPPORTUNITIES</span>
@@ -741,8 +1018,8 @@
 
     <!-- Recruiter Auth View -->
     <div id="recruiter-auth-view" class="hidden flex-grow flex flex-col bg-slate-50">
-        <div class="w-full text-white" style="background: linear-gradient(132deg, #072359 0%, #0b3991 54%, #164ec9 100%);">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8 sm:pb-20 flex flex-wrap items-center justify-between gap-4">
+        <div class="w-full text-white auth-hero-band" style="background: linear-gradient(132deg, #072359 0%, #0b3991 54%, #164ec9 100%);">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
                 <div class="space-y-1.5">
                     <span class="saas-hero-pill"><i class="fa-solid fa-bolt text-yellow-300 text-[10px]"></i> JOBRIT PRO • RECRUITER WORKSPACE</span>
                     <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Hire top talent <span class="text-yellow-300">faster</span> with Jobrit Pro</h2>
@@ -751,7 +1028,7 @@
                 <button type="button" onclick="closeRecruiterAuthModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer" style="background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24);"><i class="fa-solid fa-arrow-left text-[11px]"></i> Back to Portal</button>
             </div>
         </div>
-        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-6 pb-10 relative z-20 flex-grow">
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 auth-card-overlap relative z-20">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
                 <div class="lg:col-span-6 p-6 sm:p-8 flex items-center justify-center bg-white">
                     <div class="w-full max-w-sm space-y-4">
@@ -778,17 +1055,34 @@
                         </form>
                     </div>
                 </div>
-                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-5 border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-50">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100"><span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active Hiring Pipeline</span><span class="linkedin-open-status">Live ATS</span></div>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <div class="rounded-xl bg-blue-50 border border-blue-200 p-3"><p class="text-[10px] font-bold text-blue-800 uppercase">1. Publish</p><p class="text-xs font-extrabold text-slate-900 mt-1">Open Roles</p></div>
-                            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-bold text-slate-600 uppercase">2. Review</p><p class="text-xs font-extrabold text-slate-900 mt-1">Resumes</p></div>
-                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3"><p class="text-[10px] font-bold text-emerald-800 uppercase">3. Hire</p><p class="text-xs font-extrabold text-slate-900 mt-1">Shortlist</p></div>
+                <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-50">
+                    <div class="rounded-2xl border border-slate-200 bg-white auth-pipeline-card flex flex-col">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active Hiring Pipeline</span>
+                            <span class="linkedin-open-status">Live ATS</span>
                         </div>
-                        <ul class="space-y-2 text-xs font-medium text-slate-700">
+                        <div class="space-y-1">
+                            <h4 class="text-sm font-bold text-slate-900">Everything in One Recruiter Workspace</h4>
+                            <p class="text-xs text-slate-500 leading-relaxed">Move requisitions from draft to shortlist without spreadsheet handoffs.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-blue-50 border border-blue-200 auth-pipeline-step">
+                                <p class="text-[10px] font-bold text-blue-800 uppercase">1. Publish</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Open Roles</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 auth-pipeline-step">
+                                <p class="text-[10px] font-bold text-slate-600 uppercase">2. Review</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Resumes</p>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 auth-pipeline-step">
+                                <p class="text-[10px] font-bold text-emerald-800 uppercase">3. Hire</p>
+                                <p class="text-xs font-extrabold text-slate-900 mt-1">Shortlist</p>
+                            </div>
+                        </div>
+                        <ul class="space-y-3 pt-2 border-t border-slate-100 text-xs font-medium text-slate-700">
                             <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-700 text-xs mt-0.5"></i><span>Pause, resume, or close roles anytime with instant status folders</span></li>
                             <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-700 text-xs mt-0.5"></i><span>Track seen vs. new applicants and open resumes in one click</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-700 text-xs mt-0.5"></i><span>Export candidate lists to CSV whenever you need offline review</span></li>
                         </ul>
                     </div>
                 </div>
@@ -1048,7 +1342,7 @@
             if (currentRecruiter) {
                 navContainer.innerHTML = `<button type="button" onclick="setAppRole('employer')" class="nav-btn-secondary"><i class="fa-solid fa-table-columns text-blue-700 text-xs"></i> Dashboard</button><button type="button" onclick="handleRecruiterLogout()" class="nav-btn-secondary"><i class="fa-solid fa-arrow-right-from-bracket text-slate-500 text-xs"></i> Logout</button>`;
             } else {
-                navContainer.innerHTML = `<button type="button" onclick="openPostView()" class="saas-nav-link hidden md:inline-block mr-2">Post a Job Free</button><button type="button" onclick="setAppRole('seeker')" class="saas-nav-link hidden md:inline-block">Browse Jobs</button>`;
+                navContainer.innerHTML = '';
             }
         }
 
@@ -1375,16 +1669,79 @@
             grid.innerHTML = openJobs.map(job => {
                 const slug = createJobSlug(job.title, job.id);
                 const meta = parseSalaryMeta(job);
-                return `<a href="/job/${encodeURIComponent(slug)}" onclick="event.preventDefault(); openJobDetail('${escapeJsSingleQuote(job.id)}');" class="saas-job-row-card p-4 flex flex-col justify-between gap-2.5 block"><div class="space-y-1"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">${escapeHtml(job.category || 'General')}</span><span class="linkedin-open-status">Open</span></div><h4 class="font-bold text-slate-900 text-sm leading-snug pt-0.5">${escapeHtml(job.title || '')}</h4><p class="text-xs font-semibold text-slate-600">${escapeHtml(job.company || '')}</p></div><div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium"><span class="truncate max-w-[65%]">${escapeHtml(formatJobLocation(job))}</span><span class="font-bold text-slate-700">${escapeHtml(meta.employment_type)}</span></div></a>`;
+                return `<a href="/job/${encodeURIComponent(slug)}" onclick="event.preventDefault(); openJobDetail('${escapeJsSingleQuote(job.id)}');" class="saas-job-row-card p-4 flex flex-col justify-between gap-2.5 block"><div class="space-y-1"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">${escapeHtml(job.category || 'General')}</span><span class="linkedin-open-status">Open</span></div><h4 class="font-bold text-slate-900 text-sm leading-snug pt-0.5" title="${escapeHtml(job.title || '')}">${escapeHtml(job.title || '')}</h4><p class="text-xs font-semibold text-slate-600 truncate" title="${escapeHtml(job.company || '')}">${escapeHtml(job.company || '')}</p></div><div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium"><span class="truncate max-w-[65%]">${escapeHtml(formatJobLocation(job))}</span><span class="font-bold text-slate-700">${escapeHtml(meta.employment_type)}</span></div></a>`;
             }).join('');
+        }
+
+        function extractSalarySortValue(job) {
+            const meta = parseSalaryMeta(job);
+            const clean = (v) => Number(String(v || '').replace(/[^0-9.]/g, '')) || 0;
+            let val = Math.max(clean(meta.salary_max), clean(meta.salary_min));
+            const rate = String(meta.pay_rate || '').toLowerCase();
+            if (rate.includes('hour')) val = val * 2080;
+            else if (rate.includes('week')) val = val * 52;
+            else if (rate.includes('month')) val = val * 12;
+            return val;
+        }
+
+        function syncBrowseFilterChips(countryVal, titleVal, locationVal, industryVal) {
+            const clearTitleBtn = document.getElementById('clear-search-title-btn');
+            const clearLocBtn = document.getElementById('clear-search-location-btn');
+            if (clearTitleBtn) clearTitleBtn.classList.toggle('hidden', !titleVal);
+            if (clearLocBtn) clearLocBtn.classList.toggle('hidden', !locationVal);
+
+            const bar = document.getElementById('active-filter-chips-bar');
+            if (!bar) return;
+
+            const chips = [];
+            if (countryVal) chips.push({ label: `Region: ${countryVal}`, targetId: 'search-country' });
+            if (titleVal) chips.push({ label: `Keyword: ${titleVal}`, targetId: 'search-title' });
+            if (locationVal) chips.push({ label: `Location: ${locationVal}`, targetId: 'search-location' });
+            if (industryVal) chips.push({ label: `Industry: ${industryVal}`, targetId: 'search-industry' });
+
+            if (!chips.length) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                bar.innerHTML = '';
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            bar.innerHTML = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-slate-500 font-semibold mr-0.5">Active filters:</span>
+                    ${chips.map(c => `<button type="button" onclick="clearSingleFilter('${c.targetId}')" class="browse-filter-chip" title="Remove filter"><span>${escapeHtml(c.label)}</span><i class="fa-solid fa-xmark text-[10px]"></i></button>`).join('')}
+                </div>
+                <button type="button" onclick="resetJobFilters()" class="text-slate-600 hover:text-blue-700 font-bold underline cursor-pointer">Clear all</button>
+            `;
+        }
+
+        function clearSingleFilter(inputId) {
+            const el = document.getElementById(inputId);
+            if (el) el.value = '';
+            filterJobs();
         }
 
         function renderJobsUI() {
             const container = document.getElementById('unified-job-list'); if (!container) return;
-            const sc = (document.getElementById('search-country')?.value || '').toLowerCase();
-            const st = (document.getElementById('search-title')?.value || '').toLowerCase();
-            const sl = (document.getElementById('search-location')?.value || '').toLowerCase();
-            const si = (document.getElementById('search-industry')?.value || '').toLowerCase();
+            const rawCountry = document.getElementById('search-country')?.value || '';
+            const rawTitle = document.getElementById('search-title')?.value || '';
+            const rawLocation = document.getElementById('search-location')?.value || '';
+            const rawIndustry = document.getElementById('search-industry')?.value || '';
+            const sortBy = document.getElementById('sort-jobs-select')?.value || 'newest';
+
+            syncBrowseFilterChips(rawCountry.trim(), rawTitle.trim(), rawLocation.trim(), rawIndustry.trim());
+
+            if (!Array.isArray(allJobsData) || allJobsData.length === 0) {
+                container.innerHTML = `<div class="space-y-2.5"><div class="browse-skeleton-row"></div><div class="browse-skeleton-row"></div><div class="browse-skeleton-row"></div></div>`;
+                return;
+            }
+
+            const sc = rawCountry.trim().toLowerCase();
+            const st = rawTitle.trim().toLowerCase();
+            const sl = rawLocation.trim().toLowerCase();
+            const si = rawIndustry.trim().toLowerCase();
 
             let filtered = allJobsData.filter(job => {
                 const status = job.status || 'Open';
@@ -1393,9 +1750,17 @@
                 if (sc && !String(job.country || '').toLowerCase().includes(sc)) return false;
                 if (si && String(job.category || '').toLowerCase() !== si) return false;
                 if (st && !(String(job.title || '').toLowerCase().includes(st) || String(job.company || '').toLowerCase().includes(st))) return false;
-                if (sl && !(String(job.city || '').toLowerCase().includes(sl) || String(job.state || '').toLowerCase().includes(sl))) return false;
+                if (sl && !(String(job.city || '').toLowerCase().includes(sl) || String(job.state || '').toLowerCase().includes(sl) || String(job.country || '').toLowerCase().includes(sl))) return false;
                 return true;
             });
+
+            if (sortBy === 'salary_high') {
+                filtered = filtered.slice().sort((a, b) => extractSalarySortValue(b) - extractSalarySortValue(a));
+            } else if (sortBy === 'title_az') {
+                filtered = filtered.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+            } else {
+                filtered = filtered.slice().sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+            }
 
             const openCount = allJobsData.filter(j => (j.status || 'Open') === 'Open').length;
             const pausedCount = allJobsData.filter(j => (j.status || '') === 'Paused').length;
@@ -1403,13 +1768,16 @@
             const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
             setTxt('count-folder-open', openCount); setTxt('count-folder-open-menu', openCount); setTxt('count-folder-paused', pausedCount); setTxt('count-folder-closed', closedCount); setTxt('count-folder-all', allJobsData.length);
 
-            if (!filtered.length) { container.innerHTML = `<div class="text-center py-10 px-4 space-y-3 text-slate-500 font-semibold text-xs bg-slate-50 rounded-xl border border-dashed border-slate-300"><p>No active positions matching your criteria.</p><button type="button" onclick="resetJobFilters()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold cursor-pointer">Clear All Filters</button></div>`; return; }
+            if (!filtered.length) {
+                container.innerHTML = `<div class="text-center py-10 px-4 space-y-3 text-slate-500 font-semibold text-xs bg-slate-50 rounded-xl border border-dashed border-slate-300"><p>No active positions matching your criteria.</p><div class="flex items-center justify-center gap-2 flex-wrap"><button type="button" onclick="resetJobFilters()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold cursor-pointer">Clear All Filters</button><button type="button" onclick="document.getElementById('search-country').value='Worldwide Remote'; filterJobs();" class="px-3.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 font-bold cursor-pointer">Try Worldwide Remote</button></div></div>`;
+                return;
+            }
 
             const totalPages = Math.ceil(filtered.length / jobsPerPage) || 1;
             if (currentPage > totalPages) currentPage = totalPages;
             const paginated = filtered.slice((currentPage - 1) * jobsPerPage, currentPage * jobsPerPage);
 
-            let paginationHtml = totalPages > 1 ? `<div class="flex items-center justify-center gap-2.5 pt-4 border-t border-slate-100 mt-4"><button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white cursor-pointer">Prev</button><span class="text-xs font-bold text-slate-600">Page ${currentPage} of ${totalPages}</span><button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white cursor-pointer">Next</button></div>` : '';
+            let paginationHtml = totalPages > 1 ? `<div class="flex items-center justify-center gap-2.5 pt-4 border-t border-slate-100 mt-4"><button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white cursor-pointer">Prev</button><span class="text-xs font-bold text-slate-600 tabular-nums">Page ${currentPage} of ${totalPages}</span><button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white cursor-pointer">Next</button></div>` : '';
 
             container.innerHTML = `<div class="space-y-3">${paginated.map(job => {
                 const salaryText = formatNormalizedSalary(job);
@@ -1417,7 +1785,7 @@
                 const safeIdJs = escapeJsSingleQuote(job.id);
                 const safeTitleJs = escapeJsSingleQuote(job.title || '');
                 const jobHref = `/job/${encodeURIComponent(createJobSlug(job.title, job.id))}`;
-                return `<div onclick="openJobDetail('${safeIdJs}')" class="saas-job-row-card px-4 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 cursor-pointer"><div class="space-y-1 flex-grow min-w-0"><div class="flex items-center gap-2 flex-wrap"><h4 class="font-bold text-slate-900 text-sm sm:text-[15px] tracking-tight"><a href="${jobHref}" onclick="event.preventDefault(); event.stopPropagation(); openJobDetail('${safeIdJs}');" class="hover:text-blue-700 hover:underline">${escapeHtml(job.title || '')}</a></h4><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(meta.employment_type)}</span><span class="linkedin-open-status">${escapeHtml(job.status || 'Open')}</span></div><div class="flex items-center gap-2 flex-wrap text-xs text-slate-500"><span class="font-semibold text-slate-800">${escapeHtml(job.company || '')}</span><span class="text-slate-300">|</span><span>${escapeHtml(formatJobLocation(job))}</span><span class="text-slate-300">|</span><span>${escapeHtml(job.work_mode || 'Remote')}</span>${salaryText ? `<span class="text-slate-300">|</span><span class="font-semibold text-emerald-700">${escapeHtml(salaryText)}</span>` : ''}<span class="text-slate-300">|</span><span class="text-slate-400">${escapeHtml(getTimeAgo(job.created_at))}</span></div></div><div onclick="event.stopPropagation()" class="w-full sm:w-auto flex items-center gap-2">${currentRole === 'employer' ? `<button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="saas-action-btn">Applicants</button><button onclick="openEditView('${safeIdJs}')" class="saas-action-btn">Edit</button>` : `<a href="${jobHref}" onclick="event.preventDefault(); openJobDetail('${safeIdJs}');" class="saas-action-btn">View Details</a><button type="button" onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs cursor-pointer">Apply Now</button>`}</div></div>`;
+                return `<div onclick="openJobDetail('${safeIdJs}')" class="saas-job-row-card px-4 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 cursor-pointer"><div class="space-y-1 flex-grow min-w-0"><div class="flex items-center gap-2 flex-wrap"><h4 class="font-bold text-slate-900 text-sm sm:text-[15px] tracking-tight"><a href="${jobHref}" onclick="event.preventDefault(); event.stopPropagation(); openJobDetail('${safeIdJs}');" class="hover:text-blue-700 hover:underline">${escapeHtml(job.title || '')}</a></h4><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(meta.employment_type)}</span><span class="linkedin-open-status">${escapeHtml(job.status || 'Open')}</span></div><div class="flex items-center gap-2 flex-wrap text-xs text-slate-500"><span class="font-semibold text-slate-800">${escapeHtml(job.company || '')}</span><span class="text-slate-300">|</span><span>${escapeHtml(formatJobLocation(job))}</span><span class="text-slate-300">|</span><span>${escapeHtml(job.work_mode || 'Remote')}</span>${salaryText ? `<span class="text-slate-300">|</span><span class="font-semibold text-slate-800">${escapeHtml(salaryText)}</span>` : ''}<span class="text-slate-300">|</span><span class="text-slate-400">${escapeHtml(getTimeAgo(job.created_at))}</span></div></div><div onclick="event.stopPropagation()" class="w-full sm:w-auto flex items-center gap-2">${currentRole === 'employer' ? `<button onclick="openApplicantsModal('${safeIdJs}', '${safeTitleJs}', 'seen')" class="saas-action-btn">Applicants</button><div class="edit-split-group" data-edit-menu-wrapper><button type="button" onclick="openEditView('${safeIdJs}')" class="edit-split-main">Edit</button><button type="button" onclick="toggleEditStatusMenu(event, '${safeIdJs}')" class="edit-split-arrow" title="Change status" aria-label="Change job status"><i class="fa-solid fa-chevron-down text-[9px]"></i></button><div id="edit-status-menu-${escapeHtml(String(job.id))}" class="edit-split-menu" role="menu"><button type="button" onclick="updateJobStatus('${safeIdJs}', 'Open')" class="edit-split-option" role="menuitem"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> Open</button><button type="button" onclick="updateJobStatus('${safeIdJs}', 'Paused')" class="edit-split-option" role="menuitem"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Pause</button><button type="button" onclick="updateJobStatus('${safeIdJs}', 'Closed')" class="edit-split-option" role="menuitem"><span class="w-2 h-2 rounded-full bg-red-600"></span> Close</button></div></div>` : `<a href="${jobHref}" onclick="event.preventDefault(); openJobDetail('${safeIdJs}');" class="saas-action-btn">View Details</a><button type="button" onclick="openApplyModal('${safeIdJs}', '${safeTitleJs}')" class="btn-primary-action text-xs cursor-pointer">Apply Now</button>`}</div></div>`;
             }).join('')}</div>${paginationHtml}`;
         }
 
@@ -1428,6 +1796,46 @@
         function toggleStatusSplitMenu(e) { if (e) e.stopPropagation(); const m = document.getElementById('status-split-menu'); if (m) m.classList.toggle('open'); }
         function selectStatusFromSplit(f) { closeStatusSplitMenu(); switchJobFolder(f); }
         function switchJobFolder(f) { currentFolder = f; currentPage = 1; renderJobsUI(); }
+        function closeAllEditMenus() {
+            document.querySelectorAll('.edit-split-menu.open').forEach(m => m.classList.remove('open'));
+        }
+        function toggleEditStatusMenu(e, jobId) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById(`edit-status-menu-${jobId}`);
+            const willOpen = menu && !menu.classList.contains('open');
+            closeAllEditMenus();
+            if (willOpen && menu) menu.classList.add('open');
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-edit-menu-wrapper]')) closeAllEditMenus();
+            if (!e.target.closest('#status-split-container')) closeStatusSplitMenu();
+        });
+        async function updateJobStatus(jobId, nextStatus) {
+            closeAllEditMenus();
+            try {
+                const client = await ensureSupabaseClient();
+                let updated = false;
+                if (client) {
+                    const { error } = await client.from('jobs').update({ status: nextStatus }).eq('id', jobId);
+                    if (error) throw error;
+                    updated = true;
+                }
+                if (!updated) {
+                    await supabaseRestFetch(`jobs?id=eq.${encodeURIComponent(jobId)}`, {
+                        method: 'PATCH',
+                        prefer: 'return=representation',
+                        body: { status: nextStatus }
+                    });
+                }
+                allJobsData = allJobsData.map(j => String(j.id) === String(jobId) ? { ...j, status: nextStatus } : j);
+                renderLandingLatestJobs();
+                renderJobsUI();
+                showToast(`Status updated to ${nextStatus}`, 'success');
+            } catch (err) {
+                showToast('Error updating status: ' + (err.message || 'Unknown error'), 'error');
+            }
+        }
+
         function updateEditorStats() { const ed = document.getElementById('rich-editor'), c = document.getElementById('editor-word-char-count'); if (!ed || !c) return; const t = (ed.innerText || '').trim(); c.innerText = `${t ? t.split(/\s+/).length : 0} words • ${t.length} chars`; }
         function formatEditorCmd(cmd) { const ed = document.getElementById('rich-editor'); if (ed) { ed.focus(); document.execCommand(cmd, false, null); } }
         function clearRichEditor() { const ed = document.getElementById('rich-editor'); if (ed) { ed.innerHTML = ''; updateEditorStats(); } }
@@ -1624,7 +2032,7 @@
     </script>
 
     <footer class="bg-white border-t border-slate-200 mt-10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
             <div class="space-y-1">
                 <div class="flex items-center gap-2 font-black text-base tracking-tight" style="color: #092c6e;"><span>Jobrit</span><span class="text-[9px] text-white font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);">Pro</span></div>
                 <p class="text-[11px] text-slate-500">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</p>
