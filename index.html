@@ -1539,11 +1539,8 @@
             if (!cleanDescriptionText) return null;
             const meta = parseSalaryMeta(job);
             const isRemote = String(job.work_mode || '').toLowerCase().includes('remote') || job.country === 'Worldwide Remote';
-            const address = { '@type': 'PostalAddress' };
-            if (job.city) address.addressLocality = String(job.city).trim();
-            if (job.state) address.addressRegion = String(job.state).trim();
-            if (job.zip) address.postalCode = String(job.zip).trim();
-            if (job.country && job.country !== 'Worldwide Remote') address.addressCountry = String(job.country).trim();
+            const countryVal = String(job.country || '').trim();
+            const hasSpecificCountry = countryVal && countryVal !== 'Worldwide Remote';
 
             const schemaObj = {
                 '@context': 'https://schema.org',
@@ -1559,19 +1556,22 @@
             };
             if (isRemote) {
                 schemaObj.jobLocationType = 'TELECOMMUTE';
-                if (job.country && job.country !== 'Worldwide Remote') {
+                if (hasSpecificCountry) {
                     schemaObj.applicantLocationRequirements = {
                         '@type': 'Country',
-                        name: String(job.country).trim()
+                        name: countryVal
                     };
                 }
             } else {
-                const placeAddress = Object.keys(address).length > 0
-                    ? address
-                    : { '@type': 'PostalAddress', addressCountry: 'IN' };
+                const address = { '@type': 'PostalAddress' };
+                if (job.city) address.addressLocality = String(job.city).trim();
+                if (job.state) address.addressRegion = String(job.state).trim();
+                if (job.zip) address.postalCode = String(job.zip).trim();
+                if (hasSpecificCountry) address.addressCountry = countryVal;
+                if (Object.keys(address).length === 0) address.addressCountry = 'IN';
                 schemaObj.jobLocation = {
                     '@type': 'Place',
-                    address: placeAddress
+                    address
                 };
             }
             const minNum = Number(String(meta.salary_min || '').replace(/[^0-9.]/g, ''));
