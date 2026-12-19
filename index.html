@@ -1555,10 +1555,25 @@
                 employmentType: mapSchemaEmploymentType(meta.employment_type),
                 url: `https://jobrit-portal.vercel.app/job/${slug}`,
                 hiringOrganization: { '@type': 'Organization', name: company, sameAs: 'https://jobrit-portal.vercel.app/' },
-                identifier: { '@type': 'PropertyValue', name: 'Jobrit Pro', value: String(job.id) },
-                jobLocation: { '@type': 'Place', address: Object.keys(address).length > 1 ? address : { '@type': 'PostalAddress', addressCountry: 'US' } }
+                identifier: { '@type': 'PropertyValue', name: 'Jobrit Pro', value: String(job.id) }
             };
-            if (isRemote) schemaObj.jobLocationType = 'TELECOMMUTE';
+            if (isRemote) {
+                schemaObj.jobLocationType = 'TELECOMMUTE';
+                if (job.country && job.country !== 'Worldwide Remote') {
+                    schemaObj.applicantLocationRequirements = {
+                        '@type': 'Country',
+                        name: String(job.country).trim()
+                    };
+                }
+            } else {
+                const placeAddress = Object.keys(address).length > 0
+                    ? address
+                    : { '@type': 'PostalAddress', addressCountry: 'IN' };
+                schemaObj.jobLocation = {
+                    '@type': 'Place',
+                    address: placeAddress
+                };
+            }
             const minNum = Number(String(meta.salary_min || '').replace(/[^0-9.]/g, ''));
             const maxNum = Number(String(meta.salary_max || '').replace(/[^0-9.]/g, ''));
             if ((Number.isFinite(minNum) && minNum > 0) || (Number.isFinite(maxNum) && maxNum > 0)) {
