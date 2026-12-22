@@ -2603,7 +2603,6 @@
                 descEl.innerHTML = `<p><strong>${escapeHtml(readableTitle)}</strong> — Loading full role specifications, location, and qualifications from Jobrit Pro...</p>`;
             }
             updateSEOMetaTags(readableTitle, 'Jobrit Pro', 'Verified Opportunity', 'Opportunities', `${readableTitle} job posting on Jobrit Pro.`);
-            // Do NOT emit an incomplete/skeleton JobPosting JSON-LD before full job & location data are resolved
             clearJobPostingSchema();
         }
 
@@ -3049,7 +3048,6 @@
             const workModeLower = String(job.work_mode || '').toLowerCase();
             const isRemote = workModeLower.includes('remote') || isWorldwideRemote;
 
-            // Require a valid location signal (jobLocation or remote role) so incomplete/skeleton schema is never emitted
             if (!hasAddressFields && !isRemote) {
                 return null;
             }
@@ -3795,7 +3793,6 @@
             renderJobsUI();
         }
 
-        
         function getJobNumericSalary(job) {
             const meta = parseSalaryMeta(job);
             const maxNum = Number(String(meta.salary_max || '').replace(/[^0-9.]/g, ''));
@@ -4302,7 +4299,6 @@
             document.getElementById('apply-modal').classList.add('hidden');
         }
 
-
         function applyQuickFilter(workModeQuery = '', industryVal = '') {
             setAppRole('seeker');
             setTimeout(() => {
@@ -4327,44 +4323,39 @@
         }
 
         function resetJobFilters() {
-            ['search-country', 'search-title', 'search-location', 'search-industry'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = '';
-            });
-            const sortEl = document.getElementById('sort-jobs-select');
-            if (sortEl) sortEl.value = 'newest';
+            const c = document.getElementById('search-country');
+            const t = document.getElementById('search-title');
+            const l = document.getElementById('search-location');
+            const i = document.getElementById('search-industry');
+            if (c) c.value = '';
+            if (t) t.value = '';
+            if (l) l.value = '';
+            if (i) i.value = '';
             filterJobs();
-            showToast('Filters reset', 'success');
         }
 
-        function formatEditorCmd(cmd) {
-            const editor = document.getElementById('rich-editor');
-            if (!editor) return;
-            editor.focus();
-            document.execCommand(cmd, false, null);
-        }
-
-        function insertJdTemplate() {
-            const editor = document.getElementById('rich-editor');
-            if (!editor) return;
-            editor.innerHTML = `
-                <p><strong>About the Role</strong></p>
-                <p>Join our team to drive measurable impact, collaborate cross-functionally, and deliver high-quality outcomes.</p>
-                <p><strong>Key Responsibilities</strong></p>
-                <ul>
-                    <li>Own core deliverables from planning through execution.</li>
-                    <li>Partner with stakeholders to refine workflows and ship improvements quickly.</li>
-                    <li>Maintain clear documentation, quality standards, and transparent communication.</li>
-                </ul>
-                <p><strong>What We Look For</strong></p>
-                <ul>
-                    <li>Proven hands-on experience in a fast-paced environment.</li>
-                    <li>Strong problem-solving ownership and clear communication skills.</li>
-                </ul>
-            `;
-            editor.focus();
-            updateEditorStats();
-            showToast('Role structure inserted!', 'success');
+        function exportApplicantsCsv() {
+            if (!currentJobApplicants || currentJobApplicants.length === 0) {
+                showToast('No applicants to export in this tab.', 'error');
+                return;
+            }
+            const headers = ['Name', 'Email', 'Phone', 'Resume Link', 'Submitted At'];
+            const rows = currentJobApplicants.map(a => [
+                `"${String(a.name || '').replace(/"/g, '""')}"`,
+                `"${String(a.email || '').replace(/"/g, '""')}"`,
+                `"${String(a.phone || '').replace(/"/g, '""')}"`,
+                `"${String(a.resume_link || '').replace(/"/g, '""')}"`,
+                `"${String(a.created_at || '').replace(/"/g, '""')}"`
+            ].join(','));
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jobrit-applicants-${currentActiveJobId || 'export'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Applicants CSV exported!', 'success');
         }
 
         function resetResumeUploadStep() {
@@ -4375,125 +4366,117 @@
             document.getElementById('apply-step-upload').classList.remove('hidden');
         }
 
-        function exportApplicantsCsv() {
-            const rows = currentJobApplicants && currentJobApplicants.length > 0
-                ? currentJobApplicants
-                : allApplicationsData.filter(app => String(app.job_id) === String(currentActiveJobId));
-            if (!rows || rows.length === 0) {
-                showToast('No applicants to export in this view.', 'error');
-                return;
-            }
-            const headers = ['Name', 'Email', 'Phone', 'Status', 'Resume Link'];
-            const csvLines = [
-                headers.join(','),
-                ...rows.map(r => [
-                    `"${String(r.name || '').replace(/"/g, '""')}"`,
-                    `"${String(r.email || '').replace(/"/g, '""')}"`,
-                    `"${String(r.phone || '').replace(/"/g, '""')}"`,
-                    `"${String(r.status || 'Pending').replace(/"/g, '""')}"`,
-                    `"${String(r.resume_link || '').replace(/"/g, '""')}"`
-                ].join(','))
-            ];
-            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `jobrit-applicants-${currentActiveJobId || 'export'}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Applicants CSV exported!', 'success');
-        }
-
         async function handleResumeUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             uploadedResumeFile = file;
-            document.getElementById('applicant-name').value = file.name.replace(/\.[^/.]+$/, "");
-            const fnEl = document.getElementById('uploaded-resume-filename');
-            if (fnEl) fnEl.innerText = file.name;
-            const emailEl = document.getElementById('applicant-email');
-            const phoneEl = document.getElementById('applicant-phone');
-            if (emailEl && !emailEl.value) emailEl.placeholder = "Enter your email address";
-            if (phoneEl && !phoneEl.value) phoneEl.placeholder = "Enter phone with country code";
+            const loader = document.getElementById('parsing-loader');
+            loader.classList.remove('hidden');
+
+            try {
+                let text = '';
+                if (file.type === 'application/pdf') {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        text += content.items.map(item => item.str).join(' ') + '\n';
+                    }
+                } else {
+                    text = await file.text();
+                }
+
+                const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                if (emailMatch) document.getElementById('applicant-email').value = emailMatch[0];
+
+                const phoneMatch = text.match(/(\+?\d{1,3}[\s-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/);
+                if (phoneMatch) document.getElementById('applicant-phone').value = phoneMatch[0].trim();
+
+                const nameInput = document.getElementById('applicant-name');
+                if (nameInput && !nameInput.value.trim()) {
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    const candidateLine = lines.find(l => !l.includes('@') && /^[A-Za-z][A-Za-z .'-]{2,45}$/.test(l));
+                    if (candidateLine) nameInput.value = candidateLine;
+                }
+            } catch(e){}
+
+            const badgeNameEl = document.getElementById('uploaded-resume-filename');
+            if (badgeNameEl) badgeNameEl.innerText = file.name;
+            loader.classList.add('hidden');
             document.getElementById('apply-step-upload').classList.add('hidden');
             document.getElementById('apply-step-form').classList.remove('hidden');
-            showToast('Resume parsed successfully!', 'success');
         }
 
         async function submitApplication(event) {
             event.preventDefault();
-            if (!uploadedResumeFile) {
-                showToast('Please upload your resume first!', 'error');
-                return;
-            }
             const jobId = document.getElementById('apply-job-id').value;
-            const name = document.getElementById('applicant-name').value;
-            const email = document.getElementById('applicant-email').value;
-            const phone = document.getElementById('applicant-phone').value;
+            const name = document.getElementById('applicant-name').value.trim();
+            const email = document.getElementById('applicant-email').value.trim();
+            const phone = document.getElementById('applicant-phone').value.trim();
+            const file = uploadedResumeFile || document.getElementById('applicant-resume-file').files[0];
+
+            if (!file) { showToast('Please upload your resume!', 'error'); return; }
+
             try {
                 const client = await ensureSupabaseClient();
                 if (!client) throw new Error('Database connection unavailable');
+                const submitBtn = document.getElementById('submit-app-btn');
+                submitBtn.disabled = true;
                 showToast('Submitting application...', 'success');
-                const fileExt = uploadedResumeFile.name.split('.').pop();
-                const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-                const { error: uploadError } = await client.storage.from('resumes').upload(fileName, uploadedResumeFile);
-                if (uploadError) throw uploadError;
+
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+                
+                await client.storage.from('resumes').upload(fileName, file);
                 const { data: urlData } = client.storage.from('resumes').getPublicUrl(fileName);
-                const { error: insertError } = await client.from('applications').insert([{ job_id: jobId, name, email, phone, resume_link: urlData.publicUrl, status: 'Pending' }]);
-                if (insertError) throw insertError;
-                showToast('Applied successfully!', 'success');
+
+                const { data: insertedApp, error } = await client.from('applications').insert([{
+                    job_id: jobId, name, email, phone, resume_link: urlData.publicUrl
+                }]).select();
+
+                if (error) throw error;
+
+                showToast('Application submitted!', 'success');
+                document.getElementById('apply-form').reset();
+                uploadedResumeFile = null;
                 closeApplyModal();
                 fetchApplicationsFeed();
             } catch (err) {
-                showToast('Error: ' + (err.message || 'Unable to submit application'), 'error');
+                showToast('Submission failed: ' + err.message, 'error');
+            } finally {
+                const submitBtn = document.getElementById('submit-app-btn');
+                if (submitBtn) submitBtn.disabled = false;
             }
         }
 
-
-        let lastIndexNowPingMap = {};
-
-        function buildJobCanonicalUrl(job) {
-            if (!job || !job.id) return null;
-            const slug = createJobSlug(job.title || 'job', job.id);
-            return `https://jobrit-portal.vercel.app/job/${encodeURIComponent(slug)}`;
+        function formatEditorCmd(cmd) {
+            const editor = document.getElementById('rich-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, null);
+            updateEditorStats();
         }
 
-        function triggerIndexNowAutomation(job, previousUrl = null) {
-            try {
-                if (!job || typeof job !== 'object') return;
-                const statusLower = String(job.status || 'Open').trim().toLowerCase();
-                if (statusLower !== 'open') return;
-
-                const base = 'https://jobrit-portal.vercel.app';
-                const jobUrl = buildJobCanonicalUrl(job);
-                const urls = [...new Set([`${base}/`, jobUrl, previousUrl].filter(Boolean))];
-                if (!urls.length) return;
-
-                const dedupeKey = `${String(job.id)}|${urls.join(',')}`;
-                const nowMs = Date.now();
-                const lastMs = lastIndexNowPingMap[dedupeKey] || 0;
-                if (nowMs - lastMs < 30000) return;
-                lastIndexNowPingMap[dedupeKey] = nowMs;
-
-                fetch('/api/indexnow', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ urls }),
-                    keepalive: true
-                })
-                    .then((res) => {
-                        if (!res.ok) {
-                            console.warn('IndexNow automation returned status:', res.status);
-                        }
-                    })
-                    .catch((err) => {
-                        console.warn('IndexNow automation error:', err);
-                    });
-            } catch (e) {
-                console.warn('IndexNow trigger skipped:', e);
-            }
+        function insertJdTemplate() {
+            const editor = document.getElementById('rich-editor');
+            if (!editor) return;
+            const template = `
+                <p><strong>Role Overview:</strong></p>
+                <p>Summarize the mission, key deliverables, and team impact.</p>
+                <p><strong>Key Responsibilities:</strong></p>
+                <ul>
+                    <li>Own end-to-end execution of core projects.</li>
+                    <li>Collaborate with cross-functional stakeholders.</li>
+                </ul>
+                <p><strong>Qualifications:</strong></p>
+                <ul>
+                    <li>Proven experience in the target domain.</li>
+                    <li>Strong communication and problem-solving skills.</li>
+                </ul>
+            `;
+            editor.innerHTML = template;
+            updateEditorStats();
         }
 
         async function handleJobFormSubmit(event) {
@@ -4502,121 +4485,113 @@
                 pendingPostAfterAuth = true;
                 setPostViewPersisted(true);
                 openRecruiterAuthModal('signup');
-                showToast('Sign up or sign in first!', 'error');
+                showToast('Please sign up or sign in first!', 'error');
                 return;
             }
 
             const editId = document.getElementById('edit-job-id').value;
-            const title = document.getElementById('job-title-input').value;
-            const company = document.getElementById('job-company').value;
+            const title = document.getElementById('job-title-input').value.trim();
+            const company = document.getElementById('job-company').value.trim();
             const category = document.getElementById('job-category-input').value;
             const country = document.getElementById('job-country-input').value;
-            const employment_type = document.getElementById('job-employment-type-input').value;
-            const work_mode = document.getElementById('job-work-mode-input').value;
+            const employmentType = document.getElementById('job-employment-type-input').value;
+            const workMode = document.getElementById('job-work-mode-input').value;
+            
             const currency = document.getElementById('job-currency').value;
-            const pay_rate = document.getElementById('job-pay-rate').value;
-            const salary_min = document.getElementById('job-salary-min').value;
-            const salary_max = document.getElementById('job-salary-max').value;
-            const state = document.getElementById('job-state').value;
-            const city = document.getElementById('job-city').value;
-            const zip = document.getElementById('job-zip').value;
-            let rawDesc = document.getElementById('rich-editor').innerHTML;
+            const payRate = document.getElementById('job-pay-rate').value;
+            const salaryMin = document.getElementById('job-salary-min').value.trim();
+            const salaryMax = document.getElementById('job-salary-max').value.trim();
+            const state = document.getElementById('job-state').value.trim();
+            const city = document.getElementById('job-city').value.trim();
+            const zip = document.getElementById('job-zip').value.trim();
+            const descriptionHtml = document.getElementById('rich-editor').innerHTML.trim();
 
-            const metaTag = `<!--SALARY_META:${JSON.stringify({ currency, pay_rate, salary_min, salary_max, employment_type })}-->`;
-            const description = rawDesc.replace(/<!--SALARY_META:(.*?)-->/g, '') + metaTag;
+            if (!descriptionHtml || descriptionHtml === '<br>') {
+                showToast('Please write a job description!', 'error');
+                return;
+            }
+
+            const salaryMetaComment = `<!--SALARY_META:${JSON.stringify({ currency, pay_rate: payRate, salary_min: salaryMin, salary_max: salaryMax, employment_type: employmentType })}-->`;
+            const fullDescription = `${salaryMetaComment}${descriptionHtml}`;
 
             try {
                 const client = await ensureSupabaseClient();
-                if (!client) throw new Error('Database connection unavailable. Please check network/SSL.');
-                const recId = currentRecruiter.id;
-                const existingJob = editId ? allJobsData.find(j => String(j.id) === String(editId)) : null;
-                const nextStatus = editId ? (existingJob?.status || 'Open') : 'Open';
+                if (!client) throw new Error('Database connection unavailable');
+                const submitBtn = document.getElementById('wizard-submit-btn');
+                submitBtn.disabled = true;
+                showToast(editId ? 'Updating job...' : 'Publishing job...', 'success');
 
-                let jobPayload = { 
-                    title, company, category, country, work_mode, 
-                    salary_min, salary_max, currency, pay_rate, pay_type: pay_rate, state, city, zip, description, recruiter_id: recId, status: nextStatus 
+                const jobData = {
+                    recruiter_id: currentRecruiter.id,
+                    title, company, category, country,
+                    work_mode: workMode,
+                    state, city, zip,
+                    description: fullDescription,
+                    status: 'Open'
                 };
 
-                let savedJobRecord = null;
-                let previousJobUrl = null;
-
+                let result;
                 if (editId) {
-                    if (existingJob && existingJob.id) {
-                        previousJobUrl = buildJobCanonicalUrl(existingJob);
-                    }
-                    const { data: updatedRow, error: updateError } = await client
-                        .from('jobs')
-                        .update(jobPayload)
-                        .eq('id', editId)
-                        .select()
-                        .maybeSingle();
-                    if (updateError) throw updateError;
-                    savedJobRecord = updatedRow || Object.assign({ id: editId }, jobPayload);
+                    result = await client.from('jobs').update(jobData).eq('id', editId).select();
                 } else {
-                    const { data: insertedRow, error: insertError } = await client
-                        .from('jobs')
-                        .insert([jobPayload])
-                        .select()
-                        .maybeSingle();
-                    if (insertError) throw insertError;
-                    savedJobRecord = insertedRow || Object.assign({}, jobPayload);
+                    result = await client.from('jobs').insert([jobData]).select();
                 }
 
-                if (String(savedJobRecord.status || nextStatus).toLowerCase() === 'open') {
-                    triggerIndexNowAutomation(savedJobRecord, previousJobUrl);
+                if (result.error) throw result.error;
+
+                const savedJob = Array.isArray(result.data) && result.data[0] ? result.data[0] : null;
+                if (savedJob) {
+                    const idx = allJobsData.findIndex(j => String(j.id) === String(savedJob.id));
+                    if (idx >= 0) allJobsData[idx] = savedJob;
+                    else allJobsData.unshift(savedJob);
+                    renderLandingLatestJobs();
+                    if (isJobRoute() && String(getJobSlugFromURL()).endsWith('-' + String(savedJob.id))) {
+                        if (String(savedJob.status || 'Open').toLowerCase() === 'open') updateJobPostingSchema(savedJob);
+                        else clearJobPostingSchema();
+                    }
                 }
 
-                showToast(editId ? 'Position Updated Successfully!' : 'Position Published Successfully! 🚀', 'success');
+                showToast(editId ? 'Job updated successfully!' : 'Job posted successfully!', 'success');
+                setPostViewPersisted(false);
                 closePostView();
                 setAppRole('employer');
-                await fetchJobsFeed();
             } catch (err) {
-                showToast('Error saving position: ' + (err.message || 'Unknown error'), 'error');
+                showToast('Failed to publish: ' + err.message, 'error');
+            } finally {
+                const submitBtn = document.getElementById('wizard-submit-btn');
+                if (submitBtn) submitBtn.disabled = false;
             }
         }
     </script>
 
-    
-    <button type="button" id="scroll-to-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Back to top" aria-label="Back to top" class="hidden fixed bottom-6 left-6 z-40 px-3.5 py-2 rounded-full bg-white text-slate-800 border border-slate-300 shadow-md hover:border-blue-700 hover:text-blue-800 transition text-xs font-bold cursor-pointer items-center gap-1.5">
-        <i class="fa-solid fa-arrow-up text-[11px]"></i> Top
-    </button>
-
-    <footer class="bg-white border-t border-slate-200 mt-10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2 font-black text-base tracking-tight" style="color: #092c6e;">
-                    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="jobritJGradFooter" x1="10" y1="10" x2="38" y2="54" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#0b3991"/>
-                                <stop offset="100%" stop-color="#1d4ed8"/>
-                            </linearGradient>
-                            <linearGradient id="jobritBoltGradFooter" x1="36" y1="6" x2="40" y2="56" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#60a5fa"/>
-                                <stop offset="100%" stop-color="#2563eb"/>
-                            </linearGradient>
-                        </defs>
-                        <path d="M27 11H38.5V35.5C38.5 47.2 30.2 55 18.8 55C11.6 55 6.2 51.6 3.5 46.2L12.2 40.8C13.7 43.5 16 45 18.9 45C23.8 45 27 41.5 27 35.5V11Z" fill="url(#jobritJGradFooter)"/>
-                        <path d="M44.5 6L26.5 30.5H38L34.5 57.5L55 31.5H42.5L44.5 6Z" fill="url(#jobritBoltGradFooter)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Jobrit</span>
-                    <span class="text-[9px] text-white font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);">Pro</span>
-                </div>
-                <p class="text-[11px] text-slate-500">Global Cloud ATS &amp; Job Board for Local, National &amp; Remote Hiring.</p>
+    <!-- Clean SaaS Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="brand-wordmark-text" style="font-size: 1.05rem;">Jobrit</span>
+                <span class="brand-pro-pill" style="font-size: 8px; padding: 2px 5px; transform: translateY(-1px);">Pro</span>
+                <span class="text-slate-300">|</span>
+                <p class="text-xs text-slate-500 font-medium">© 2026 Jobrit Pro • Universal Cloud ATS &amp; Global Job Board</p>
             </div>
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <a href="/?role=seeker" onclick="event.preventDefault(); setAppRole('seeker');" class="saas-footer-link">Browse Jobs</a>
-                <a href="/?action=post" onclick="event.preventDefault(); openPostView();" class="saas-footer-link">Post a Job</a>
-                <a href="/about" class="saas-footer-link">About</a>
-                <a href="/contact" class="saas-footer-link">Contact</a>
-                <a href="/privacy-policy" class="saas-footer-link">Privacy Policy</a>
-                <a href="/terms" class="saas-footer-link">Terms</a>
-                <a href="mailto:jobritpro@gmail.com" class="saas-footer-link inline-flex items-center gap-1.5 text-slate-700">
-                    <i class="fa-regular fa-envelope text-blue-700"></i> jobritpro@gmail.com
-                </a>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <a href="/about.html" class="saas-footer-link">About</a>
+                <a href="/privacy-policy.html" class="saas-footer-link">Privacy</a>
+                <a href="/terms.html" class="saas-footer-link">Terms</a>
+                <a href="/contact.html" class="saas-footer-link">Contact</a>
+                <a href="/api/feed" target="_blank" rel="noopener noreferrer" class="saas-footer-link">XML Feed</a>
             </div>
         </div>
     </footer>
 
+    <button
+        type="button"
+        id="scroll-to-top-btn"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' });"
+        aria-label="Scroll to top"
+        title="Back to top"
+        class="hidden fixed bottom-6 left-6 z-40 w-10 h-10 rounded-full bg-white border border-slate-300 text-slate-700 hover:text-blue-700 hover:border-blue-700 items-center justify-center cursor-pointer transition"
+    >
+        <i class="fa-solid fa-arrow-up text-xs"></i>
+    </button>
 </body>
 </html>
