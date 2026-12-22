@@ -5,17 +5,28 @@ export default async function handler(req, res) {
 
   try {
     const { urls } = req.body || {};
-    const cleanUrls = Array.isArray(urls)
-      ? [...new Set(urls.map((u) => String(u || "").trim()).filter(Boolean))]
-      : [];
-
-    if (!cleanUrls.length) {
-      return res.status(400).json({ error: "No URLs provided" });
-    }
-
     const host = "jobrit-portal.vercel.app";
     const key = "0c05c09c554f41f4b629cd084fae2cbb";
-    const keyLocation = `https://${host}/api/indexnow-key`;
+    const keyLocation = `https://${host}/${key}.txt`;
+
+    const urlList = Array.isArray(urls)
+      ? [...new Set(
+          urls
+            .map((u) => String(u || "").trim())
+            .filter((u) => {
+              try {
+                const parsed = new URL(u);
+                return parsed.protocol === "https:" && parsed.hostname === host;
+              } catch {
+                return false;
+              }
+            })
+        )].slice(0, 500)
+      : [];
+
+    if (!urlList.length) {
+      return res.status(400).json({ error: "No valid URLs provided" });
+    }
 
     const response = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
@@ -24,14 +35,17 @@ export default async function handler(req, res) {
         host,
         key,
         keyLocation,
-        urlList: cleanUrls.slice(0, 500),
+        urlList,
       }),
     });
 
     const text = await response.text();
-    return res.status(response.status).json({
-      submitted: cleanUrls.length,
+    const status = response.status >= 200 && response.status < 300 ? response.status : 502;
+
+    return res.status(status).json({
+      submitted: urlList.length,
       indexnowStatus: response.status,
+      keyLocation,
       response: text,
     });
   } catch (err) {
