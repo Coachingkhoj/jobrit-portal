@@ -4451,6 +4451,51 @@
             }
         }
 
+
+        let lastIndexNowPingMap = {};
+
+        function buildJobCanonicalUrl(job) {
+            if (!job || !job.id) return null;
+            const slug = createJobSlug(job.title || 'job', job.id);
+            return `https://jobrit-portal.vercel.app/job/${encodeURIComponent(slug)}`;
+        }
+
+        function triggerIndexNowAutomation(job, previousUrl = null) {
+            try {
+                if (!job || typeof job !== 'object') return;
+                const statusLower = String(job.status || 'Open').trim().toLowerCase();
+                if (statusLower !== 'open') return;
+
+                const base = 'https://jobrit-portal.vercel.app';
+                const jobUrl = buildJobCanonicalUrl(job);
+                const urls = [...new Set([`${base}/`, jobUrl, previousUrl].filter(Boolean))];
+                if (!urls.length) return;
+
+                const dedupeKey = `${String(job.id)}|${urls.join(',')}`;
+                const nowMs = Date.now();
+                const lastMs = lastIndexNowPingMap[dedupeKey] || 0;
+                if (nowMs - lastMs < 30000) return;
+                lastIndexNowPingMap[dedupeKey] = nowMs;
+
+                fetch('/api/indexnow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls }),
+                    keepalive: true
+                })
+                    .then((res) => {
+                        if (!res.ok) {
+                            console.warn('IndexNow automation returned status:', res.status);
+                        }
+                    })
+                    .catch((err) => {
+                        console.warn('IndexNow automation error:', err);
+                    });
+            } catch (e) {
+                console.warn('IndexNow trigger skipped:', e);
+            }
+        }
+
         async function handleJobFormSubmit(event) {
             event.preventDefault();
             if (!currentRecruiter) {
@@ -4492,12 +4537,33 @@
                     salary_min, salary_max, currency, pay_rate, pay_type: pay_rate, state, city, zip, description, recruiter_id: recId, status: nextStatus 
                 };
 
+                let savedJobRecord = null;
+                let previousJobUrl = null;
+
                 if (editId) {
-                    const { error: updateError } = await client.from('jobs').update(jobPayload).eq('id', editId);
+                    if (existingJob && existingJob.id) {
+                        previousJobUrl = buildJobCanonicalUrl(existingJob);
+                    }
+                    const { data: updatedRow, error: updateError } = await client
+                        .from('jobs')
+                        .update(jobPayload)
+                        .eq('id', editId)
+                        .select()
+                        .maybeSingle();
                     if (updateError) throw updateError;
+                    savedJobRecord = updatedRow || Object.assign({ id: editId }, jobPayload);
                 } else {
-                    const { error: insertError } = await client.from('jobs').insert([jobPayload]);
+                    const { data: insertedRow, error: insertError } = await client
+                        .from('jobs')
+                        .insert([jobPayload])
+                        .select()
+                        .maybeSingle();
                     if (insertError) throw insertError;
+                    savedJobRecord = insertedRow || Object.assign({}, jobPayload);
+                }
+
+                if (String(savedJobRecord.status || nextStatus).toLowerCase() === 'open') {
+                    triggerIndexNowAutomation(savedJobRecord, previousJobUrl);
                 }
 
                 showToast(editId ? 'Position Updated Successfully!' : 'Position Published Successfully! 🚀', 'success');
