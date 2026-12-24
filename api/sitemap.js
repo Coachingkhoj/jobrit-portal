@@ -154,7 +154,7 @@ function buildSitemapIndexXml(baseUrl, pageCount, today) {
 }
 
 export default async function handler(req, res) {
-  const baseUrl = (process.env.SITE_ORIGIN || 'https://jobrit-portal.vercel.app').replace(/\/+$/, '');
+  const baseUrl = (process.env.SITE_ORIGIN || 'https://www.jobritpro.com').replace(/\/+$/, '');
   const staticUrls = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
     { path: '/about', changefreq: 'monthly', priority: '0.6' },
