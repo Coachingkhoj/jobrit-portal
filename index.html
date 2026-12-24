@@ -59,12 +59,12 @@
                 document.head.appendChild(link);
             }
             if (window.__JOBRIT_ACTIVE_SLUG__) {
-                link.href = 'https://jobrit-portal.vercel.app/job/' + encodeURI(window.__JOBRIT_ACTIVE_SLUG__);
+                link.href = 'https://www.jobritpro.com/job/' + encodeURI(window.__JOBRIT_ACTIVE_SLUG__);
             } else {
                 var cleanPath = (window.location.pathname || '/').length > 1
                     ? (window.location.pathname || '/').replace(/\/+$/, '')
                     : '/';
-                link.href = 'https://jobrit-portal.vercel.app' + (cleanPath.charAt(0) === '/' ? cleanPath : '/' + cleanPath);
+                link.href = 'https://www.jobritpro.com' + (cleanPath.charAt(0) === '/' ? cleanPath : '/' + cleanPath);
             }
         })();
     </script>
@@ -2586,7 +2586,7 @@
 
         function hydrateSkeletonJobDetailFromSlug(slug, jobId) {
             const readableTitle = humanizeJobSlug(slug);
-            const fullUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+            const fullUrl = `https://www.jobritpro.com/job/${slug}`;
             updateCanonicalUrl(fullUrl);
             const titleEl = document.getElementById('detail-title');
             const compLocEl = document.getElementById('detail-company-location');
@@ -2643,7 +2643,7 @@
                 const cleanPath = window.location.pathname.replace(/\/+$/, '');
                 const linkEl = document.getElementById('canonical-url-link');
                 if (linkEl && cleanPath) {
-                    linkEl.setAttribute('href', `https://jobrit-portal.vercel.app${cleanPath}`);
+                    linkEl.setAttribute('href', `https://www.jobritpro.com${cleanPath}`);
                 }
             }
         })();
@@ -2952,7 +2952,7 @@
             if (schemaEl) schemaEl.textContent = '';
         }
 
-        function updateCanonicalUrl(url = 'https://jobrit-portal.vercel.app/') {
+        function updateCanonicalUrl(url = 'https://www.jobritpro.com/') {
             let linkEl = document.getElementById('canonical-url-link');
             if (!linkEl) {
                 linkEl = document.createElement('link');
@@ -3009,7 +3009,7 @@
             if (!title || !company) return null;
 
             const slug = createJobSlug(title, job.id);
-            const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+            const jobUrl = `https://www.jobritpro.com/job/${slug}`;
 
             const cleanDescriptionText = (job.description || '')
                 .replace(/<!--SALARY_META:(.*?)-->/g, '')
@@ -3159,7 +3159,7 @@
             if (isJobRoute()) {
                 safeHistoryUpdate('push', {}, document.title, '/');
                 resetSEOMetaTags();
-                updateCanonicalUrl('https://jobrit-portal.vercel.app/');
+                updateCanonicalUrl('https://www.jobritpro.com/');
             }
             updateAuthNavUI();
             document.getElementById('landing-hero-section').classList.add('hidden');
@@ -3200,7 +3200,7 @@
             clearJobPostingSchema();
             safeHistoryUpdate('push', {}, document.title, '/');
             resetSEOMetaTags();
-            updateCanonicalUrl('https://jobrit-portal.vercel.app/');
+            updateCanonicalUrl('https://www.jobritpro.com/');
             updateAuthNavUI();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             document.getElementById('job-post-full-view').classList.add('hidden');
@@ -4065,7 +4065,7 @@
             if (bcTitleEl) bcTitleEl.innerText = job.title || 'Role';
 
             updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
-            updateCanonicalUrl(`https://jobrit-portal.vercel.app/job/${slug}`);
+            updateCanonicalUrl(`https://www.jobritpro.com/job/${slug}`);
             updateJobPostingSchema(job);
             
             document.getElementById('landing-hero-section').classList.add('hidden');
@@ -4080,7 +4080,7 @@
                 safeHistoryUpdate('push', {}, document.title, '/');
             }
             resetSEOMetaTags();
-            updateCanonicalUrl('https://jobrit-portal.vercel.app/');
+            updateCanonicalUrl('https://www.jobritpro.com/');
             clearJobPostingSchema();
             document.getElementById('job-detail-full-view').classList.add('hidden');
             if (currentRole) {
@@ -4457,7 +4457,7 @@
         function buildJobCanonicalUrl(job) {
             if (!job || !job.id) return null;
             const slug = createJobSlug(job.title || 'job', job.id);
-            return `https://jobrit-portal.vercel.app/job/${encodeURIComponent(slug)}`;
+            return `https://www.jobritpro.com/job/${encodeURIComponent(slug)}`;
         }
 
         function triggerIndexNowAutomation(job, previousUrl = null) {
@@ -4466,7 +4466,7 @@
                 const statusLower = String(job.status || 'Open').trim().toLowerCase();
                 if (statusLower !== 'open') return;
 
-                const base = 'https://jobrit-portal.vercel.app';
+                const base = 'https://www.jobritpro.com';
                 const jobUrl = buildJobCanonicalUrl(job);
                 const urls = [...new Set([`${base}/`, jobUrl, previousUrl].filter(Boolean))];
                 if (!urls.length) return;
