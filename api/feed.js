@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     const xmlItems = jobs
       .map((job) => {
         const slug = buildSlug(job.title, job.id);
-        const jobUrl = `https://jobrit-portal.vercel.app/job/${slug}`;
+        const jobUrl = `https://www.jobritpro.com/job/${slug}`;
         const region = formatLocation(job);
         const salary = formatSalary(job);
         const pubDate = formatDate(job.created_at);
