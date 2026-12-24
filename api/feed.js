@@ -1,10 +1,11 @@
 export default async function handler(req, res) {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+  const siteOrigin = (process.env.SITE_ORIGIN || 'https://www.jobritpro.com').replace(/\/+$/, '');
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/jobs?select=id,title,company,location,employment_type,description,created_at,country,state,city,zip,category,work_mode,status,salary_min,salary_max,currency,show_salary,pay_rate,pay_type&status=ilike.active&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/jobs?select=id,title,company,location,employment_type,description,created_at,country,state,city,zip,category,work_mode,status,salary_min,salary_max,currency,show_salary,pay_rate,pay_type&status=in.(Open,open,active,Active)&order=created_at.desc`,
       {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -66,7 +67,7 @@ export default async function handler(req, res) {
     const xmlItems = jobs
       .map((job) => {
         const slug = buildSlug(job.title, job.id);
-        const jobUrl = `https://www.jobritpro.com/job/${slug}`;
+        const jobUrl = `${siteOrigin}/job/${slug}`;
         const region = formatLocation(job);
         const salary = formatSalary(job);
         const pubDate = formatDate(job.created_at);
