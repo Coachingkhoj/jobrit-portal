@@ -1,6 +1,6 @@
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fnktheeuobmbnrwuvbbk.supabase.co';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_-1QJIB7cq4tsg80a13Cgbw_q1MAOqy8';
-const SITE_ORIGIN = 'https://jobrit-portal.vercel.app';
+const SITE_ORIGIN = 'https://www.jobritpro.com';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -16,6 +16,15 @@ function escapeJsonForScript(obj) {
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
+}
+
+function sanitizeDescriptionHtml(html = '') {
+  return String(html || '')
+    .replace(/<!--SALARY_META:(.*?)-->/g, '')
+    .replace(/<(script|style|iframe|object|embed|link|meta)[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(script|style|iframe|object|embed|link|meta)[^>]*\/?>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*["']?\s*javascript:[^"'>\s]*/gi, '$1="#');
 }
 
 function createJobSlug(title, id) {
@@ -103,10 +112,7 @@ function buildServerJobPostingSchema(job) {
   const company = String(job.company || '').trim();
   if (!title || !company) return null;
 
-  const cleanDescriptionText = String(job.description || '')
-    .replace(/<!--SALARY_META:(.*?)-->/g, '')
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+  const cleanDescriptionText = sanitizeDescriptionHtml(job.description || '')
     .replace(/<\/(p|div|li|h[1-6]|tr|br)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
@@ -252,26 +258,31 @@ export default async function handler(req, res) {
     job = null;
   }
 
-  const canonicalUrl = `${SITE_ORIGIN}/job/${cleanSlug || (job ? createJobSlug(job.title, job.id) : '')}`;
+  const canonicalSlug = job ? createJobSlug(job.title, job.id) : cleanSlug;
+  const canonicalUrl = `${SITE_ORIGIN}/job/${encodeURI(canonicalSlug)}`;
 
+  let statusCode = 200;
+  let robotsMeta = 'index, follow';
   let pageTitle = 'Jobrit Pro | Universal Cloud ATS & Job Board Platform';
   let metaDescription = 'Publish local, national, and global jobs across top industries, manage candidate pipelines in real time, and apply in one click on Jobrit Pro.';
   let schemaJson = '';
   let initialJobsJson = '[]';
   let ssrBodyHtml = `
-    <main style="max-width:720px;margin:48px auto;padding:24px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a;">
+    <main style="max-width:720px;margin:48px auto;padding:24px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
       <p style="font-size:12px;font-weight:700;color:#1d4ed8;text-transform:uppercase;">Jobrit Pro</p>
-      <h1 style="font-size:24px;font-weight:800;margin:8px 0;">Loading Opportunity...</h1>
-      <p style="font-size:14px;color:#475569;">Please wait while we load the job details from Jobrit Pro.</p>
+      <h1 style="font-size:24px;font-weight:800;margin:8px 0;">Position Not Found</h1>
+      <p style="font-size:14px;color:#475569;margin:0 0 16px;">This job posting may have expired or been removed.</p>
+      <a href="${SITE_ORIGIN}/?role=seeker" style="display:inline-block;padding:10px 16px;background:#1d4ed8;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px;">Browse Open Jobs</a>
     </main>
   `;
 
   if (job) {
+    const isOpen = String(job.status || 'Open').toLowerCase() === 'open';
     const locParts = [job.city, job.state, job.country].map(v => String(v || '').trim()).filter(Boolean);
     const locText = locParts.length ? locParts.join(', ') : 'Remote';
     const category = job.category || 'General';
-    const rawDesc = String(job.description || '')
-      .replace(/<!--SALARY_META:(.*?)-->/g, '')
+    const safeDescHtml = sanitizeDescriptionHtml(job.description || '');
+    const rawDesc = safeDescHtml
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -281,21 +292,38 @@ export default async function handler(req, res) {
       ? (rawDesc.length > 156 ? rawDesc.slice(0, 153).trim() + '...' : rawDesc)
       : `Apply for ${job.title} at ${job.company} (${locText}) in ${category} on Jobrit Pro.`;
 
-    const schemaObj = buildServerJobPostingSchema(job);
-    if (schemaObj) {
-      schemaJson = escapeJsonForScript(schemaObj);
-    }
-    initialJobsJson = escapeJsonForScript([job]);
+    if (isOpen) {
+      const schemaObj = buildServerJobPostingSchema(job);
+      if (schemaObj) {
+        schemaJson = escapeJsonForScript(schemaObj);
+      }
+      initialJobsJson = escapeJsonForScript([job]);
 
-    const safeDescHtml = String(job.description || '').replace(/<!--SALARY_META:(.*?)-->/g, '');
-    ssrBodyHtml = `
-      <main style="max-width:860px;margin:32px auto;padding:24px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
-        <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px;">Jobrit Pro • ${escapeHtml(category)}</div>
-        <h1 style="font-size:28px;font-weight:800;margin:0 0 8px;">${escapeHtml(job.title)}</h1>
-        <p style="font-size:14px;font-weight:600;color:#475569;margin:0 0 20px;">${escapeHtml(job.company)} • ${escapeHtml(locText)} • ${escapeHtml(job.work_mode || 'Remote')}</p>
-        <div style="font-size:14px;line-height:1.7;color:#334155;">${safeDescHtml}</div>
-      </main>
-    `;
+      ssrBodyHtml = `
+        <main style="max-width:860px;margin:32px auto;padding:24px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+          <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px;">Jobrit Pro • ${escapeHtml(category)}</div>
+          <h1 style="font-size:28px;font-weight:800;margin:0 0 8px;">${escapeHtml(job.title)}</h1>
+          <p style="font-size:14px;font-weight:600;color:#475569;margin:0 0 20px;">${escapeHtml(job.company)} • ${escapeHtml(locText)} • ${escapeHtml(job.work_mode || 'Remote')}</p>
+          <div style="font-size:14px;line-height:1.7;color:#334155;">${safeDescHtml}</div>
+        </main>
+      `;
+    } else {
+      robotsMeta = 'noindex, follow';
+      ssrBodyHtml = `
+        <main style="max-width:860px;margin:32px auto;padding:24px;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;">
+          <div style="font-size:12px;font-weight:700;color:#b45309;margin-bottom:8px;">Jobrit Pro • ${escapeHtml(job.status || 'Closed')}</div>
+          <h1 style="font-size:28px;font-weight:800;margin:0 0 8px;">${escapeHtml(job.title)}</h1>
+          <p style="font-size:14px;font-weight:600;color:#475569;margin:0 0 16px;">${escapeHtml(job.company)} • ${escapeHtml(locText)}</p>
+          <p style="font-size:14px;color:#475569;margin:0 0 20px;">This position is currently not accepting applications.</p>
+          <a href="${SITE_ORIGIN}/?role=seeker" style="display:inline-block;padding:10px 16px;background:#1d4ed8;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px;">Browse Open Jobs</a>
+        </main>
+      `;
+    }
+  } else {
+    statusCode = 404;
+    robotsMeta = 'noindex, nofollow';
+    pageTitle = 'Position Not Found | Jobrit Pro';
+    metaDescription = 'This job posting is no longer available on Jobrit Pro.';
   }
 
   const html = `<!DOCTYPE html>
@@ -303,11 +331,13 @@ export default async function handler(req, res) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="${robotsMeta}">
   <title>${escapeHtml(pageTitle)}</title>
   <meta id="meta-title" name="title" content="${escapeHtml(pageTitle)}">
   <meta id="meta-description" name="description" content="${escapeHtml(metaDescription)}">
   <meta id="og-title" property="og:title" content="${escapeHtml(pageTitle)}">
   <meta id="og-description" property="og:description" content="${escapeHtml(metaDescription)}">
+  <meta id="og-url" property="og:url" content="${escapeHtml(canonicalUrl)}">
   <meta id="og-type" property="og:type" content="website">
   <link id="canonical-url-link" rel="canonical" href="${escapeHtml(canonicalUrl)}">
   <script id="job-posting-schema" type="application/ld+json">${schemaJson}</script>
@@ -320,5 +350,5 @@ export default async function handler(req, res) {
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-  return res.status(200).send(html);
+  return res.status(statusCode).send(html);
 }
