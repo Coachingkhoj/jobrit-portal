@@ -35,6 +35,28 @@
   ],
   "redirects": [
     {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobrit-portal.vercel.app"
+        }
+      ],
+      "destination": "https://www.jobritpro.com/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobrit-portal.vercel.app"
+        }
+      ],
+      "destination": "https://www.jobritpro.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/about.html",
       "destination": "/about",
       "permanent": true
