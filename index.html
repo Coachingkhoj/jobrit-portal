@@ -1748,7 +1748,7 @@
                                     <p class="text-[11px] text-slate-500">Core job details shown on job cards and search results</p>
                                 </div>
                             </div>
-                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Required</span>
+                            
                         </div>
 
                         <!-- Row 1: 2 Equal Columns -->
@@ -1831,14 +1831,14 @@
                                     <p class="text-[11px] text-slate-500">Transparent pay boosts candidate apply rate and Google Jobs visibility</p>
                                 </div>
                             </div>
-                            <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">Optional</span>
+                            
                         </div>
 
                         <!-- Row 1: Currency & Pay Cycle (2 Equal Columns) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Currency</label>
-                                <select id="job-currency" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Currency <span class="text-red-600">*</span></label>
+                                <select id="job-currency" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
                                     <option value="USD">USD ($)</option>
                                     <option value="INR">INR (₹)</option>
                                     <option value="EUR">EUR (€)</option>
@@ -1850,8 +1850,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pay Cycle</label>
-                                <select id="job-pay-rate" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pay Cycle <span class="text-red-600">*</span></label>
+                                <select id="job-pay-rate" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none cursor-pointer transition">
                                     <option value="Yearly">Yearly (per annum)</option>
                                     <option value="Monthly">Monthly</option>
                                     <option value="Weekly">Weekly</option>
@@ -1863,12 +1863,12 @@
                         <!-- Row 2: Min Pay & Max Pay (2 Equal Columns) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Minimum Pay</label>
-                                <input type="text" id="job-salary-min" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 65000">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Minimum Pay <span class="text-red-600">*</span></label>
+                                <input type="text" id="job-salary-min" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 65000">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Maximum Pay</label>
-                                <input type="text" id="job-salary-max" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 95000">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Maximum Pay <span class="text-red-600">*</span></label>
+                                <input type="text" id="job-salary-max" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs bg-white font-medium text-slate-800 focus:border-blue-700 outline-none transition" placeholder="e.g. 95000">
                             </div>
                         </div>
                     </div>
@@ -1883,7 +1883,7 @@
                                     <p class="text-[11px] text-slate-500">Used for country, state, and city search filtering</p>
                                 </div>
                             </div>
-                            <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Country Required</span>
+                            
                         </div>
 
                         <!-- Row 1: Country & State (2 Equal Columns) -->
@@ -2438,6 +2438,32 @@
                 if (!company) {
                     showToast('Please fill out the Company Name!', 'error');
                     document.getElementById('job-company').focus();
+                    return;
+                }
+
+                const currency = document.getElementById('job-currency').value.trim();
+                const payRate = document.getElementById('job-pay-rate').value.trim();
+                const salaryMin = document.getElementById('job-salary-min').value.trim();
+                const salaryMax = document.getElementById('job-salary-max').value.trim();
+
+                if (!currency) {
+                    showToast('Please select a Currency!', 'error');
+                    document.getElementById('job-currency').focus();
+                    return;
+                }
+                if (!payRate) {
+                    showToast('Please select a Pay Cycle!', 'error');
+                    document.getElementById('job-pay-rate').focus();
+                    return;
+                }
+                if (!salaryMin) {
+                    showToast('Please fill out the Minimum Pay!', 'error');
+                    document.getElementById('job-salary-min').focus();
+                    return;
+                }
+                if (!salaryMax) {
+                    showToast('Please fill out the Maximum Pay!', 'error');
+                    document.getElementById('job-salary-max').focus();
                     return;
                 }
 
