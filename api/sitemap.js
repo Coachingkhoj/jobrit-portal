@@ -105,7 +105,7 @@ function buildUrlSetXml(baseUrl, staticUrls, jobs, includeStatic, today) {
 
   const jobEntries = jobs.map((job) => {
     const slug = createJobSlug(job.title, job.id);
-    const loc = `${baseUrl}/job/${encodeURIComponent(slug)}`;
+    const loc = `${baseUrl}/job/${encodeURI(slug)}`;
     const rawDate = job.created_at;
     const parsedDate =
       rawDate && !Number.isNaN(new Date(rawDate).getTime())
@@ -197,15 +197,4 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error('Sitemap fetch error:', err);
-    xml = buildUrlSetXml(baseUrl, staticUrls, [], requestedPage === null || requestedPage === 1, today);
-  }
-
-  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  if (fetchSucceeded && hasJobs) {
-    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
-  } else {
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-  }
-
-  return res.status(200).send(xml);
-}
+    xml = buildUrlSet
