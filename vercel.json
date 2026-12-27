@@ -108,6 +108,17 @@
     },
     {
       "source": "/job/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(googlebot|adsbot-google|apis-google|mediapartners-google|bingbot|linkedinbot|twitterbot|facebookexternalhit|slackbot|whatsapp|telegrambot|discordbot|applebot|duckduckbot|baiduspider|yandexbot).*"
+        }
+      ],
+      "destination": "/api/[slug]?slug=$1"
+    },
+    {
+      "source": "/job/(.*)",
       "destination": "/index.html"
     }
   ]
