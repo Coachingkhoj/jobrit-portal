@@ -2536,10 +2536,126 @@
             return base;
         }
 
-        function updateSEOMetaTags(title, company, location, category, description) {
-            const pageTitle = `${title} at ${company} (${location}) | Jobrit Pro`;
+        const BRAND_LOGO_URL = 'https://www.jobritpro.com/favicon.svg';
+
+        function formatCurrencySymbolClient(currency = 'USD') {
+            const cur = String(currency || 'USD').toUpperCase();
+            if (cur === 'EUR') return '€';
+            if (cur === 'GBP') return '£';
+            if (cur === 'INR') return '₹';
+            if (cur === 'CAD') return 'CA$';
+            if (cur === 'AUD') return 'AU$';
+            if (cur === 'SGD') return 'S$';
+            if (cur === 'AED') return 'AED ';
+            return '$';
+        }
+
+        function formatShortRateSuffixClient(payRate = '') {
+            const r = String(payRate || '').toLowerCase();
+            if (r.includes('hour')) return '/hr';
+            if (r.includes('week')) return '/wk';
+            if (r.includes('month')) return '/mo';
+            if (r.includes('year') || r.includes('annum')) return '/yr';
+            return r ? `/${payRate}` : '';
+        }
+
+        function formatCompactPayClient(meta = {}) {
+            const minNum = Number(String(meta.salary_min || '').replace(/[^0-9.]/g, '').trim());
+            const maxNum = Number(String(meta.salary_max || '').replace(/[^0-9.]/g, '').trim());
+            const sym = formatCurrencySymbolClient(meta.currency);
+            const suffix = formatShortRateSuffixClient(meta.pay_rate);
+            const fmtNum = (n) => {
+                if (!Number.isFinite(n) || n <= 0) return '';
+                if (suffix === '/yr' && n >= 1000) {
+                    const k = n / 1000;
+                    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+                }
+                return String(Math.round(n));
+            };
+            const hasMin = Number.isFinite(minNum) && minNum > 0;
+            const hasMax = Number.isFinite(maxNum) && maxNum > 0;
+            if (hasMin && hasMax && minNum !== maxNum) return `${sym}${fmtNum(minNum)}–${sym}${fmtNum(maxNum)}${suffix}`;
+            if (hasMin) return `${sym}${fmtNum(minNum)}${suffix}`;
+            if (hasMax) return `${sym}${fmtNum(maxNum)}${suffix}`;
+            return '';
+        }
+
+        function formatCityStateNoCountryClient(job = {}) {
+            const city = String(job.city || '').trim();
+            const state = String(job.state || '').trim();
+            if (city && state) return `${city}, ${state}`;
+            if (city) return city;
+            if (state) return state;
+            const countryRaw = String(job.country || '').trim();
+            if (!countryRaw || countryRaw.toLowerCase() === 'worldwide remote') return 'Remote';
+            if (countryRaw.toLowerCase() === 'united states' || countryRaw.toLowerCase() === 'usa') return 'United States';
+            return countryRaw;
+        }
+
+        function formatCityStateZipNoCountryClient(job = {}) {
+            const cityState = formatCityStateNoCountryClient(job);
+            const zip = String(job.zip || '').trim();
+            return zip ? `${cityState} ${zip}`.trim() : cityState;
+        }
+
+        function normalizeCountryCodeClient(countryRaw = '') {
+            const val = String(countryRaw || '').trim();
+            if (!val || val.toLowerCase() === 'worldwide remote') return '';
+            const lower = val.toLowerCase();
+            if (lower === 'united states' || lower === 'usa' || lower === 'us') return 'US';
+            if (lower === 'united kingdom' || lower === 'uk') return 'GB';
+            if (lower === 'canada') return 'CA';
+            if (lower === 'india') return 'IN';
+            if (lower === 'germany') return 'DE';
+            if (lower === 'australia') return 'AU';
+            return val;
+        }
+
+        function buildLockedTitleClient(job = {}, meta = {}) {
+            const title = String(job.title || 'Open Position').trim();
+            const loc = formatCityStateNoCountryClient(job);
+            const payPart = formatCompactPayClient(meta) || String(meta.employment_type || 'Full-time').trim();
+            const full = `${title} – ${loc} | ${payPart} | Jobrit Pro`;
+            if (full.length <= 68) return full;
+            const withoutBrand = `${title} – ${loc} | ${payPart}`;
+            if (withoutBrand.length <= 68) return withoutBrand;
+            const compact = `${title} – ${loc} | Jobrit Pro`;
+            return compact.length <= 72 ? compact : `${title} | Jobrit Pro`;
+        }
+
+        function buildLockedMetaDescriptionClient(job = {}, meta = {}, description = '') {
+            const locZip = formatCityStateZipNoCountryClient(job);
+            const empType = String(meta.employment_type || 'Full-time').trim();
+            const payStr = formatCompactPayClient(meta);
+            const rawText = String(description || '')
+                .replace(/<!--SALARY_META:(.*?)-->/g, '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const shortSummary = rawText
+                ? (rawText.length > 68 ? rawText.slice(0, 65).trim() + '...' : rawText)
+                : `${job.title || 'Role'} at ${job.company || 'Jobrit Pro'}.`;
+            const prefix = payStr
+                ? `Pay: ${payStr} (${empType}) | Location: ${locZip}. `
+                : `Location: ${locZip} (${empType}). `;
+            let desc = `${prefix}${shortSummary} Apply free on Jobrit Pro.`;
+            if (desc.length > 160) {
+                const budget = Math.max(25, 160 - prefix.length - ' Apply free on Jobrit Pro.'.length - 3);
+                const trimmed = shortSummary.slice(0, budget).trim() + '...';
+                desc = `${prefix}${trimmed} Apply free on Jobrit Pro.`;
+            }
+            return desc;
+        }
+
+        function updateSEOMetaTags(title, company, location, category, description, job = null) {
+            const meta = job ? parseSalaryMeta(job) : {};
+            const pageTitle = job
+                ? buildLockedTitleClient(job, meta)
+                : `${title} | Jobrit Pro`;
             document.title = pageTitle;
-            const plainDesc = buildCleanMetaDescription(title, company, location, category, description);
+            const plainDesc = job
+                ? buildLockedMetaDescriptionClient(job, meta, description)
+                : buildCleanMetaDescription(title, company, location, category, description);
             const metaTitle = document.getElementById('meta-title');
             const metaDesc = document.getElementById('meta-description');
             const ogTitle = document.getElementById('og-title');
@@ -3062,7 +3178,7 @@
             const zipVal = String(job.zip || '').trim();
             const countryRaw = String(job.country || '').trim();
             const isWorldwideRemote = countryRaw === 'Worldwide Remote';
-            const countryVal = (!isWorldwideRemote && countryRaw) ? countryRaw : '';
+            const countryVal = (!isWorldwideRemote && countryRaw) ? normalizeCountryCodeClient(countryRaw) : '';
 
             if (cityVal) address.addressLocality = cityVal;
             if (stateVal) address.addressRegion = stateVal;
@@ -3106,7 +3222,9 @@
                 'url': jobUrl,
                 'hiringOrganization': {
                     '@type': 'Organization',
-                    'name': company
+                    'name': company,
+                    'sameAs': 'https://www.jobritpro.com',
+                    'logo': BRAND_LOGO_URL
                 },
                 'identifier': {
                     '@type': 'PropertyValue',
@@ -4091,7 +4209,7 @@
             }
             if (bcTitleEl) bcTitleEl.innerText = job.title || 'Role';
 
-            updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc);
+            updateSEOMetaTags(job.title, job.company, locText, jobCategory, cleanDesc, job);
             updateCanonicalUrl(`https://www.jobritpro.com/job/${slug}`);
             updateJobPostingSchema(job);
             
