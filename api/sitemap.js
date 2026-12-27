@@ -20,6 +20,19 @@ function createJobSlug(title, id) {
   return `${cleanTitle}-${id}`;
 }
 
+function getPageParam(req) {
+  if (req?.query && req.query.page !== undefined) {
+    return Math.max(1, parseInt(req.query.page, 10) || 1);
+  }
+  try {
+    const parsed = new URL(req.url || '/', 'https://www.jobritpro.com');
+    const raw = parsed.searchParams.get('page');
+    return raw !== null ? Math.max(1, parseInt(raw, 10) || 1) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -31,14 +44,14 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS)
 }
 
 async function fetchOpenJobCount(supabaseUrl, supabaseKey) {
-  const endpoint =
-    `${supabaseUrl}/rest/v1/jobs?select=id&status=eq.Open&limit=1`;
+  const endpoint = `${supabaseUrl}/rest/v1/jobs?select=id&status=eq.Open&limit=1`;
 
   const response = await fetchWithTimeout(endpoint, {
-    method: 'HEAD',
+    method: 'GET',
     headers: {
       apikey: supabaseKey,
       Authorization: `Bearer ${supabaseKey}`,
+      Accept: 'application/json',
       Prefer: 'count=exact'
     }
   });
@@ -166,9 +179,7 @@ export default async function handler(req, res) {
   const supabaseUrl = process.env.SUPABASE_URL || 'https://fnktheeuobmbnrwuvbbk.supabase.co';
   const supabaseKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_-1QJIB7cq4tsg80a13Cgbw_q1MAOqy8';
   const today = new Date().toISOString().split('T')[0];
-
-  const rawPage = req.query?.page;
-  const requestedPage = rawPage !== undefined ? Math.max(1, parseInt(rawPage, 10) || 1) : null;
+  const requestedPage = getPageParam(req);
 
   let xml = '';
   let hasJobs = false;
@@ -182,7 +193,13 @@ export default async function handler(req, res) {
       hasJobs = jobs.length > 0;
       xml = buildUrlSetXml(baseUrl, staticUrls, jobs, requestedPage === 1, today);
     } else {
-      const totalOpenJobs = await fetchOpenJobCount(supabaseUrl, supabaseKey);
+      let totalOpenJobs = null;
+      try {
+        totalOpenJobs = await fetchOpenJobCount(supabaseUrl, supabaseKey);
+      } catch (countErr) {
+        console.warn('Sitemap count fallback triggered:', countErr?.message || countErr);
+      }
+
       if (typeof totalOpenJobs === 'number' && totalOpenJobs > URLS_PER_SITEMAP) {
         const pageCount = Math.ceil(totalOpenJobs / URLS_PER_SITEMAP);
         fetchSucceeded = true;
@@ -197,4 +214,15 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     console.error('Sitemap fetch error:', err);
-    xml = buildUrlSet
+    xml = buildUrlSetXml(baseUrl, staticUrls, [], requestedPage === null || requestedPage === 1, today);
+  }
+
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  if (fetchSucceeded && hasJobs) {
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+  } else {
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  }
+
+  return res.status(200).send(xml);
+}
