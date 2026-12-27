@@ -18,7 +18,6 @@ function getWebhookSecret() {
 function isAuthorized(req) {
   const expectedSecret = getWebhookSecret();
   if (!expectedSecret) {
-    // Fail closed if secret is not configured in environment
     return false;
   }
   const providedSecret = String(req.headers['x-indexnow-secret'] || '').trim();
@@ -26,12 +25,13 @@ function isAuthorized(req) {
 }
 
 function createJobSlug(title, id) {
-  const cleanTitle = String(title || 'job')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  const cleanTitle =
+    String(title || 'job')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'job';
   const safeId = String(id || '').trim();
-  return safeId ? `${cleanTitle || 'job'}-${safeId}` : (cleanTitle || 'job');
+  return safeId ? `${cleanTitle}-${safeId}` : cleanTitle;
 }
 
 function buildJobUrl(record) {
@@ -51,7 +51,6 @@ function isWithin30DayWindow(record) {
   if (!record || typeof record !== 'object') return false;
   const nowMs = Date.now();
 
-  // If explicit expires_at exists, respect it first
   if (record.expires_at) {
     const expMs = new Date(record.expires_at).getTime();
     if (!Number.isNaN(expMs) && expMs <= nowMs) {
@@ -59,7 +58,6 @@ function isWithin30DayWindow(record) {
     }
   }
 
-  // Fallback to 30-day window from created_at (matches 30-day validThrough rule)
   if (record.created_at) {
     const createdMs = new Date(record.created_at).getTime();
     if (!Number.isNaN(createdMs) && (nowMs - createdMs) > THIRTY_DAYS_MS) {
@@ -97,7 +95,6 @@ function buildUrlsFromWebhook(payload) {
   const record = payload?.record && typeof payload.record === 'object' ? payload.record : null;
   const oldRecord = payload?.old_record && typeof payload.old_record === 'object' ? payload.old_record : null;
 
-  // Strict Open-only rule: skip Closed, Paused, Draft, Delete, or missing record
   if (!record || (eventType !== 'INSERT' && eventType !== 'UPDATE')) {
     return { urls: [], reason: `skipped_event_or_missing_record:${eventType || 'unknown'}` };
   }
@@ -122,19 +119,16 @@ function buildUrlsFromWebhook(payload) {
     return { urls, reason: 'insert_open_job_and_home' };
   }
 
-  // UPDATE on Open + valid 30-day window
   urls.push(newJobUrl);
 
   if (oldRecord) {
     const oldWasOpen = isOpenStatus(oldRecord.status);
     const oldUrl = buildJobUrl(oldRecord);
 
-    // If title/slug changed, include old URL too
     if (oldUrl && oldUrl !== newJobUrl) {
       urls.push(oldUrl);
     }
 
-    // If transitioning into Open (e.g. Paused -> Open), refresh homepage too
     if (!oldWasOpen) {
       urls.push(`${SITE_ORIGIN}/`);
     }
