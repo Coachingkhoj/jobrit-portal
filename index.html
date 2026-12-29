@@ -1269,6 +1269,150 @@
                 display: inline-block;
             }
         }
+
+        /* Unified Decent SaaS Typography & Neutral Styling for Latest Open Positions */
+        .latest-jobs-saas-section {
+            padding-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .latest-jobs-active-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        .latest-job-card-modern {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .latest-job-card-modern:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.10);
+        }
+        .latest-job-cat-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            letter-spacing: 0;
+            line-height: 1.35;
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .cat-pill-healthcare,
+        .cat-pill-aerospace,
+        .cat-pill-logistics,
+        .cat-pill-it,
+        .cat-pill-default {
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .latest-job-open-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: transparent;
+            color: #475569;
+            border: 0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 2px 4px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .latest-job-open-pill::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #059669;
+            flex-shrink: 0;
+        }
+        .latest-job-title-modern {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+            transition: color 0.14s ease;
+        }
+        .latest-job-card-modern:hover .latest-job-title-modern {
+            color: #1d4ed8;
+        }
+        .latest-job-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            letter-spacing: 0.01em;
+        }
+        .latest-job-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        .latest-job-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: #64748b;
+            background-color: transparent;
+            border: 0;
+            padding: 2px 0;
+        }
+        .latest-job-view-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+            transition: gap 0.14s ease, color 0.14s ease;
+        }
+        .latest-job-card-modern:hover .latest-job-view-link {
+            color: #1d4ed8;
+            gap: 6px;
+        }
+        @media (min-width: 768px) {
+            #landing-latest-jobs-grid.latest-jobs-2col {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
     </style>
 </head>
 <body class="bg-white text-slate-900 font-sans min-h-screen flex flex-col justify-between antialiased">
@@ -1420,17 +1564,20 @@
             </div>
 
             <!-- Latest Open Positions (Crawlable Internal Links for Googlebot & Quick Browsing) -->
-            <div class="pt-4 border-t border-slate-100 space-y-5">
+            <div class="latest-jobs-saas-section space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="space-y-1">
+                    <div class="space-y-1.5">
                         <span class="saas-pill-badge">LIVE OPPORTUNITIES</span>
-                        <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Latest Open Positions</h3>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Latest Open Positions</h3>
+                            <span id="landing-latest-jobs-count" class="latest-jobs-active-count">Active</span>
+                        </div>
                     </div>
                     <button type="button" onclick="setAppRole('seeker')" class="nav-btn-secondary">
                         Browse All Jobs <i class="fa-solid fa-arrow-right text-blue-700 text-xs"></i>
                     </button>
                 </div>
-                <div id="landing-latest-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div id="landing-latest-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 latest-jobs-2col gap-4">
                     <div class="col-span-full text-center py-6 text-xs font-semibold text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
                         Explore verified local, national, and global job openings on Jobrit Pro.
                     </div>
@@ -4042,12 +4189,33 @@
             }
         });
 
+        function getLatestJobCategoryClass(category = '') {
+            const cat = String(category || '').toLowerCase();
+            if (cat.includes('health') || cat.includes('medical') || cat.includes('pharma')) return 'cat-pill-healthcare';
+            if (cat.includes('aero') || cat.includes('defense') || cat.includes('manufactur')) return 'cat-pill-aerospace';
+            if (cat.includes('logist') || cat.includes('supply')) return 'cat-pill-logistics';
+            if (cat.includes('it') || cat.includes('software') || cat.includes('tech')) return 'cat-pill-it';
+            return 'cat-pill-default';
+        }
+
+        function getCompanyInitials(company = '') {
+            const words = String(company || '').trim().split(/\s+/).filter(Boolean);
+            if (words.length === 0) return 'JP';
+            if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+            return (words[0][0] + words[1][0]).toUpperCase();
+        }
+
         function renderLandingLatestJobs() {
             const grid = document.getElementById('landing-latest-jobs-grid');
+            const countBadge = document.getElementById('landing-latest-jobs-count');
             if (!grid) return;
-            const openJobs = allJobsData
-                .filter(j => String(j.status || 'Open').toLowerCase() === 'open')
-                .slice(0, 6);
+            const allOpenJobs = allJobsData
+                .filter(j => String(j.status || 'Open').toLowerCase() === 'open');
+            const openJobs = allOpenJobs.slice(0, 6);
+
+            if (countBadge) {
+                countBadge.innerText = `${allOpenJobs.length} Active`;
+            }
 
             if (openJobs.length === 0) {
                 grid.innerHTML = `
@@ -4063,19 +4231,37 @@
                 const safeIdJs = escapeJsSingleQuote(job.id);
                 const meta = parseSalaryMeta(job);
                 const locText = formatJobLocation(job);
+                const catName = job.category || 'General';
+                const catClass = getLatestJobCategoryClass(catName);
+                const initials = escapeHtml(getCompanyInitials(job.company));
                 return `
-                    <a href="${jobHref}" onclick="event.preventDefault(); openJobDetail('${safeIdJs}');" class="saas-job-row-card p-4 flex flex-col justify-between gap-2.5 block">
-                        <div class="space-y-1">
+                    <a href="${jobHref}" onclick="event.preventDefault(); openJobDetail('${safeIdJs}');" class="latest-job-card-modern">
+                        <div class="space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">${escapeHtml(job.category || 'General')}</span>
-                                <span class="linkedin-open-status">Open</span>
+                                <span class="latest-job-cat-pill ${catClass}">${escapeHtml(catName)}</span>
+                                <span class="latest-job-open-pill">Open</span>
                             </div>
-                            <h4 class="font-bold text-slate-900 text-sm leading-snug pt-0.5">${escapeHtml(job.title || '')}</h4>
-                            <p class="text-xs font-semibold text-slate-600">${escapeHtml(job.company || '')}</p>
+                            <h4 class="latest-job-title-modern">${escapeHtml(job.title || '')}</h4>
+                            <div class="latest-job-meta-row">
+                                <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                    <span class="latest-job-avatar" aria-hidden="true">${initials}</span>
+                                    ${escapeHtml(job.company || '')}
+                                </span>
+                                <span class="text-slate-300" aria-hidden="true">•</span>
+                                <span class="inline-flex items-center gap-1 text-slate-600 truncate">
+                                    <i class="fa-solid fa-location-dot text-slate-400 text-[11px]" aria-hidden="true"></i>
+                                    ${escapeHtml(locText)}
+                                </span>
+                            </div>
                         </div>
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                            <span class="truncate max-w-[65%]">${escapeHtml(locText)}</span>
-                            <span class="font-bold text-slate-700">${escapeHtml(meta.employment_type)}</span>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="latest-job-type-badge">
+                                <i class="fa-solid fa-briefcase text-slate-500 text-[10px]" aria-hidden="true"></i>
+                                ${escapeHtml(meta.employment_type)}
+                            </span>
+                            <span class="latest-job-view-link">
+                                View Details <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </span>
                         </div>
                     </a>
                 `;
