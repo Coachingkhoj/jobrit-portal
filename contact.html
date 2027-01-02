@@ -119,7 +119,11 @@
                 <h2>Direct Contact Details</h2>
                 <div class="info-item">
                     <strong>Support Email</strong>
-                    <a href="mailto:jobritpro@gmail.com" style="color: #003a9b; font-weight: 700; text-decoration: underline;">jobritpro@gmail.com</a>
+                    <a href="mailto:support@jobritpro.com" style="color: #003a9b; font-weight: 700; text-decoration: underline;">support@jobritpro.com</a>
+                </div>
+                <div class="info-item">
+                    <strong>General &amp; Inquiries</strong>
+                    <a href="mailto:contact@jobritpro.com" style="color: #003a9b; font-weight: 700; text-decoration: underline;">contact@jobritpro.com</a>
                 </div>
                 <div class="info-item">
                     <strong>Typical Response Time</strong>
@@ -146,7 +150,7 @@
                 <a href="/contact">Contact</a>
                 <a href="/privacy-policy">Privacy Policy</a>
                 <a href="/terms">Terms</a>
-                <a href="mailto:jobritpro@gmail.com">jobritpro@gmail.com</a>
+                <a href="mailto:contact@jobritpro.com">contact@jobritpro.com</a>
             </div>
         </div>
     </footer>
@@ -164,7 +168,7 @@
 
             if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
                 statusEl.className = 'status-msg status-err';
-                statusEl.innerText = 'Form endpoint is not configured yet. Please email jobritpro@gmail.com directly.';
+                statusEl.innerText = 'Form endpoint is not configured yet. Please email support@jobritpro.com directly.';
                 return;
             }
 
@@ -187,14 +191,14 @@
 
                 if (res.ok && data.success) {
                     statusEl.className = 'status-msg status-ok';
-                    statusEl.innerText = 'Thank you! Your message has been sent to jobritpro@gmail.com.';
+                    statusEl.innerText = 'Thank you! Your message has been sent to the Jobrit Pro team.';
                     form.reset();
                 } else {
                     throw new Error(data.message || 'Unable to send message right now.');
                 }
             } catch (err) {
                 statusEl.className = 'status-msg status-err';
-                statusEl.innerText = 'Could not send message: ' + err.message + ' — or email jobritpro@gmail.com directly.';
+                statusEl.innerText = 'Could not send message: ' + err.message + ' — or email support@jobritpro.com directly.';
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Message';
